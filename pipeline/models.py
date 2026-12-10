@@ -1,0 +1,81 @@
+"""Data models (BUILD_SPEC 5.1)."""
+from dataclasses import asdict, dataclass, field
+from typing import Optional
+
+
+@dataclass
+class Location:
+    place: str = ""
+    area: str = ""
+    city: str = ""
+    state: str = ""
+
+
+@dataclass
+class Incident:
+    event_type: str = ""
+    summary_en: str = ""
+    language: str = "English"
+    location: Location = field(default_factory=Location)
+    incident_date: str = ""  # YYYY-MM-DD IST
+    time_of_day: str = ""
+    people: list = field(default_factory=list)
+    places: list = field(default_factory=list)
+    objects: list = field(default_factory=list)
+    script_lines: list = field(default_factory=list)
+    queries_context: list = field(default_factory=list)
+    queries_incident: list = field(default_factory=list)
+    hashtags: list = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Incident":
+        d = dict(d or {})
+        loc = d.pop("location", {}) or {}
+        known = {k: v for k, v in d.items() if k in cls.__dataclass_fields__}
+        return cls(location=Location(**{k: loc.get(k, "") for k in Location.__dataclass_fields__}), **known)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class Candidate:
+    id: str
+    kind: str  # image | video | social_post | page
+    category: str  # incident | context
+    source: str  # commons | openverse | youtube | exa | instagram
+    platform: str = ""
+    title: str = ""
+    preview_url: Optional[str] = None  # None for social
+    landing_url: str = ""
+    embed_html: Optional[str] = None
+    owner: str = ""
+    owner_url: str = ""
+    license_raw: str = ""
+    license_code: str = ""
+    license_url: str = ""
+    taken_at: Optional[str] = None
+    posted_at: Optional[str] = None
+    description: str = ""
+    script_line_idx: Optional[int] = None
+    relevance: Optional[float] = None
+    flags: list = field(default_factory=list)
+    label: str = ""  # green | blue | yellow | rejected
+    label_reason: str = ""
+    credit_line: str = ""
+    trust_score: Optional[int] = None
+    reject_reason: str = ""
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class RunResult:
+    incident: Incident
+    final: list = field(default_factory=list)
+    rejected: list = field(default_factory=list)
+    coverage: dict = field(default_factory=dict)
+    trace: list = field(default_factory=list)  # {step, ms, count, note}
+    started_at: str = ""
+    duration_s: float = 0.0
