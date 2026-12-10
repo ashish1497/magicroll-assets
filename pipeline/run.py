@@ -14,7 +14,7 @@ from .extract import extract
 from .llm import USAGE
 from .models import Incident, RunResult
 from .sources import commons, exa_search, instagram, openverse, youtube
-from .verify import date_check, keyword_score, keywords, vision_check
+from .verify import date_check, keyword_score, keywords, on_story, vision_check
 
 log = logging.getLogger(__name__)
 
@@ -150,7 +150,7 @@ def run(script: str, sources: Optional[list] = None,
         scored = sorted(uniq, key=lambda c: keyword_score(c, inc), reverse=True)
         if n in ("exa_official", "exa_social"):
             # search-engine hits must mention the place at all, or they are off-story
-            scored = [c for c in scored if keyword_score(c, inc) >= 2]
+            scored = [c for c in scored if on_story(c, inc)]
         kept.extend(scored[:TOP_PER_SOURCE])
     emit({"step": "pre-filter", "ms": int((time.time() - t_f) * 1000), "count": len(kept),
           "note": f"{raw_total} raw → {len(kept)} kept (dedupe + top {TOP_PER_SOURCE}/source by keyword overlap)"})

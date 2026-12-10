@@ -5,3 +5,5 @@
 2026-12-10 15:35 IST | 1 | extract + commons/openverse/youtube + run.py working (KR Market: 115 cand, 6.2s) | 09adc68
 2026-12-10 15:50 IST | 1 | UI + today_1 (Surat) + tests; kr_market 4.0s/115 ctx, today_1 7.1s/32 ctx; pytest 7 pass | b48e4e2
 2026-12-10 15:15 IST | 2 | Meta token exchanged (60d) + IG ✅; rights.py + 17 tests pass | b540823
+2026-12-10 15:30 IST | 2 | sources+prefilter+vision+labels; KR Market 19.3s, 🔵2 🟡1 ❌14 | 509bdf1
+2026-12-10 15:21 IST | 2 | UI + fixes (CC BY 3.0 credit, on_story); KR 17.6s, Surat 16-22s; pytest 25 pass | pending

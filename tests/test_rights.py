@@ -99,3 +99,9 @@ def test_normalize():
     assert normalize_license("", "Public domain") == "pdm"
     assert normalize_license("cc-by-sa-4.0") == "by-sa"
     assert normalize_license("by") == "by"
+
+
+def test_commons_cc_by_3_is_photo_not_youtube():
+    label, _, credit = assign_label(C(license_code="cc-by-3.0", license_raw="CC BY 3.0",
+                                      license_url="https://creativecommons.org/licenses/by/3.0"))
+    assert label == "blue" and credit.startswith("Photo:") and "YouTube" not in credit

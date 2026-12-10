@@ -36,6 +36,16 @@ def keyword_score(c, inc) -> int:
     return 2 * sum(1 for w in place if w in text) + sum(1 for w in event if w in text)
 
 
+def on_story(c, inc) -> bool:
+    """Text mentions a specific place word AND an event/object word (for search-engine page hits)."""
+    place, event = keywords(inc)
+    if inc.location.state:
+        place.discard(inc.location.state.lower())
+    event |= set(re.findall(r"[^\W\d_]{3,}", (inc.event_type or "").lower()))
+    text = " ".join([c.title, c.description]).lower()
+    return any(w in text for w in place) and any(w in text for w in event)
+
+
 def date_check(c, inc) -> None:
     """Incident visuals dated before the incident date are flagged (planted / reused)."""
     if c.category != "incident":

@@ -1,21 +1,24 @@
-"""MagicRoll · Internet Assets Agent: Streamlit UI (Phase 1: fetch)."""
+"""MagicRoll · Internet Assets Agent: Streamlit UI (Phase 2: filter + rights labels)."""
 import html
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from pipeline import cache
 from pipeline.config import FIXTURES_DIR, key_status, today_ist
 from pipeline.net import time_tag
-from pipeline.run import DEFAULT_SOURCES, run
+from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, run
 
 DISCLAIMER = "Rights labels are indicative, not legal advice. A human editor reviews every visual before publishing."
+PILL = {"green": ":green-background[🟢 Free to use]", "blue": ":blue-background[🔵 Free with credit]",
+        "yellow": ":orange-background[🟡 Needs review]", "rejected": ":red-background[❌ Rejected]"}
 
 st.set_page_config(page_title="MagicRoll · Internet Assets Agent", layout="wide")
 st.markdown("""<style>
-.card-title{font-weight:600;font-size:0.95rem;margin:4px 0 2px}
-.card-meta{color:#666;font-size:0.8rem;line-height:1.35}
+.card-meta{color:#666;font-size:0.8rem;line-height:1.4}
 div[data-testid="stImage"] img{border-radius:6px;object-fit:cover;max-height:200px}
+.linkcard{border:1px solid #ddd;border-radius:6px;padding:10px;background:#fafafa;font-size:0.85rem}
 </style>""", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- sidebar
@@ -30,10 +33,8 @@ with st.sidebar:
             st.warning(f"{pick} is empty. A teammate needs to paste today's script into it.")
 
     st.subheader("Sources")
-    labels = {"commons": "Wikimedia Commons", "openverse": "Openverse", "youtube": "YouTube (CC, today)"}
-    chosen = [k for k in DEFAULT_SOURCES if st.toggle(labels[k], value=True, key=f"src_{k}")]
-    for later in ["Exa official", "Exa social", "Instagram", "Reverse image"]:
-        st.toggle(later, value=False, disabled=True, help="Arrives in a later phase")
+    chosen = [k for k in DEFAULT_SOURCES if st.toggle(SOURCE_LABELS[k], value=True, key=f"src_{k}")]
+    st.toggle("Reverse image", value=False, disabled=True, help="Arrives in Phase 4")
 
     st.subheader("Status")
     ks = key_status()
@@ -63,22 +64,23 @@ if go:
 
 res = st.session_state.get("result")
 if not res:
+    st.caption(DISCLAIMER)
     st.stop()
 
-inc = res.incident
-final = res.final
-n_inc = sum(1 for c in final if c.category == "incident")
-n_ctx = len(final) - n_inc
+inc, final, rejected, cov = res.incident, res.final, res.rejected, res.coverage
+inc_items = [c for c in final if c.category == "incident"]
+ctx_items = [c for c in final if c.category == "context"]
+review = [c for c in final if c.label == "yellow"]
 
 # ---------------------------------------------------------------- top strip
 cols = st.columns(6)
 cols[0].metric("Time", f"{res.duration_s:.0f}s")
-cols[1].metric("Incident", n_inc)
-cols[2].metric("Context", n_ctx)
-cols[3].metric("Needs review", 0)
-cols[4].metric("Rejected", len(res.rejected))
-cov = res.coverage.get("status", "None")
-cols[5].metric("Coverage", cov)
+cols[1].metric("Incident", len(inc_items))
+cols[2].metric("Context", len(ctx_items))
+cols[3].metric("Needs review", len(review))
+cols[4].metric("Rejected", len(rejected))
+status_txt = cov.get("status", "None")
+cols[5].metric("Coverage", status_txt)
 
 loc = inc.location
 where = ", ".join(x for x in [loc.area or loc.place, loc.city, loc.state] if x) or "location not stated"
@@ -88,52 +90,105 @@ with st.container(border=True):
     st.caption(inc.summary_en)
     st.caption(f"People: {', '.join(inc.people) or '—'} · Places: {', '.join(inc.places) or '—'} · "
                f"Objects: {', '.join(inc.objects) or '—'}")
-    if not n_inc:
-        st.caption(":orange[Missing: no incident visual found yet. Creative Commons uploads of today's events are rare; "
-                   "official releases and social posts arrive in Phase 2.]")
-
-# ---------------------------------------------------------------- tabs
-tab_final, tab_how = st.tabs(["Final list", "How it works"])
+    if cov.get("missing"):
+        color = "orange" if status_txt == "Partial" else ("red" if status_txt == "None" else "gray")
+        st.markdown(f":{color}[Missing: {cov['missing']}]")
 
 
-def card(c):
+# ---------------------------------------------------------------- cards
+def link_card(c):
+    st.markdown(f"<div class='linkcard'><b>{html.escape(c.platform.title())} post</b> · "
+                f"{time_tag(c.posted_at)}<br>{html.escape(c.title[:120] or 'see post')}<br>"
+                f"<a href='{html.escape(c.landing_url)}' target='_blank'>Open post ↗</a></div>",
+                unsafe_allow_html=True)
+
+
+def card(c, key):
     with st.container(border=True):
-        if c.preview_url:
+        st.markdown(PILL.get(c.label, ""))
+        if c.source == "instagram" and c.embed_html:
+            components.html(c.embed_html, height=480, scrolling=True)
+        elif c.kind == "social_post" or not c.preview_url:
+            link_card(c)
+        elif c.kind == "video" and c.embed_html:
+            components.html(c.embed_html, height=210)
+        else:
             st.image(c.preview_url, width="stretch")
-        st.markdown(f"<div class='card-title'>{html.escape(c.title[:90] or 'Untitled')}</div>",
-                    unsafe_allow_html=True)
-        owner = html.escape(c.owner[:60] or "owner unknown")
+        st.markdown(f"**{html.escape(c.description or c.title)[:120]}**")
+        owner = html.escape((c.owner or "owner unknown")[:60])
         owner_html = f"<a href='{html.escape(c.owner_url)}' target='_blank'>{owner}</a>" if c.owner_url else owner
+        rel = f" · relevance {c.relevance:.0f}/10" if c.relevance is not None else ""
         st.markdown(
-            f"<div class='card-meta'>{owner_html} · {time_tag(c.taken_at or c.posted_at)}<br>"
-            f"{html.escape(c.platform)} · {html.escape(c.license_raw or 'license unknown')}<br>"
-            f"<a href='{html.escape(c.landing_url)}' target='_blank'>Source ↗</a></div>",
+            f"<div class='card-meta'>{owner_html} · {time_tag(c.taken_at or c.posted_at)}{rel}<br>"
+            f"{html.escape(c.label_reason)}<br>"
+            f"{html.escape(c.platform)} · <a href='{html.escape(c.landing_url)}' target='_blank'>Source ↗</a></div>",
             unsafe_allow_html=True)
+        if c.credit_line:
+            st.code(c.credit_line, language=None, wrap_lines=True)
 
 
-def grid(items, empty_msg):
+def grid(items, empty_msg, prefix):
     if not items:
         st.info(empty_msg)
         return
     for i in range(0, len(items), 3):
         row = st.columns(3)
-        for col, c in zip(row, items[i:i + 3]):
+        for j, (col, c) in enumerate(zip(row, items[i:i + 3])):
             with col:
-                card(c)
+                card(c, f"{prefix}{i + j}")
 
 
-with tab_final:
-    st.subheader(f"Incident visuals ({n_inc})")
-    grid([c for c in final if c.category == "incident"],
-         "No incident visuals yet. Nothing rights-safe was posted today on the sources searched.")
-    st.subheader(f"Context visuals ({n_ctx})")
-    st.caption("Phase 1 shows raw search results. Rights labels, relevance filtering and rejections arrive in Phase 2.")
-    grid([c for c in final if c.category == "context"][:30], "No context visuals found for this place.")
+# ---------------------------------------------------------------- tabs
+t_final, t_review, t_rej, t_how = st.tabs(
+    ["Final list", f"Needs review ({len(review)})", f"Rejected ({len(rejected)})", "How it works"])
 
-with tab_how:
+with t_final:
+    st.markdown("These are the visuals I will use to create the video for this story.")
+    st.subheader(f"Incident visuals ({len(inc_items)})")
+    grid(inc_items, "No incident visuals passed the checks yet. Nothing rights-safe of the event itself was "
+                    "found on the sources searched. Re-check in an hour; official releases often lag.", "i")
+    st.subheader(f"Context visuals ({len(ctx_items)})")
+    grid(ctx_items, "No context visuals passed relevance and rights checks for this place.", "c")
+    st.caption(DISCLAIMER)
+
+with t_review:
+    st.caption("Social posts and borderline items. Shown as embed or link only; an editor must approve before use. "
+               "Approve / reject buttons arrive in Phase 4.")
+    grid(review, "Nothing needs review.", "r")
+
+with t_rej:
+    if not rejected:
+        st.info("Nothing was rejected in this run.")
+    else:
+        st.caption("Everything the agent evaluated and refused, with the reason. Lower-ranked search results that "
+                   "were never evaluated are not listed.")
+        for c in rejected:
+            caught = "predates_incident" in c.flags or "seen_before" in c.flags
+            with st.container(border=True):
+                a, b = st.columns([1, 4])
+                with a:
+                    if c.preview_url and c.kind != "social_post":
+                        st.image(c.preview_url, width="stretch")
+                with b:
+                    badge = ":red-background[Caught: old image reused]" if caught else PILL["rejected"]
+                    st.markdown(f"{badge} **{html.escape(c.reject_reason)}**")
+                    st.markdown(
+                        f"<div class='card-meta'>{html.escape((c.description or c.title)[:120])}<br>"
+                        f"{html.escape(c.source)} · {html.escape(c.license_raw or 'no license')} · "
+                        f"{html.escape((c.owner or 'no owner')[:50])} · {time_tag(c.taken_at or c.posted_at)}"
+                        + (f" · relevance {c.relevance:.0f}/10" if c.relevance is not None else "")
+                        + f"<br><a href='{html.escape(c.landing_url)}' target='_blank'>Evidence ↗</a></div>",
+                        unsafe_allow_html=True)
+
+with t_how:
     st.markdown("**Pipeline trace**")
     st.dataframe(pd.DataFrame([{k: e.get(k) for k in ("step", "ms", "count", "note")} for e in res.trace]),
                  hide_index=True, width="stretch")
+    st.markdown("**How rights are decided**: deterministic rules in `pipeline/rights.py`, never the LLM. "
+                "CC0 / public domain / official gov release → 🟢; CC BY, BY-SA, YouTube CC → 🔵; "
+                "social posts and news-channel uploads → 🟡 (embed only); NC, ND, all-rights-reserved, unknown "
+                "license, agency/stock/news domains, watermark, AI-suspected, predates the incident, or relevance "
+                "below 6/10 → ❌.")
     st.markdown("**Queries used**")
     st.write({"context": inc.queries_context, "incident": inc.queries_incident, "hashtags": inc.hashtags})
-    st.caption("Level reached: L1 Fetch (script → details → live search → visual list).")
+    st.caption("Level reached: L2 Filter (incident vs context, rights labels, credit lines, rejections).")

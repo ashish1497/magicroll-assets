@@ -84,7 +84,7 @@ def normalize_license(code: str, raw: str = "", url: str = "") -> str:
         return "by-nc"
     if "-nd" in s or " nd" in s or "noderiv" in s:
         return "by-nd"
-    if "cc-by-3.0" in s and "youtube" in s or s.strip().startswith("cc-by-3.0"):
+    if "youtube" in s and ("cc-by-3.0" in s or "creative commons" in s):
         return "cc-by-3.0"
     if "cc0" in s or "zero" in s:
         return "cc0"
@@ -156,7 +156,7 @@ def assign_label(c, incident=None):
         return GREEN, f"Public domain ({'CC0' if lic == 'cc0' else 'Public Domain Mark'}).", \
             f"Photo: {owner} (public domain / official release), via {src}"
 
-    if lic == "cc-by-3.0" or (c.source == "youtube" and lic == "by"):
+    if c.source == "youtube" and lic in ("cc-by-3.0", "by"):
         if any(w in owner.lower() for w in NEWS_CHANNEL_WORDS):
             return YELLOW, "News-channel upload, may contain third-party footage; needs review.", \
                 f"Via YouTube: {owner} ({c.landing_url}). Embed only, do not download."
