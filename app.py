@@ -24,6 +24,9 @@ st.set_page_config(page_title="MagicRoll · Assets desk", layout="wide", initial
 apply_editorial_theme()
 ui_desk.apply_desk_theme()
 st.markdown("""<style>
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header {visibility: hidden;}
 .card-meta{color:#666;font-size:0.8rem;line-height:1.4}
 div[data-testid="stImage"] img{border-radius:6px;object-fit:cover;max-height:200px}
 .linkcard{border:1px solid #ddd;border-radius:6px;padding:10px;background:#fafafa;font-size:0.85rem}
