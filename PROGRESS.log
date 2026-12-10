@@ -14,3 +14,4 @@
 2026-12-10 15:52 IST | 4.3 | Storyboard tab: cleared-only, durations, alternates, gap actions, guarded mock send; pytest 45; KR 11s | 53af4a8
 2026-12-10 15:58 IST | 4.4+4.5 | GODL-India→🔵 + tests, README.md, storyboard suggested_fill for gaps; pytest 49; KR 8.2s | 30e03e9
 2026-12-10 16:08 IST | 4.6 | target channels: 20 regional news channels + 10 outreach drafts (never sent); ~910 YT units; pytest 58 | 180ac82
+2026-12-10 16:40 IST | 4.6b+4.13 | item 6 fixes (DD/Times/weather/India TV/political excluded, regional Hindi); context yield code (vision 24, +2 context queries, 🟢/🔵 gap fill); pytest 63; BLOCKED: Anthropic 401 | pending

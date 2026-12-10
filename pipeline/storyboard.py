@@ -61,8 +61,22 @@ def build(result, overrides: dict | None = None) -> list:
         best = by_id.get(overrides.get(i)) or (matched[0] if matched else None)
         alts = [c for c in matched if best is None or c.id != best.id][:2]
         lines.append({"idx": i, "text": text, "duration_s": duration_s(text), "best": best, "alternates": alts,
-                      "override": i in overrides and overrides[i] in by_id})
+                      "override": i in overrides and overrides[i] in by_id, "context_fill": False})
+    _fill_gaps_with_context(lines, cleared)
     return lines
+
+
+def _fill_gaps_with_context(lines: list, cleared: list) -> None:
+    """Fill remaining gaps with unused 🟢/🔵 context images (best relevance first). 🟡-approved items are
+    never auto-used here; the editor can still pick them. Each image fills at most one line."""
+    used = {l["best"].id for l in lines if l["best"]}
+    pool = sorted([c for c in cleared if c.category == "context" and c.label in ("green", "blue")
+                   and c.kind == "image" and c.id not in used],
+                  key=lambda c: (LABEL_RANK.get(c.label, 9), -(c.relevance or 0)))
+    for ln in lines:
+        if ln["best"] is None and pool:
+            ln["best"] = pool.pop(0)
+            ln["context_fill"] = True
 
 
 def validate(lines: list, result) -> list:
@@ -88,6 +102,7 @@ def payload(lines: list, result, newsroom: str = "") -> dict:
         "total_duration_s": round(sum(l["duration_s"] for l in lines), 1),
         "lines": [{"line": l["idx"] + 1, "text": l["text"], "duration_s": l["duration_s"],
                    "gap": l["best"] is None, "visual": _visual(l["best"]) if l["best"] else None,
+                   "context_fill": bool(l.get("context_fill")),
                    **({"suggested_fill": suggested_fill(l["text"], inc)} if l["best"] is None else {})}
                   for l in lines],
     }

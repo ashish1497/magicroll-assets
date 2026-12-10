@@ -356,6 +356,9 @@ with t_story:
                         sb_visual(b)
                     with v2:
                         st.markdown(PILL.get(b.label, "") + f" · {b.category}")
+                        if ln.get("context_fill"):
+                            st.caption("Context fill: no incident visual for this line, so the best unused "
+                                       "🟢/🔵 context image is used. Replace it if you get something better.")
                         st.caption((b.description or b.title)[:110])
                         st.code(b.credit_line, language=None, wrap_lines=True)
                     for j, a in enumerate(ln["alternates"]):

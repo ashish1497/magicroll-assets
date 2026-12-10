@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 SOURCE_DEADLINE_S = 20
 VISION_DEADLINE_S = 20
 TOP_PER_SOURCE = 8
-VISION_CAP = 16
+VISION_CAP = 24
 MAX_HASHTAGS = 3
 
 SOURCE_LABELS = {
@@ -50,15 +50,40 @@ def _youtube_queries(inc: Incident) -> list:
     return list(dict.fromkeys(qs))[:3]
 
 
+PLACE_NOUNS = {"market": "market street", "road": "road", "station": "railway station", "lake": "lake",
+               "bridge": "bridge", "canal": "canal", "nagar": "street", "layout": "street", "circle": "junction",
+               "junction": "junction", "flyover": "flyover", "hospital": "hospital", "temple": "temple",
+               "bazaar": "market street", "chowk": "market street", "port": "port", "airport": "airport"}
+
+
+def extra_context_queries(inc: Incident) -> list:
+    """Two deterministic context queries added every run: a landmark/street view of the city and a
+    generic object shot (e.g. "Bengaluru market street", "fire tender India"). Skips duplicates."""
+    loc = inc.location
+    city = loc.city or loc.state or ""
+    out = []
+    if city:
+        words = re.findall(r"[a-z]+", f"{loc.area} {loc.place}".lower())
+        noun = next((PLACE_NOUNS[w] for w in reversed(words) if w in PLACE_NOUNS), "city street")
+        out.append(f"{city} {noun}")
+    obj = next((o for o in inc.objects if o and len(o) < 40), "")
+    if obj:
+        obj = re.sub(r"s$", "", obj.strip().lower()) if not obj.lower().endswith("ss") else obj.lower()
+        out.append(f"{obj} India")
+    have = {q.lower() for q in inc.queries_context}
+    return [q for q in dict.fromkeys(out) if q.lower() not in have]
+
+
 def _jobs(inc: Incident, sources: list) -> list:
     """(source_name, label_for_trace, callable)"""
     jobs = []
     place_kw, event_kw = keywords(inc)
     if inc.event_type:
         event_kw |= {w for w in re.findall(r"[^\W\d_]{3,}", inc.event_type.lower())}
-    for q in inc.queries_context if "commons" in sources else []:
+    ctx_q = list(inc.queries_context) + extra_context_queries(inc)
+    for q in ctx_q if "commons" in sources else []:
         jobs.append(("commons", q, lambda q=q: commons.search(q, "context")))
-    for q in inc.queries_context if "openverse" in sources else []:
+    for q in ctx_q if "openverse" in sources else []:
         jobs.append(("openverse", q, lambda q=q: openverse.search(q, "context")))
     for q in _youtube_queries(inc) if "youtube" in sources else []:
         jobs.append(("youtube", q, lambda q=q: youtube.search(q, "incident")))
@@ -179,7 +204,7 @@ def run(script: str, sources: Optional[list] = None,
           "note": f"{len(caught)} incident visual(s) dated before {inc.incident_date}" if caught
           else "no incident visual predates the incident"})
 
-    # 5. vision check: incident images first, then context round-robin across sources, cap 16
+    # 5. vision check: incident images first, then context round-robin across sources, cap VISION_CAP
     imgs = [c for c in kept if c.preview_url and c.kind != "social_post" and "predates_incident" not in c.flags]
     inc_imgs = [c for c in imgs if c.category == "incident"]
     ctx_by = {}

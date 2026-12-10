@@ -73,3 +73,23 @@ def test_payload_gap_has_suggested_fill():
     r = R([C("g", "green", "context", 0)])
     p = payload(build(r), r)
     assert "suggested_fill" not in p["lines"][0] and p["lines"][1]["suggested_fill"]
+
+
+def test_gap_filled_with_unused_green_blue_context_only():
+    a = C("a", "blue", "context", 0)
+    g = C("g", "green", "context", None)
+    y = C("y", "yellow", "context", None)
+    r = R([a, g, y])
+    lines = build(r)
+    assert lines[0]["best"].id == "a" and not lines[0]["context_fill"]
+    assert lines[1]["best"].id == "g" and lines[1]["context_fill"]
+    ids = [l["best"].id for l in lines if l["best"]]
+    assert "y" not in ids and len(ids) == len(set(ids))
+
+
+def test_extra_context_queries():
+    from pipeline.models import Location
+    from pipeline.run import extra_context_queries
+    inc = Incident(location=Location(area="KR Market", city="Bengaluru"), objects=["fire tenders"],
+                   queries_context=["KR Market Bengaluru"])
+    assert extra_context_queries(inc) == ["Bengaluru market street", "fire tender India"]

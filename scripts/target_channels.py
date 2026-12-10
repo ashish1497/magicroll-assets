@@ -38,6 +38,7 @@ LANG_QUERIES = {  # language: (native-language "news" query, relevanceLanguage, 
     "Marathi": ("मराठी बातम्या", "mr", "Maharashtra"),
     "Bengali": ("বাংলা খবর", "bn", "West Bengal"),
 }
+EXTRA_QUERIES = [("Hindi", "यूपी बिहार न्यूज़", "hi")]  # regional Hindi Shorts (UP / Bihar news)
 CITY_REGION = {"hyderabad": "Telangana", "telangana": "Telangana", "andhra": "Andhra Pradesh",
                "vijayawada": "Andhra Pradesh", "visakhapatnam": "Andhra Pradesh", "vizag": "Andhra Pradesh",
                "mysuru": "Karnataka", "mysore": "Karnataka", "mangaluru": "Karnataka", "hubli": "Karnataka",
@@ -47,13 +48,32 @@ CITY_REGION = {"hyderabad": "Telangana", "telangana": "Telangana", "andhra": "An
                "uttar pradesh": "Uttar Pradesh", "rajasthan": "Rajasthan",
                "jaipur": "Rajasthan", "madhya pradesh": "Madhya Pradesh", "bhopal": "Madhya Pradesh",
                "jharkhand": "Jharkhand", "haryana": "Haryana", "chhattisgarh": "Chhattisgarh",
-               "uttarakhand": "Uttarakhand"}
+               "uttarakhand": "Uttarakhand",
+               "उत्तर प्रदेश": "Uttar Pradesh", "यूपी": "Uttar Pradesh", "लखनऊ": "Uttar Pradesh",
+               "कानपुर": "Uttar Pradesh", "वाराणसी": "Uttar Pradesh", "गोरखपुर": "Uttar Pradesh",
+               "प्रयागराज": "Uttar Pradesh", "बिहार": "Bihar", "पटना": "Bihar", "राजस्थान": "Rajasthan",
+               "जयपुर": "Rajasthan", "मध्य प्रदेश": "Madhya Pradesh", "एमपी": "Madhya Pradesh",
+               "भोपाल": "Madhya Pradesh", "इंदौर": "Madhya Pradesh", "झारखंड": "Jharkhand", "रांची": "Jharkhand",
+               "छत्तीसगढ़": "Chhattisgarh", "रायपुर": "Chhattisgarh", "हरियाणा": "Haryana",
+               "उत्तराखंड": "Uttarakhand", "देहरादून": "Uttarakhand", "हिमाचल": "Himachal Pradesh",
+               "himachal": "Himachal Pradesh", "up news": "Uttar Pradesh", "mp news": "Madhya Pradesh",
+               "varanasi": "Uttar Pradesh", "kanpur": "Uttar Pradesh", "gorakhpur": "Uttar Pradesh",
+               "indore": "Madhya Pradesh", "ranchi": "Jharkhand", "raipur": "Chhattisgarh"}
+HINDI_DEFAULT = "Hindi belt (UP, Bihar, MP, Rajasthan…)"
 FOREIGN_HINTS = ["bangladesh", "dhaka", "sri lanka", "srilanka", "lanka", "jaffna", "colombo", "nepal", "pakistan"]
 
 # Big national networks: agency feeds, not our ICP. ABP / Zee excluded in all forms (user rule);
 # TV9 and News18 only their national channels (regional arms like TV9 Kannada stay eligible).
-EXCLUDE_ANY = ["ndtv", "aaj tak", "aajtak", "india today", "indiatoday", "abp", "zee", "republic"]
+EXCLUDE_ANY = ["ndtv", "aaj tak", "aajtak", "india today", "indiatoday", "abp", "zee", "republic",
+               "india tv"]  # India TV: national Hindi network, same class as the user's list
+POLITICAL = ["bjp", "congress", "inc ", "aimim", "aap", "tmc", "dmk", "aiadmk", "tdp", "ysrcp", "brs",
+             "shiv sena", "samajwadi", "rjd", "jdu", "bsp"]  # party channels are not newsrooms
 EXCLUDE_NATIONAL = ["tv9 bharatvarsh", "tv9 hindi", "news18 india", "cnn-news18", "cnn news18", "news18 hindi"]
+# Government broadcaster (Doordarshan / DD / Akashvani), Times Network group, weather-only channels
+EXCLUDE_GROUPS = ["doordarshan", "dd news", "akashvani", "all india radio", "prasar bharati",
+                  "times now", "times network", "mirror now", "et now", "zoom tv",
+                  "weather", "வானிலை", "मौसम", "వాతావరణ", "ಹವಾಮಾನ", "আবহাওয়া", "हवामान"]
+EXCLUDE_PREFIX = re.compile(r"^\s*dd[\s\-_]", re.I)  # "DD Tamil News", "DD-Bangla", …
 
 NEWS_WORDS = ["news", "samachar", "khabar", "khabre", "vartha", "suddi", "seithi", "batmya", "barta",
               "ಸುದ್ದಿ", "செய்தி", "వార్త", "समाचार", "ख़बर", "खबर", "बातम्या", "বাংলা খবর", "খবর",
@@ -68,9 +88,13 @@ QUOTA = {"units": 0}
 
 def excluded(name: str) -> str:
     n = (name or "").lower()
-    for b in EXCLUDE_ANY + EXCLUDE_NATIONAL:
-        if b in n:
-            return b
+    for b in EXCLUDE_ANY + EXCLUDE_NATIONAL + EXCLUDE_GROUPS + POLITICAL:
+        # word-boundary match for Latin terms ("ADD News" must not hit "dd news"); plain substring otherwise
+        pat = rf"(?<![a-z]){re.escape(b.strip())}(?![a-z])" if b.isascii() else re.escape(b)
+        if re.search(pat, n):
+            return b.strip()
+    if EXCLUDE_PREFIX.match(name or ""):
+        return "dd (Doordarshan)"
     return ""
 
 
@@ -101,14 +125,19 @@ def region_for(language: str, title: str, desc: str = "") -> str:
     return LANG_QUERIES.get(language, ("", "", ""))[2]
 
 
-def icp_score(language: str, news, shorts_7d: int, subscribers) -> tuple[int, list]:
+def icp_score(language: str, news, shorts_7d: int, subscribers, regional: bool = False) -> tuple[int, list]:
     """0–100 = regional language (25) + news (25) + daily Shorts (25) + mid-size subs (25).
     news: True/"title" = news in the channel name (25), "desc" = only in the description (18), False = 5.
     size: 50k–1M sweet spot 25 · 10k–50k or 1M–2M 18 · 2k–10k or 2M–10M 10 · else 0 · hidden 5."""
     why = []
-    lang = 25 if language in ("Kannada", "Tamil", "Telugu", "Marathi", "Bengali") else (15 if language == "Hindi" else 0)
-    if lang:
+    if language in ("Kannada", "Tamil", "Telugu", "Marathi", "Bengali"):
+        lang = 25
         why.append(f"{language}-language")
+    elif language == "Hindi":
+        lang = 25 if regional else 15  # regional Hindi (names a state/city) vs generic national Hindi
+        why.append("regional Hindi" if regional else "national Hindi")
+    else:
+        lang = 0
     nw = {True: 25, "title": 25, "desc": 18}.get(news, 5)
     if news:
         why.append("news channel")
@@ -169,7 +198,8 @@ def main() -> int:
 
     # 1. one search per language: Shorts-length news videos from the last 7 days
     found = {}  # channelId -> {language, hits, titles[]}
-    for lang, (q, rel, _) in LANG_QUERIES.items():
+    queries = [(l, q, rel) for l, (q, rel, _) in LANG_QUERIES.items()] + EXTRA_QUERIES
+    for lang, q, rel in queries:
         data = yt("search", {"part": "snippet", "type": "video", "videoDuration": "short", "q": q,
                              "publishedAfter": since_key, "regionCode": "IN", "relevanceLanguage": rel,
                              "maxResults": 50, "order": "date"}, 100)
@@ -181,7 +211,7 @@ def main() -> int:
             f = found.setdefault(cid, {"language": lang, "hits": 0, "titles": []})
             f["hits"] += 1
             f["titles"].append(sn.get("title", ""))
-    print(f"search: {len(found)} channels from {len(LANG_QUERIES)} language queries")
+    print(f"search: {len(found)} channels from {len(queries)} queries")
 
     # 2. channel details in batches of 50
     ids = list(found)
@@ -208,15 +238,16 @@ def main() -> int:
             skipped.append(f"{name} (outside India: {country or 'description'})")
             continue
         news = news_strength(name, sn.get("description", ""))
-        rows.append({"cid": cid, "channel": name, "language": f["language"],
-                     "state_region": region_for(f["language"], name, sn.get("description", "")),
+        region = region_for(f["language"], name, sn.get("description", ""))
+        rows.append({"cid": cid, "channel": name, "language": f["language"], "state_region": region,
+                     "regional": f["language"] != "Hindi" or region != HINDI_DEFAULT,
                      "subscribers": subs, "news": news,
                      "uploads_pl": ((c.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads"),
                      "titles": f["titles"]})
 
     # 3. pre-rank without upload data, then fetch uploads only for the best ~40 (quota: 1–2 units each)
     for r in rows:
-        r["pre"], _ = icp_score(r["language"], r["news"], 7, r["subscribers"])
+        r["pre"], _ = icp_score(r["language"], r["news"], 7, r["subscribers"], r["regional"])
     rows.sort(key=lambda r: r["pre"], reverse=True)
     rows = rows[:40]
     for r in rows:
@@ -248,7 +279,7 @@ def main() -> int:
 
     # 4. score + write
     for r in rows:
-        r["icp_fit_score"], why = icp_score(r["language"], r["news"], r["shorts_7d"], r["subscribers"])
+        r["icp_fit_score"], why = icp_score(r["language"], r["news"], r["shorts_7d"], r["subscribers"], r["regional"])
         r["why_target"] = "; ".join(why) or "weak fit"
         r["avg_uploads_per_day"] = round(r["uploads_7d"] / 7, 1)
         r["channel_url"] = f"https://www.youtube.com/channel/{r['cid']}"

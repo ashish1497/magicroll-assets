@@ -43,3 +43,18 @@ def test_score_differentiates_size_and_news_strength():
     assert icp_score("Tamil", "title", 7, 500_000)[0] == 100
     assert icp_score("Tamil", "desc", 7, 500_000)[0] < 100
     assert icp_score("Tamil", "title", 7, 20_000)[0] < icp_score("Tamil", "title", 7, 200_000)[0]
+
+
+def test_excludes_dd_times_weather():
+    assert excluded("DD Tamil News") and excluded("Times Now Varthalu") and excluded("TAMIL WEATHER NEWS - தமிழ் வானிலை")
+    assert not excluded("ADD News Telugu")
+
+
+def test_hindi_regional_scores_higher():
+    assert icp_score("Hindi", "title", 7, 200_000, regional=True)[0] == 100
+    assert icp_score("Hindi", "title", 7, 200_000, regional=False)[0] == 90
+    assert region_for("Hindi", "बिहार न्यूज़ लाइव") == "Bihar"
+
+
+def test_political_and_india_tv_excluded():
+    assert excluded("AIMIM TRP") and excluded("India TV Speed News") and not excluded("Daily Bihar News")

@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 16:08 IST  ·  Last commit: 180ac82 "Target channels: done"
+Last updated: 2026-12-10 16:40 IST  ·  Last commit: see PROGRESS.log last line, "Item 6 fixes + context yield: done"
 
 ## Current status
-Phase: 4 work list, item 6 (GTM target channels)  ·  State: done, waiting for approval
-Item 6 done: scripts/target_channels.py writes gtm/target_channels.csv (20 Indian regional news channels posting Shorts, ICP-scored) and gtm/outreach_drafts.csv (10 personalised openers, drafts only, never sent).
+Phase: 4 work list, item 6 fixes + item 13 (context yield)  ·  State: code done and tested; item 13 measurement BLOCKED
+🔴 BLOCKER: Anthropic API returns 401 "invalid x-api-key" (smoke_test: Anthropic ❌, all 6 other services ✅). Extraction and earlier vision verdicts still work from cache, but any NEW script or NEW image cannot be extracted or vision-checked (degrades: vision "failed", match step skipped). The user must replace ANTHROPIC_API_KEY in .env, then re-run smoke_test.py and the before/after measurement for item 13.
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -18,14 +18,17 @@ Item 6 done: scripts/target_channels.py writes gtm/target_channels.csv (20 India
 - [x] Work item 4 GODL-India → 🔵: normalize_license returns "godl"; credit "Photo: <owner>, GODL-India (<license url, default data.gov.in gazette PDF>), via <source>"; owner still required; never 🟢
 - [x] Work item 5 README.md: what it does, 2-minute walkthrough, sources and tools, level reached (L3 + power-ups), run steps, known limits
 - [x] Work item 6 GTM targets: scripts/target_channels.py (6 native-language news searches for Shorts in last 7 days → channels.list → uploads playlist paging (≤4 pages) → videos.list durations ≤180 s = Shorts; excludes NDTV/Aaj Tak/India Today/ABP*/Zee*/Republic* + TV9 Bharatvarsh/News18 India/CNN-News18; excludes non-Indian channels by channel country (or description hints if country blank) and entertainment/tech/sports "news"; icp_fit_score graded; why_target), gtm/target_channels.csv (20 rows), gtm/outreach_drafts.csv (10 drafts, status "draft, not sent"), tests/test_targets.py (9)
-- [x] pytest 58 pass
+- [x] Item 6 fixes: excluded Doordarshan/DD/Akashvani, Times Network (Times Now, Mirror Now, ET Now, Zoom), weather-only channels, India TV, political-party channels; word-boundary matching ("ADD News" no longer hits "dd news"); Hindi scored 25 if name/description names an Indian state/city (regional), 15 if generic national; 1 extra search "यूपी बिहार न्यूज़"; refilled to 20 (2 regional Hindi: Prabhat Khabar Jharkhand, Prabhat Khabar Bihar); outreach drafts regenerated for new top 10. Extra quota: 138 units.
+- [x] Item 13 code: VISION_CAP 16 → 24; run.extra_context_queries adds 2 context queries per run (city landmark/street from the area noun, e.g. "Bengaluru market street"; generic object, e.g. "commercial building India") to Commons + Openverse; storyboard._fill_gaps_with_context fills remaining gaps with unused 🟢/🔵 context images (never 🟡, one line per image), flagged context_fill in payload and captioned in the UI.
+- [ ] Item 13 before/after measurement: blocked by the Anthropic 401 (see Current status)
+- [x] pytest 63 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for "approved" on item 6.
-2. NEXT is item 13 (context yield polish), per user order: in pipeline/run.py raise VISION_CAP 16 → 24; add 2 more context queries per run (one landmark/place-street query like "<city> market street", one generic object query like "fire tender India") — add them in extract.py prompt or append deterministically in run._jobs; in storyboard gap filling prefer 🟢/🔵 context images (storyboard.build fallback: if a line has no matched cleared visual, offer/auto-suggest the best 🟢/🔵 context image as a suggestion, not auto-fill unless user wants). Check run time stays < 45 s.
+1. WAIT for the user: (a) a new ANTHROPIC_API_KEY in .env, (b) "approved".
+2. After the key is fixed: python smoke_test.py; then clear vision results only for the new context images is NOT needed (failed vision calls are not cached) — just re-run the before/after measurement (scratchpad measure.py logic: per fixture time_s, cleared count, storyboard gaps) on kr_market_fire and today_1. Before numbers (warm cache, current-day): KR 1 cleared, 4/4 gaps, 1.8 s; today_1 0 cleared, 4/4 gaps, 7.9 s. Check cold run time stays < 30 s; if not, lower VISION_CAP to 20.
 3. THEN item 7: Phase 3B lite eval (English, Hindi, Kannada, Tamil, Hinglish + trap + empty + non-news; Instagram cached only) → eval/results.csv, eval/summary.md, Metrics tab.
 4. Then: 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
 5. Rules: one item (or the bundle the user names) at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically (outreach drafts are drafts only); new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
@@ -40,6 +43,8 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Item 6: also excluded India TV (national Hindi network, same class as the user's list) and political-party channels (BJP, Congress, AIMIM, AAP, TMC, DMK…): not newsrooms.
+- Item 13: gap fill uses only 🟢/🔵 context IMAGES that are not already on another line; 🟡 approved items are never auto-placed (the editor can still pick them). The extra queries are deterministic (no prompt change, so cached extractions still get them).
 - Target channels: "ABP" and "Zee" excluded in all forms (user listed them without "national"); TV9 and News18 only their national channels (TV9 Bharatvarsh, News18 India, CNN-News18), so regional arms like News18 Tamil Nadu remain eligible.
 - Shorts = uploads ≤ 180 s (YouTube Shorts limit is 3 min). Upload counts page up to 200 per channel; "200+" / "28.6+" marks the cap.
 - ICP score: language (25 regional / 15 Hindi) + news (25 title, 18 description-only, 5 none) + daily Shorts (25 at ≥7 in 7 days, scaled below) + size (25 for 50k–1M, 18 for 10k–50k or 1M–2M, 10 for 2k–10k or 2M–10M, 5 hidden). Hindi channels rank lower by design, so none made the top 20.
@@ -83,7 +88,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 58 passed (9 new target-scoring tests) · kr_market_fire run OK (see PROGRESS.log) · target_channels.py: 111 channels found, 31 excluded (national networks / outside India), 20 written, top 10 drafts written · eval: not run
+pytest: 63 passed (new: DD/Times/weather/political exclusions, regional Hindi scoring, context gap fill, extra context queries) · target_channels.py: 149 channels from 7 queries, 20 written (Tamil 8, Bengali 4, Marathi 3, Kannada 2, Hindi 2, Telugu 1) · item 13 after-run (Anthropic 401, so new images not vision-checked): KR 1 cleared, 3/4 gaps (context fill used), 6.7 s; today_1 0 cleared, 4/4 gaps, 5.1 s · smoke_test: Anthropic ❌ 401, others ✅ · eval: not run
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)
