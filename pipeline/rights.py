@@ -1,0 +1,180 @@
+"""Deterministic rights engine. Labels come from license metadata + source rules, never from the LLM.
+assign_label(c, incident) -> (label, reason, credit_line). label in green|blue|yellow|rejected."""
+import re
+from urllib.parse import urlparse
+
+GREEN, BLUE, YELLOW, REJECTED = "green", "blue", "yellow", "rejected"
+
+BLOCK_DOMAINS = ["gettyimages", "shutterstock", "alamy", "istockphoto", "adobestock", "stock.adobe",
+                 "dreamstime", "depositphotos", "123rf", "reuters", "apnews", "afp", "aninews", "ani",
+                 "ptinews", "pti", "ndtv", "timesofindia", "indiatimes", "hindustantimes", "thehindu",
+                 "indianexpress", "news18", "aajtak", "indiatoday", "republicworld", "zeenews", "abplive",
+                 "tv9", "deccanherald", "newindianexpress", "thequint", "scroll", "firstpost"]
+# Credit text: case-insensitive phrases + case-sensitive agency acronyms on word boundaries.
+BLOCK_CREDIT_CI = ["©", "all rights reserved", "getty", "reuters", "shutterstock", "alamy"]
+BLOCK_CREDIT_CS = re.compile(r"\b(PTI|ANI|AFP|AP Photo)\b")
+
+SOCIAL_PLATFORMS = {"instagram", "x", "twitter", "facebook", "threads"}
+SOCIAL_DOMAINS = ["instagram.com", "x.com", "twitter.com", "facebook.com", "fb.com", "threads.net"]
+GOV_SUFFIXES = (".gov.in", ".nic.in")
+GOV_HOSTS = {"pib.gov.in", "gov.in", "nic.in"}
+
+NEWS_CHANNEL_WORDS = ["tv9", "ndtv", "aaj tak", "aajtak", "abp", "zee", "republic", "india today", "times now",
+                      "news18", "news 18", "suvarna", "public tv", "asianet", "news nation", "india tv",
+                      "wion", "cnn", "bbc", "dd news", "tv 9", "news24", "news 24", "etv", "sakshi", "ntv",
+                      "polimer", "puthiya thalaimurai", "thanthi", "manorama", "mathrubhumi", "24 news", "live"]
+
+REJECT_FLAG_REASONS = {
+    "predates_incident": "Old image, predates the incident, likely reused or planted.",
+    "seen_before": "Seen before: this image appeared earlier elsewhere or on an agency site.",
+    "ai_suspected": "Suspected AI-generated or manipulated image.",
+    "watermark": "Watermark visible (agency, stock or channel logo).",
+    "low_relevance": "Not related to this story (relevance below 6/10).",
+}
+
+
+def host(url: str) -> str:
+    try:
+        return (urlparse(url or "").hostname or "").lower().removeprefix("www.")
+    except Exception:
+        return ""
+
+
+def _domain_blocked(url: str) -> str:
+    h = host(url)
+    if not h:
+        return ""
+    labels = h.split(".")
+    for b in BLOCK_DOMAINS:
+        if "." in b:
+            if b in h:
+                return b
+        elif b in labels:
+            return b
+    return ""
+
+
+def _credit_blocked(text: str) -> str:
+    t = text or ""
+    for w in BLOCK_CREDIT_CI:
+        if w in t.lower():
+            return w
+    m = BLOCK_CREDIT_CS.search(t)
+    return m.group(1) if m else ""
+
+
+def is_gov(url: str) -> bool:
+    h = host(url)
+    return bool(h) and (h in GOV_HOSTS or h.endswith(GOV_SUFFIXES))
+
+
+def is_social(c) -> bool:
+    return c.kind == "social_post" or (c.platform or "").lower() in SOCIAL_PLATFORMS or \
+        any(host(c.landing_url).endswith(d) for d in SOCIAL_DOMAINS)
+
+
+def normalize_license(code: str, raw: str = "", url: str = "") -> str:
+    """-> cc0 | pdm | by | by-sa | by-nc | by-nd | cc-by-3.0 | arr | unknown"""
+    s = " ".join([code or "", raw or "", url or ""]).lower().replace("_", "-")
+    if not s.strip():
+        return "unknown"
+    if "all rights reserved" in s or s.strip() in ("youtube", "arr"):
+        return "arr"
+    if "-nc" in s or " nc" in s or "noncommercial" in s or "non-commercial" in s:
+        return "by-nc"
+    if "-nd" in s or " nd" in s or "noderiv" in s:
+        return "by-nd"
+    if "cc-by-3.0" in s and "youtube" in s or s.strip().startswith("cc-by-3.0"):
+        return "cc-by-3.0"
+    if "cc0" in s or "zero" in s:
+        return "cc0"
+    if "pdm" in s or "public domain" in s or "publicdomain" in s or re.search(r"\bpd\b", s):
+        return "pdm"
+    if "by-sa" in s or "by sa" in s:
+        return "by-sa"
+    if re.search(r"\bby\b", s) or "cc-by" in s or "attribution" in s:
+        return "by"
+    return "unknown"
+
+
+def _src_name(c) -> str:
+    return c.platform or c.source or host(c.landing_url) or "source"
+
+
+def assign_label(c, incident=None):
+    """Returns (label, reason, credit_line). Pure function of candidate fields."""
+    src = _src_name(c)
+    owner = (c.owner or "").strip()
+
+    # 1. hard rejects from verification flags
+    for f in ["predates_incident", "seen_before", "ai_suspected", "watermark", "low_relevance"]:
+        if f in (c.flags or []):
+            return REJECTED, REJECT_FLAG_REASONS[f], ""
+
+    # 2. blocklist (domain of landing page / image, and credit text)
+    for u in (c.landing_url, c.preview_url):
+        b = _domain_blocked(u)
+        if b and not is_gov(u):
+            return REJECTED, f"Agency, stock or news-site source ({b}); not cleared for reuse.", ""
+    b = _credit_blocked(" ".join([owner, c.license_raw or ""]))
+    if b:
+        return REJECTED, f"Credit shows a rights holder that does not allow reuse ('{b}').", ""
+
+    # 3. social posts: always needs review, link/embed only
+    if is_social(c):
+        plat = (c.platform or host(c.landing_url) or "social").title()
+        who = owner if owner and owner.lower() != "see post" and "see post" not in owner.lower() else "see post"
+        reason = f"{plat} post: copyrighted by the poster, embed with credit only; editor must review."
+        if who == "see post":
+            reason += " Owner visible in post, editor must confirm."
+        return YELLOW, reason, f"Via {plat}: {who} ({c.landing_url}). Embed only, do not download."
+
+    lic = normalize_license(c.license_code, c.license_raw, c.license_url)
+
+    # 4. NC / ND / ARR
+    if lic == "by-nc":
+        return REJECTED, "NonCommercial license (NC); newsrooms are commercial use.", ""
+    if lic == "by-nd":
+        return REJECTED, "NoDerivatives license (ND); video use needs crops and edits.", ""
+    if lic == "arr":
+        return REJECTED, "All rights reserved; no reuse license.", ""
+
+    # 5. official government release, image hosted on the official domain
+    if c.source == "exa_official" or is_gov(c.landing_url):
+        if c.preview_url and is_gov(c.preview_url) and is_gov(c.landing_url):
+            who = owner or host(c.landing_url)
+            return GREEN, "Official government release; image hosted on the official domain.", \
+                f"Photo: {who} (public domain / official release), via {host(c.landing_url)}"
+        return YELLOW, "Official page, but the image is not hosted on the official domain; link only, needs review.", \
+            f"Via {host(c.landing_url)}: {owner or 'official release'} ({c.landing_url}). Link only."
+
+    # 6. owner required from here on
+    if not owner:
+        return REJECTED, "No clear owner or creator; cannot credit.", ""
+
+    if lic in ("cc0", "pdm"):
+        return GREEN, f"Public domain ({'CC0' if lic == 'cc0' else 'Public Domain Mark'}).", \
+            f"Photo: {owner} (public domain / official release), via {src}"
+
+    if lic == "cc-by-3.0" or (c.source == "youtube" and lic == "by"):
+        if any(w in owner.lower() for w in NEWS_CHANNEL_WORDS):
+            return YELLOW, "News-channel upload, may contain third-party footage; needs review.", \
+                f"Via YouTube: {owner} ({c.landing_url}). Embed only, do not download."
+        return BLUE, "YouTube Creative Commons (CC BY 3.0); credit the channel.", \
+            f"Video: {owner}, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), via YouTube"
+
+    if lic in ("by", "by-sa"):
+        name = (c.license_raw or ("CC " + lic.upper())).strip()
+        lurl = c.license_url or f"https://creativecommons.org/licenses/{lic}/4.0/"
+        return BLUE, f"{name}: free to use with credit to the creator.", \
+            f"Photo: {owner}, {name} ({lurl}), via {src}"
+
+    return REJECTED, f"Unknown or missing license ('{(c.license_raw or 'none')[:40]}').", ""
+
+
+def apply(c, incident=None):
+    """Mutates candidate with label/reason/credit and reject_reason."""
+    label, reason, credit = assign_label(c, incident)
+    c.label, c.label_reason, c.credit_line = label, reason, credit
+    c.reject_reason = reason if label == REJECTED else ""
+    return c
