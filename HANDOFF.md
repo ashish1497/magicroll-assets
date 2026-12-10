@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 15:15 IST  ·  Last commit: a8169d4 "Phase 0: re-run smoke test with keys"
+Last updated: 2026-12-10 15:15 IST  ·  Last commit: 0a26530 "Phase 0 done: 6/7 smoke checks pass"
 
 ## Current status
 Phase: 0  ·  State: done, waiting for approval
