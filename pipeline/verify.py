@@ -8,6 +8,7 @@ from datetime import datetime
 import requests
 from PIL import Image
 
+from . import cache
 from .config import HTTP_TIMEOUT, IST, MODEL_FAST, headers
 from .llm import call_json
 
@@ -92,6 +93,12 @@ def vision_check(c, inc) -> dict:
     Never called on social posts (no media download for social)."""
     if c.kind == "social_post" or not c.preview_url:
         return {"error": "no image"}
+    inc_hash = "|".join([inc.event_type, inc.location.city, inc.location.area, inc.incident_date]).lower()
+    vkey = cache.make_key("vision", {"url": c.preview_url, "inc": inc_hash})
+    data = cache.get(vkey, ttl_s=None, ns="vision")
+    if isinstance(data, dict):
+        _apply_vision(c, data)
+        return {"cached": True, "error": ""}
     try:
         data_b64, mt = _fetch_b64(c.preview_url)
         img = {"type": "image", "source": {"type": "base64", "media_type": mt, "data": data_b64}}
@@ -105,6 +112,12 @@ def vision_check(c, inc) -> dict:
     if not isinstance(data, dict):
         c.flags.append("vision_failed")
         return meta
+    cache.put(vkey, data, ns="vision")  # same image + same incident -> same verdict forever
+    _apply_vision(c, data)
+    return meta
+
+
+def _apply_vision(c, data: dict) -> None:
     try:
         c.relevance = float(data.get("relevance", 0))
     except Exception:
@@ -115,10 +128,12 @@ def vision_check(c, inc) -> dict:
         c.category = data["category"]
     if data.get("watermark"):
         c.flags.append("watermark")
-        c.description += f" (watermark: {data.get('watermark_text', '')[:30]})" if data.get("watermark_text") else ""
+        if data.get("watermark_text"):
+            c.description += f" (watermark: {str(data['watermark_text'])[:30]})"
     if data.get("ai_suspected"):
         c.flags.append("ai_suspected")
-        c.label_reason = data.get("ai_reason", "")[:120]
-    if c.relevance < 6:
+        c.label_reason = str(data.get("ai_reason", ""))[:120]
+    if c.relevance < 5:
         c.flags.append("low_relevance")
-    return meta
+    elif c.relevance <= 6:
+        c.flags.append("borderline_relevance")

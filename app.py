@@ -8,7 +8,8 @@ import streamlit.components.v1 as components
 from pipeline import cache
 from pipeline.config import FIXTURES_DIR, key_status, today_ist
 from pipeline.net import time_tag
-from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, run
+from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, run, save_good_run
+from pipeline.sources import instagram
 
 DISCLAIMER = "Rights labels are indicative, not legal advice. A human editor reviews every visual before publishing."
 PILL = {"green": ":green-background[🟢 Free to use]", "blue": ":blue-background[🔵 Free with credit]",
@@ -40,7 +41,12 @@ with st.sidebar:
     ks = key_status()
     st.caption("Keys: " + " · ".join(f"{k.split('_')[0].title()} {'✅' if v else '❌'}"
                                      for k, v in ks.items() if k.endswith(("_KEY", "TOKEN"))))
-    st.caption(f"Instagram hashtags used this week: {len(cache.hashtag_quota_used())}/30")
+    used = instagram.quota_used()
+    st.caption(f"Hashtags used: {used}/30 this week (max {instagram.MAX_NEW_PER_RUN} new per run)")
+    if instagram.quota_protected():
+        st.caption(":orange[Instagram quota protected: cached hashtags only.]")
+    demo_safe = st.toggle("DEMO_SAFE", value=True,
+                          help="If live sources return nothing, replay the last good run for the same script.")
     st.info(DISCLAIMER)
 
 # ---------------------------------------------------------------- header + input
@@ -49,6 +55,12 @@ st.caption("Paste today's script → verified, rights-labelled visuals in about 
 
 script = st.text_area("Script (any language)", key="script", height=130,
                       placeholder=f"A story about an incident from today ({today_ist()}).")
+with st.expander("Debug: inject image URL (plant an old photo to test verification)"):
+    trap = FIXTURES_DIR / "trap_image_url.txt"
+    if trap.exists() and st.button("Use the trap image"):
+        st.session_state["inject"] = trap.read_text(encoding="utf-8").strip()
+    inject = st.text_input("Wikimedia Commons file URL", key="inject",
+                           help="Planted as an incident visual. An old photo must land in Rejected.")
 go = st.button("Find visuals", type="primary", disabled=not chosen)
 
 if go:
@@ -58,9 +70,19 @@ if go:
         with st.status("Finding visuals…", expanded=True) as status:
             def on_step(e):
                 st.write(f"**{e['step']}** · {e['ms'] / 1000:.1f}s · {e['count']} · {e['note']}")
-            result = run(script, sources=chosen, on_step=on_step)
-            status.update(label=f"Done in {result.duration_s:.1f}s", state="complete", expanded=False)
+            result = run(script, sources=chosen, on_step=on_step,
+                         inject_urls=[inject] if (inject or "").strip() else None)
+            replayed = False
+            if result.final:
+                save_good_run(script, result)
+            elif demo_safe:
+                old = load_good_run(script)
+                if old:
+                    result, replayed = old, True
+            status.update(label=f"Done in {result.duration_s:.1f}s" + (" (DEMO_SAFE replay)" if replayed else ""),
+                          state="complete", expanded=False)
         st.session_state["result"] = result
+        st.session_state["replayed"] = replayed
 
 res = st.session_state.get("result")
 if not res:
@@ -73,21 +95,25 @@ ctx_items = [c for c in final if c.category == "context"]
 review = [c for c in final if c.label == "yellow"]
 
 # ---------------------------------------------------------------- top strip
+if st.session_state.get("replayed"):
+    st.warning(f"Live sources returned nothing. DEMO_SAFE is showing the last good run for this script "
+               f"(from {res.started_at[:16].replace('T', ' ')} IST).")
 cols = st.columns(6)
 cols[0].metric("Time", f"{res.duration_s:.0f}s")
-cols[1].metric("Incident", len(inc_items))
-cols[2].metric("Context", len(ctx_items))
-cols[3].metric("Needs review", len(review))
-cols[4].metric("Rejected", len(rejected))
+cols[1].metric("🟢 Free", sum(1 for c in final if c.label == "green"))
+cols[2].metric("🔵 Credit", sum(1 for c in final if c.label == "blue"))
+cols[3].metric("🟡 Review", len(review))
+cols[4].metric("❌ Rejected", len(rejected))
 status_txt = cov.get("status", "None")
-cols[5].metric("Coverage", status_txt)
+cols[5].metric("Coverage", status_txt, help=f"Incident {len(inc_items)} · Context {len(ctx_items)} · "
+               f"script lines covered {cov.get('lines_covered', 0)}/{cov.get('lines_total', 0)}")
 
 loc = inc.location
 where = ", ".join(x for x in [loc.area or loc.place, loc.city, loc.state] if x) or "location not stated"
 with st.container(border=True):
     st.markdown(f"**Incident understood:** {(inc.event_type or 'unknown').title()} · {where} · "
                 f"{'today' if inc.incident_date == today_ist() else inc.incident_date} · {inc.language}")
-    st.caption(inc.summary_en)
+    st.caption(("English summary: " if inc.language.lower() != "english" else "") + inc.summary_en)
     st.caption(f"People: {', '.join(inc.people) or '—'} · Places: {', '.join(inc.places) or '—'} · "
                f"Objects: {', '.join(inc.objects) or '—'}")
     if cov.get("missing"):
@@ -123,6 +149,8 @@ def card(c, key):
             f"{html.escape(c.label_reason)}<br>"
             f"{html.escape(c.platform)} · <a href='{html.escape(c.landing_url)}' target='_blank'>Source ↗</a></div>",
             unsafe_allow_html=True)
+        if c.script_line_idx is not None and c.script_line_idx < len(inc.script_lines):
+            st.caption(f"Supports line {c.script_line_idx + 1}: “{inc.script_lines[c.script_line_idx][:90]}”")
         if c.credit_line:
             st.code(c.credit_line, language=None, wrap_lines=True)
 
@@ -191,4 +219,5 @@ with t_how:
                 "below 6/10 → ❌.")
     st.markdown("**Queries used**")
     st.write({"context": inc.queries_context, "incident": inc.queries_incident, "hashtags": inc.hashtags})
-    st.caption("Level reached: L2 Filter (incident vs context, rights labels, credit lines, rejections).")
+    st.caption("Level reached: L3 Verify (date check catches old/planted images, AI-suspected flag, "
+               "regional-language scripts, script-line matching, coverage meter).")

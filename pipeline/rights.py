@@ -29,7 +29,7 @@ REJECT_FLAG_REASONS = {
     "seen_before": "Seen before: this image appeared earlier elsewhere or on an agency site.",
     "ai_suspected": "Suspected AI-generated or manipulated image.",
     "watermark": "Watermark visible (agency, stock or channel logo).",
-    "low_relevance": "Not related to this story (relevance below 6/10).",
+    "low_relevance": "Not related to this story (relevance below 5/10).",
 }
 
 
@@ -102,6 +102,13 @@ def _src_name(c) -> str:
 
 
 def assign_label(c, incident=None):
+    label, reason, credit = _assign(c, incident)
+    if "borderline_relevance" in (c.flags or []) and label in (GREEN, BLUE):
+        return YELLOW, f"Borderline relevance ({c.relevance:.0f}/10), editor check. License: {reason}", credit
+    return label, reason, credit
+
+
+def _assign(c, incident=None):
     """Returns (label, reason, credit_line). Pure function of candidate fields."""
     src = _src_name(c)
     owner = (c.owner or "").strip()
@@ -109,7 +116,13 @@ def assign_label(c, incident=None):
     # 1. hard rejects from verification flags
     for f in ["predates_incident", "seen_before", "ai_suspected", "watermark", "low_relevance"]:
         if f in (c.flags or []):
-            return REJECTED, REJECT_FLAG_REASONS[f], ""
+            reason = REJECT_FLAG_REASONS[f]
+            if f == "predates_incident" and (c.taken_at or c.posted_at):
+                d = (c.taken_at or c.posted_at)[:10]
+                reason += f" Dated {d}, the incident is {getattr(incident, 'incident_date', '') or 'today'}."
+            if f == "ai_suspected" and c.label_reason:
+                reason += f" ({c.label_reason})"
+            return REJECTED, reason, ""
 
     # 2. blocklist (domain of landing page / image, and credit text)
     for u in (c.landing_url, c.preview_url):
@@ -144,7 +157,7 @@ def assign_label(c, incident=None):
         if c.preview_url and is_gov(c.preview_url) and is_gov(c.landing_url):
             who = owner or host(c.landing_url)
             return GREEN, "Official government release; image hosted on the official domain.", \
-                f"Photo: {who} (public domain / official release), via {host(c.landing_url)}"
+                f"Photo: {who}, official release ({c.landing_url}), via {host(c.landing_url)}"
         return YELLOW, "Official page, but the image is not hosted on the official domain; link only, needs review.", \
             f"Via {host(c.landing_url)}: {owner or 'official release'} ({c.landing_url}). Link only."
 
@@ -153,8 +166,8 @@ def assign_label(c, incident=None):
         return REJECTED, "No clear owner or creator; cannot credit.", ""
 
     if lic in ("cc0", "pdm"):
-        return GREEN, f"Public domain ({'CC0' if lic == 'cc0' else 'Public Domain Mark'}).", \
-            f"Photo: {owner} (public domain / official release), via {src}"
+        lname = "CC0" if lic == "cc0" else "Public domain"
+        return GREEN, f"{lname}: no rights reserved.", f"Photo: {owner}, {lname}, via {src}"
 
     if c.source == "youtube" and lic in ("cc-by-3.0", "by"):
         if any(w in owner.lower() for w in NEWS_CHANNEL_WORDS):

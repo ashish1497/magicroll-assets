@@ -11,6 +11,7 @@ from typing import Callable, Optional
 from . import rights
 from .config import MAX_WORKERS, now_ist
 from .extract import extract
+from .match import match
 from .llm import USAGE
 from .models import Incident, RunResult
 from .sources import commons, exa_search, instagram, openverse, youtube
@@ -72,7 +73,7 @@ def _jobs(inc: Incident, sources: list) -> list:
 
 
 def run(script: str, sources: Optional[list] = None,
-        on_step: Optional[Callable[[dict], None]] = None) -> RunResult:
+        on_step: Optional[Callable[[dict], None]] = None, inject_urls: Optional[list] = None) -> RunResult:
     on_step = on_step or (lambda e: None)
     sources = [s for s in (sources or DEFAULT_SOURCES) if s in SOURCE_LABELS]
     t0 = time.time()
@@ -102,6 +103,7 @@ def run(script: str, sources: Optional[list] = None,
                          coverage={"status": "None", "note": "This doesn't look like a news incident."})
 
     # 2. sources in parallel
+    instagram.start_run()
     jobs = _jobs(inc, sources)
     per = {n: {"ms": 0, "count": 0, "queries": 0, "hits": 0, "done": 0} for n in sources}
     for n, _, _ in jobs:
@@ -132,6 +134,11 @@ def run(script: str, sources: Optional[list] = None,
         note = f"{p['hits']}/{p['queries']} queries returned results" if p["queries"] else "no queries"
         if p["queries"] - p["done"]:
             note += f"; {p['queries'] - p['done']} abandoned after {SOURCE_DEADLINE_S}s"
+        if n == "instagram":
+            st = instagram.RUN_STATE
+            note += f"; {st['new']} new hashtag(s), quota {instagram.quota_used()}/30"
+            if st["blocked"]:
+                note += f"; Instagram quota protected, skipped #{', #'.join(st['blocked'])}"
         emit({"step": f"source: {n}", "ms": p["ms"], "count": p["count"], "note": note,
               "queries": p["queries"], "hits": p["hits"]})
 
@@ -155,9 +162,22 @@ def run(script: str, sources: Optional[list] = None,
     emit({"step": "pre-filter", "ms": int((time.time() - t_f) * 1000), "count": len(kept),
           "note": f"{raw_total} raw → {len(kept)} kept (dedupe + top {TOP_PER_SOURCE}/source by keyword overlap)"})
 
+    # 3b. debug: planted images (treated as incident visuals; must be caught by verification)
+    if inject_urls:
+        t_i = time.time()
+        planted = [c for c in (commons.from_url(u, "incident") for u in inject_urls if u.strip()) if c]
+        urls = {c.landing_url for c in planted}
+        kept = planted + [c for c in kept if c.landing_url not in urls]
+        emit({"step": "inject (debug)", "ms": int((time.time() - t_i) * 1000), "count": len(planted),
+              "note": f"{len(planted)} planted image(s) added as incident candidates"})
+
     # 4. date check (deterministic) before spending vision calls
     for c in kept:
         date_check(c, inc)
+    caught = [c for c in kept if "predates_incident" in c.flags]
+    emit({"step": "date check (rules)", "ms": 0, "count": len(caught),
+          "note": f"{len(caught)} incident visual(s) dated before {inc.incident_date}" if caught
+          else "no incident visual predates the incident"})
 
     # 5. vision check: incident images first, then context round-robin across sources, cap 16
     imgs = [c for c in kept if c.preview_url and c.kind != "social_post" and "predates_incident" not in c.flags]
@@ -212,6 +232,13 @@ def run(script: str, sources: Optional[list] = None,
     emit({"step": "rights labels (rules, not LLM)", "ms": 0, "count": len(final),
           "note": f"🟢 {counts['green']} · 🔵 {counts['blue']} · 🟡 {counts['yellow']} · ❌ {len(rejected)}"})
 
+    # 7. script-line matching (one Sonnet call over final items)
+    mres = match(inc, final)
+    matched = sum(1 for c in final if c.script_line_idx is not None)
+    covered = len({c.script_line_idx for c in final if c.script_line_idx is not None})
+    emit({"step": "script-line match (claude-sonnet-5-5)", "ms": mres["ms"], "count": matched,
+          "note": mres["error"] or f"{covered}/{len(inc.script_lines)} script lines have a visual"})
+
     dur = round(time.time() - t0, 1)
     tok_in = USAGE["input_tokens"] - usage0["input_tokens"]
     tok_out = USAGE["output_tokens"] - usage0["output_tokens"]
@@ -225,14 +252,48 @@ def run(script: str, sources: Optional[list] = None,
     missing = []
     if not inc_safe:
         missing.append("No rights-safe incident photo yet.")
-    if inc_rev:
-        missing.append(f"{len(inc_rev)} incident item(s) need editor review.")
+    n_social = sum(1 for c in final if c.label == "yellow" and c.kind == "social_post")
+    n_border = sum(1 for c in final if c.label == "yellow" and c.kind != "social_post")
+    if n_social:
+        missing.append(f"{n_social} social post(s) need review.")
+    if n_border:
+        missing.append(f"{n_border} borderline visual(s) need an editor check.")
     if not ctx:
         missing.append("No safe context visuals found.")
     if not inc_safe:
         missing.append("Official releases usually appear within 1–3 hours. Re-check later.")
     cov = {"status": status, "incident_safe": len(inc_safe), "incident_review": len(inc_rev),
            "context": len(ctx), "rejected": len(rejected), **counts, "missing": " ".join(missing),
-           "tokens_in": tok_in, "tokens_out": tok_out}
+           "tokens_in": tok_in, "tokens_out": tok_out,
+           "lines_covered": covered, "lines_total": len(inc.script_lines), "storyboard": mres["storyboard"]}
     return RunResult(incident=inc, final=final, rejected=rejected, coverage=cov, trace=trace,
                      started_at=started, duration_s=dur)
+
+
+# ---------------------------------------------------------------- DEMO_SAFE replay
+def _run_path(script: str):
+    import hashlib
+    from .config import CACHE_DIR
+    d = CACHE_DIR / "runs"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / (hashlib.sha1(script.strip().encode("utf-8")).hexdigest() + ".pkl")
+
+
+def save_good_run(script: str, result: RunResult) -> None:
+    """Persist a successful run (has final items) for DEMO_SAFE replay."""
+    import pickle
+    if not result.final:
+        return
+    try:
+        _run_path(script).write_bytes(pickle.dumps(result))
+    except Exception as e:
+        log.warning("could not save run: %s", e)
+
+
+def load_good_run(script: str) -> Optional[RunResult]:
+    import pickle
+    p = _run_path(script)
+    try:
+        return pickle.loads(p.read_bytes()) if p.exists() else None
+    except Exception:
+        return None

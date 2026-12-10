@@ -9,7 +9,26 @@ from ..models import Candidate
 from ..net import get_json, parse_dt
 
 log = logging.getLogger(__name__)
-QUOTA_SAFETY = 27  # never search a new hashtag once this many are used this week
+import threading
+
+QUOTA_HARD_STOP = 22  # at/after this many unique tags this week: cached tags only
+MAX_NEW_PER_RUN = 2
+_lock = threading.Lock()
+RUN_STATE = {"new": 0, "blocked": []}
+
+
+def start_run() -> None:
+    with _lock:
+        RUN_STATE["new"] = 0
+        RUN_STATE["blocked"] = []
+
+
+def quota_used() -> int:
+    return len(cache.hashtag_quota_used())
+
+
+def quota_protected() -> bool:
+    return quota_used() >= QUOTA_HARD_STOP
 BASE = f"https://graph.facebook.com/{GRAPH_VERSION}"
 
 
@@ -20,9 +39,12 @@ def hashtag_id(tag: str) -> str:
     if tag in KNOWN_HASHTAG_IDS:
         cache.save_hashtag(tag, KNOWN_HASHTAG_IDS[tag])
         return KNOWN_HASHTAG_IDS[tag]
-    if len(cache.hashtag_quota_used()) >= QUOTA_SAFETY:
-        log.warning("hashtag quota nearly used; skipping new tag %s", tag)
-        return ""
+    with _lock:
+        if quota_protected() or RUN_STATE["new"] >= MAX_NEW_PER_RUN:
+            RUN_STATE["blocked"].append(tag)
+            log.warning("Instagram quota protected; not searching new tag %s", tag)
+            return ""
+        RUN_STATE["new"] += 1
     data = get_json(f"{BASE}/ig_hashtag_search",
                     {"user_id": IG_USER_ID, "q": tag, "access_token": env("META_ACCESS_TOKEN")},
                     cache_params={"q": tag}, ttl_s=10 ** 9) or {}

@@ -1,28 +1,24 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 15:20 IST (real clock)  ·  Last commit: c9693be "Phase 2 done"
+Last updated: 2026-12-10 15:28 IST  ·  Last commit: see PROGRESS.log last line, "Phase 3 done"
 
 ## Current status
-Phase: 2  ·  State: done, waiting for approval
-L2 Filter works: 6 sources in parallel → keyword pre-filter (top 8/source) → date check → Haiku vision (max 16, parallel) → deterministic rights labels → Final list (incident/context, pills, reasons, copyable credit lines), Needs review tab, Rejected tab. Runs 15–22 s (budget 45 s).
+Phase: 3  ·  State: done, waiting for approval (demo build for the 16:15 checkpoint)
+L3 Verify works: date check catches planted/old images ("Caught: old image reused" badge + inject-URL debug field + trap image), AI-suspected reason shown in Rejected, Kannada end to end, script-line matching on every card, coverage meter + "what's missing", DEMO_SAFE replay. All 4 fixtures pass in 5–21 s.
 
 ## Done (cumulative)
-- [x] Phase 0: setup + smoke test (✅ Anthropic, Commons, Openverse, YouTube, Exa, SerpAPI Lens, Instagram)
-- [x] Meta token exchanged to long-lived (expires in 60 days, ~2027-02-08); Instagram check ✅ (#bengaluru 25 recent posts)
-- [x] Phase 1: extract (Sonnet → Haiku fallback), Commons/Openverse/YouTube, parallel run.py, basic UI
-- [x] Phase 2: rights.py + tests/test_rights.py (18 cases), exa_search.py (official gov + social), instagram.py (hashtag IDs cached, max 3/run, quota guard at 27, embed-only), wider YouTube (first incident query + local-language query + city alone, max 3), verify.py (keyword pre-filter, on_story check for Exa pages, date check, Haiku vision), run.py pipeline, app.py tabs: Final list / Needs review / Rejected / How it works
-- [x] pytest 25 pass
+- [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
+- [x] Phase 1: extract (Sonnet → Haiku fallback, cached per script 6 h), Commons/Openverse/YouTube, parallel run.py, basic UI
+- [x] Phase 2: rights.py, Exa official/social, Instagram (embed only), wider YouTube, pre-filter, Haiku vision, Final/Review/Rejected tabs
+- [x] Phase 3 fixes: credit lines name the actual license (CC0 / Public domain / official release + release URL); vision verdicts cached per image URL + incident (deterministic); relevance 5–6 → 🟡 "borderline relevance, editor check", <5 → ❌; Instagram max 2 new hashtags/run, hard stop at 22/30 (cached-only + "Instagram quota protected" note); sidebar "Hashtags used: n/30"; metric strip Time · 🟢 · 🔵 · 🟡 · ❌ · Coverage
+- [x] Phase 3: date check trace step + dated reject reason; commons.from_url inject; fixtures/trap_image_url.txt (2016 Jeevanbheemanagar fire, CC BY-SA 4.0, only catchable by date); fixtures/trap_old_image.txt; fixtures/regional_kannada.txt (Claude translation of kr_market_fire); match.py (one Sonnet call); coverage missing text; DEMO_SAFE (.cache/runs/<sha1>.pkl)
+- [x] pytest 29 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. On "approved", Phase 3: "Caught: old image reused" badge already renders for predates_incident/seen_before; add inject-URL debug field (expander) that plants an old Commons image as an incident candidate → must land in Rejected with predates_incident.
-2. Surface AI-suspected flag (already a reject reason; show ai_reason in Rejected row).
-3. Regional language end-to-end: fill fixtures/regional_kannada.txt (write a Kannada script of today's incident if teammates haven't), check extraction + local-language YouTube query.
-4. match.py script-line matching (Sonnet, one call) and show matched line on cards.
-5. Coverage meter: already computed in run.py coverage{} (status + missing); polish tiles.
-6. DEMO_SAFE replay: save last successful RunResult per script hash in .cache/runs/, sidebar toggle replays it if live run returns 0 final.
-7. Consider lowering run-to-run variance: vision relevance is nondeterministic (no temperature in SDK 2.19); borderline 6/10 context items flip between runs.
+1. WAIT for "approved" (checkpoint 16:15 IST). Then Phase 3B: eval/ per BUILD_SPEC §10 (test_cases.csv, translate.py into 8 languages from today_1, run_eval.py max 3 parallel, results.csv, summary.md, Metrics tab). Translations must NOT call Instagram (pass sources without "instagram"); quota is 12/30, hard stop 22.
+2. Then Phase 4 in order: Storyboard tab (coverage["storyboard"] already returned by match.py), trust score, approvals + receipt, reverse image (Lens can't fetch upload.wikimedia.org; use Flickr/YouTube or skip Commons), story verification, re-check, voice, README.
 
 ## How to run
 pip install -r requirements.txt · python smoke_test.py · streamlit run app.py · pytest -q · python eval/run_eval.py
@@ -34,6 +30,12 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Official-release credit line uses the release page URL as proof, not a separate "PIB policy link" (no verified policy URL; avoided inventing one).
+- Borderline band: relevance 5–6 inclusive → 🟡 (keeps the underlying license credit line); <5 → ❌ "Not related to this story (relevance below 5/10)". Spec said <6 reject; changed per user.
+- Vision cache key = preview URL + (event_type|city|area|incident_date); stored forever in .cache/vision/.
+- Injected (planted) images bypass the pre-filter and are always evaluated as incident visuals.
+- GODL-India (Government Open Data License) is treated as unknown → ❌ (stricter); could map to 🔵 later.
+- DEMO_SAFE replays only when a live run returns 0 final items; it saves every run with ≥1 final item.
 - Python 3.12.10 instead of 3.11.
 - Anthropic SDK 2.19 removed `temperature`; dropped everywhere. Consequence: vision relevance varies between runs.
 - Haiku 5.5 spends part of max_tokens on internal reasoning: vision needs max_tokens=1000 (300 truncated JSON).
@@ -56,7 +58,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 25 passed · fixtures: kr_market_fire ✅ 17.6 s (🔵2 ❌14) / UI run 15 s (1 incident, 4 context, 1 review, 12 rejected) · today_1 Surat ✅ 16–22 s (run A: 🟢1 🔵1 ❌12; run B: 🟡3 IG reels ❌16) · UI AppTest 0 exceptions · eval: not run
+pytest: 29 passed · fixtures (15:25 IST): kr_market_fire PASS 17.3 s (🔵1 🟡3 ❌13, lines 4/4) · today_1 Surat PASS 13.6 s (🟡1 ❌14, lines 1/4) · regional_kannada PASS 20.8 s (detected Kannada, KR Market/Bengaluru, 🔵1 🟡1 ❌14, Kannada incident query generated) · trap_old_image + injected 2016 photo PASS 4.9 s (caught: predates_incident, dated 2016-02-01) · UI AppTest trap flow: 0 exceptions, Caught badge shown, 10 "Supports line" captions · eval: not run
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)
@@ -65,7 +67,8 @@ pytest: 25 passed · fixtures: kr_market_fire ✅ 17.6 s (🔵2 ❌14) / UI run 
 - pipeline/extract.py: script → Incident (Sonnet, Haiku fallback)
 - pipeline/sources/: commons.py, openverse.py (context); youtube.py, exa_search.py (official, social), instagram.py (incident)
 - pipeline/verify.py: keywords, keyword_score, on_story, date_check, vision_check
-- pipeline/rights.py: deterministic labels + credit lines + blocklist
+- pipeline/rights.py: deterministic labels + credit lines + blocklist + borderline downgrade
+- pipeline/match.py: script-line matching (Sonnet)
 - pipeline/run.py: orchestration, pre-filter, vision cap, labels, coverage, trace
 - tests/: test_dates.py, test_rights.py
 - fixtures/: kr_market_fire.txt, today_1.txt (Surat), others empty

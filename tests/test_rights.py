@@ -105,3 +105,28 @@ def test_commons_cc_by_3_is_photo_not_youtube():
     label, _, credit = assign_label(C(license_code="cc-by-3.0", license_raw="CC BY 3.0",
                                       license_url="https://creativecommons.org/licenses/by/3.0"))
     assert label == "blue" and credit.startswith("Photo:") and "YouTube" not in credit
+
+
+def test_credit_names_actual_license():
+    _, _, cc0 = assign_label(C(license_code="cc0", license_raw="CC0"))
+    _, _, pd = assign_label(C(license_code="pdm", license_raw="Public domain"))
+    assert cc0 == "Photo: Jane Doe, CC0, via Wikimedia Commons"
+    assert pd == "Photo: Jane Doe, Public domain, via Wikimedia Commons"
+    assert "public domain / official release" not in cc0 + pd
+
+
+def test_official_credit_links_release():
+    _, _, credit = assign_label(C(source="exa_official", platform="PIB", owner="Ministry of Home Affairs",
+                                  landing_url="https://pib.gov.in/PressReleasePage.aspx?PRID=1",
+                                  preview_url="https://static.pib.gov.in/x.jpg"))
+    assert credit.startswith("Photo: Ministry of Home Affairs, official release (https://pib.gov.in/")
+
+
+def test_borderline_relevance_goes_to_review():
+    label, reason, credit = assign_label(C(license_code="cc0", flags=["borderline_relevance"], relevance=5))
+    assert label == "yellow" and "Borderline" in reason and credit
+
+
+def test_predates_reason_has_date():
+    _, reason, _ = assign_label(C(license_code="cc0", flags=["predates_incident"], taken_at="2019-02-01T10:00:00+05:30"))
+    assert "2019-02-01" in reason
