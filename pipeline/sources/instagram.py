@@ -1,5 +1,6 @@
 """Instagram Graph API hashtag recent_media. Social posts only: link/embed, NEVER media_url.
 Quota: 30 unique hashtags / 7 days. IDs cached forever; at most 3 hashtags per run."""
+import os
 import logging
 from datetime import datetime, timedelta
 
@@ -15,7 +16,8 @@ QUOTA_HARD_STOP = 22  # at/after this many unique tags this week: cached tags on
 MAX_NEW_PER_RUN = 2
 _lock = threading.Lock()
 RUN_STATE = {"new": 0, "blocked": []}
-CACHED_ONLY = False  # eval sets True: only already-known hashtag IDs, never a new hashtag search
+# eval sets True; INSTAGRAM_CACHED_ONLY=1 forces it for a whole process (weekly guard reached)
+CACHED_ONLY = os.getenv("INSTAGRAM_CACHED_ONLY", "") == "1"
 
 
 def start_run() -> None:

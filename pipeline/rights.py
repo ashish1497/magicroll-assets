@@ -26,7 +26,7 @@ NEWS_CHANNEL_WORDS = ["tv9", "ndtv", "aaj tak", "aajtak", "abp", "zee", "republi
                       "polimer", "puthiya thalaimurai", "thanthi", "manorama", "mathrubhumi", "24 news", "live"]
 
 REJECT_FLAG_REASONS = {
-    "predates_incident": "Old image, predates the incident, likely reused or planted.",
+    "predates_incident": "Caught: old image reused.",
     "seen_before": "Seen before: this image appeared earlier elsewhere or on an agency site.",
     "ai_suspected": "Suspected AI-generated or manipulated image.",
     "watermark": "Watermark visible (agency, stock or channel logo).",
@@ -142,17 +142,39 @@ def _assign(c, incident=None):
 
     # 1. hard rejects from verification flags
     for f in ["predates_incident", "seen_before", "ai_suspected", "watermark", "low_relevance"]:
+        if f == "ai_suspected":  # caught-old-image first, then the specific quality/type reason
+            from . import quality
+            q = quality.reject_reason(c)
+            if q:
+                return REJECTED, q, ""
         if f in (c.flags or []):
             reason = REJECT_FLAG_REASONS[f]
-            if f == "predates_incident" and (c.taken_at or c.posted_at):
-                d = (c.taken_at or c.posted_at)[:10]
-                reason += f" Dated {d}, the incident is {getattr(incident, 'incident_date', '') or 'today'}."
+            inc_date = getattr(incident, "incident_date", "") or "today"
+            ev = [e for e in (getattr(c, "evidence", None) or []) if e.get("date")]
+            first = min(ev, key=lambda e: e["date"]) if ev else {}
             sb = getattr(c, "seen_before", None) or {}
+            if f == "predates_incident":
+                if first:
+                    reason += (f" Earliest evidence: {first['date']} ({first.get('detail') or first['check']}), "
+                               f"the incident is {inc_date}.")
+                elif c.taken_at or c.posted_at:
+                    reason += f" Dated {(c.taken_at or c.posted_at)[:10]}, the incident is {inc_date}."
             if f == "seen_before" and sb.get("domain"):
-                reason = f"Seen before: appeared earlier at {sb['domain']} ({sb.get('why', '')}). Evidence: {sb.get('link', '')}"
+                if sb.get("date"):
+                    reason = (f"Caught: old image reused. Earliest evidence: {sb['date']} (exact match at "
+                              f"{sb['domain']}), the incident is {inc_date}. Evidence: {sb.get('link', '')}")
+                else:
+                    reason = (f"Seen before: appeared earlier at {sb['domain']} ({sb.get('why', '')}). "
+                              f"Evidence: {sb.get('link', '')}")
             if f == "ai_suspected" and c.label_reason:
                 reason += f" ({c.label_reason})"
             return REJECTED, reason, ""
+
+    # 1b. quality and type (resolution, logo/screenshot/..., clarity, duplicates)
+    from . import quality
+    q = quality.reject_reason(c)
+    if q:
+        return REJECTED, q, ""
 
     # 2. blocklist (domain of landing page / image, and credit text)
     for u in (c.landing_url, c.preview_url):
@@ -232,7 +254,11 @@ def apply(c, incident=None):
     """Mutates candidate with label/reason/credit and reject_reason."""
     label, reason, credit = assign_label(c, incident)
     c.label, c.label_reason, c.credit_line = label, reason, credit
-    c.reject_reason = reason if label == REJECTED else ""
+    note = getattr(c, "vision_note", "") or ""
+    if note and c.category == "incident":  # context visuals are archival by design  # supporting signal only: never the reason a visual is rejected
+        caught = any(f in (c.flags or []) for f in ("predates_incident", "seen_before"))
+        c.label_reason += f" {'Vision agrees' if caught else 'Vision note'}: may show an older or different event ({note})."
+    c.reject_reason = c.label_reason if label == REJECTED else ""
     from . import score  # trust depends on the label (rights confidence), so recompute with every label
     score.apply(c)
     return c

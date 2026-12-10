@@ -175,6 +175,9 @@ def render_visual_card(item: dict) -> None:
         line_html = (f'<div class="mr-line">Supports line {esc(item.get("line_no"))}: '
                      f'"{esc(item.get("line_text"))}"</div>')
 
+    quality = item.get("quality_line") or ""
+    quality_html = (f'<div class="mr-k">Quality</div><div class="mr-v">{esc(quality)}</div>' if quality else "")
+
     st.markdown(
         f"""
 <div class="mr-card{' is-rejected' if is_rejected else ''}">
@@ -187,6 +190,7 @@ def render_visual_card(item: dict) -> None:
         <div class="mr-k">Owner</div><div class="mr-v">{owner_html}</div>
         <div class="mr-k">Posted</div><div class="mr-v">{esc(item.get('time_tag'))}</div>
         <div class="mr-k">Source</div><div class="mr-v">{src_html}</div>
+        {quality_html}
       </div>
     </div>
   </div>

@@ -60,7 +60,7 @@ def test_gov_page_offsite_image_yellow():
 
 def test_predates_rejected():
     label, reason, _ = assign_label(C(license_code="cc0", flags=["predates_incident"]))
-    assert label == "rejected" and "predates" in reason
+    assert label == "rejected" and reason.startswith("Caught: old image reused")
 
 
 def test_watermark_rejected():
