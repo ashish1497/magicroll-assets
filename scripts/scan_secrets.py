@@ -14,6 +14,24 @@ PATTERNS = {"anthropic sk-ant-": r"sk-ant-[A-Za-z0-9_\-]{20,}", "google AIza": r
             "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY"}
 
 
+def secret_values() -> dict:
+    """name -> value for every non-public key in .env (and the current environment)."""
+    import os
+    vals = {k: v for k, v in dotenv_values(ROOT / ".env").items() if v and len(v) >= 8 and k not in PUBLIC_IDS}
+    for k in list(vals) + ["ANTHROPIC_API_KEY", "GEMINI_API_KEY", "META_ACCESS_TOKEN", "META_APP_SECRET"]:
+        v = os.getenv(k)
+        if v and len(v) >= 8 and k not in PUBLIC_IDS and v != vals.get(k):
+            vals[k if k not in vals else f"{k} (environment)"] = v
+    return vals
+
+
+def find_secrets(text: str) -> list:
+    """Names of secret values or key patterns present in text (never the values)."""
+    hits = [k for k, v in secret_values().items() if v in text]
+    hits += [f"pattern:{n}" for n, p in PATTERNS.items() if re.search(p, text)]
+    return hits
+
+
 def git(*args) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                           errors="replace").stdout
@@ -37,6 +55,13 @@ def main() -> int:
         n = len(re.findall(p, work)) + len(re.findall(p, history))
         secret_hits += n
         print(f"  pattern {name:<18} hits: {n}")
+    demo = sorted((ROOT / "demo_cache").glob("*.json"))
+    for f in demo:  # scanned even before they are committed
+        hits = find_secrets(f.read_text(encoding="utf-8", errors="replace"))
+        secret_hits += len(hits)
+        if hits:
+            print(f"  demo_cache/{f.name}: {', '.join(hits)}")
+    print(f"  demo_cache files scanned: {len(demo)}")
     print("RESULT:", "clean (no secret values in files or history)" if secret_hits == 0 else f"LEAK: {secret_hits} hits")
     return 0 if secret_hits == 0 else 1
 

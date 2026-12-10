@@ -1,0 +1,26 @@
+{
+ "kr_market_fire": {
+  "file": "42d7955f62f9bd0af40bffbe32234a775fab5fcc.json",
+  "final": 3,
+  "rejected": 17,
+  "run_at": "2026-12-10T17:04"
+ },
+ "today_1": {
+  "file": "55012a4fc18ebe04e9eeb54837da5c722a687069.json",
+  "final": 5,
+  "rejected": 18,
+  "run_at": "2026-12-10T16:57"
+ },
+ "regional_kannada": {
+  "file": "a5ecc61fb656564d2d908b09bf45d567e5496f61.json",
+  "final": 3,
+  "rejected": 17,
+  "run_at": "2026-12-10T16:58"
+ },
+ "trap_old_image": {
+  "file": "30c38590ed2307ab68d1fa07ef9bc1697e492828.json",
+  "final": 2,
+  "rejected": 19,
+  "run_at": "2026-12-10T16:58"
+ }
+}

@@ -372,12 +372,16 @@ def save_good_run(script: str, result: RunResult) -> None:
 
 
 def load_good_run(script: str) -> Optional[RunResult]:
+    """Local .cache/runs first; if none, the committed sanitized demo_cache/ (fresh deploys)."""
     import pickle
     p = _run_path(script)
     try:
-        return pickle.loads(p.read_bytes()) if p.exists() else None
+        if p.exists():
+            return pickle.loads(p.read_bytes())
     except Exception:
-        return None
+        pass
+    from . import demo_cache
+    return demo_cache.load(script)
 
 
 def relabel(result: RunResult) -> RunResult:

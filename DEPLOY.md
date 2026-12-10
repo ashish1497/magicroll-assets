@@ -60,6 +60,9 @@ the cloud.
 
 - Open the app URL and run the `kr_market_fire.txt` fixture. The trace in *How it works* should show every
   step and "Model: …".
+- DEMO_SAFE works on a fresh deploy: if a live run returns nothing, the app replays the sanitized run from
+  `demo_cache/` (kr_market_fire, today_1, regional_kannada, trap). Refresh it with
+  `python scripts/export_demo_cache.py` (fails if any secret is found), then commit.
 - The cloud disk is not persistent: the `.cache/` (searches, vision verdicts, hashtag registry) starts empty
   after each restart, so the first run is slower and Instagram may use up to 2 new hashtags of the weekly 30.
 - Keep the app **private** (app settings → Sharing → only specific people) if the keys must not be used by others.

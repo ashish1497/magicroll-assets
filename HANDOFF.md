@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 19:55 IST  ·  Last commit: "Deploy prep"
+Last updated: 2026-12-10 20:30 IST  ·  Last commit: "demo_cache: sanitized DEMO_SAFE runs" (NOT pushed yet)
 
 ## Current status
 Mentor checkpoint, 2026-12-10 19:40 IST. Demo-ready: themed UI (ui_theme.py + .streamlit/config.toml), cache warm for kr_market_fire, today_1, regional_kannada, trap (each ~3 s warm). App runs with `streamlit run app.py` (http://localhost:8501). Gemini fallback active (Anthropic key 401).
@@ -33,7 +33,8 @@ Next: deploy prep (step 3 of the mentor message), then items 11–14 (11 Re-chec
 - [x] Item 10 story verification: pipeline/story_check.py, Exa news search (category news, no include-domain filter, social/video/wiki excluded) since 00:00 IST, run in a background thread alongside the pipeline (15 s cap). A hit counts only if it names the SPECIFIC place (area/place phrase or its distinctive words, e.g. "chalthan"; generic words like road/market/canal ignored; city only if no area) AND the event (with synonyms). Panel under the incident card: "Story confirmed by N reports today" + up to 5 links (title, outlet, time, newest first), or "Not yet confirmed by news outlets. Verify before publishing." Stored in RunResult.story_check; links only, never visuals. Trace step "story check (Exa news, links only)".
 - [x] UI theme: ui_theme.py (apply_editorial_theme, render_visual_card, coverage_strip) + .streamlit/config.toml. All cards (Final list, Needs review, Rejected, Storyboard) use render_visual_card via app.card_item(); label "caught" for predates_incident / seen_before; social posts are link cards only (is_social, media never rendered; the old Instagram iframe embed is no longer shown). Credit line st.code + buttons kept under each card. Coverage strip under the metric tiles. Old app.py saved in scratchpad before the change (not in repo; git history has it).
 - [x] Deploy prep: config.env() reads st.secrets first, then .env; .gitignore adds .streamlit/secrets.toml, *.token, *token*.json, *.pem, *.key; requirements.txt pinned (streamlit 1.68.0 …); runtime.txt python-3.12 + .python-version; DEPLOY.md (private repo → share.streamlit.io → secrets TOML, names only); scripts/scan_secrets.py. Scan: 0 secret values in 65 tracked files and 45 commits; only public identifiers (META_APP_ID, META_IG_USER_ID, from BUILD_SPEC) appear; blanked in .env.example and removed as a code default. Pushed (user approved) to PRIVATE repo github.com/varunagarwal-hub/magicroll-assets, branch master + tag mentor-checkpoint.
-- [x] pytest 104 pass
+- [x] demo_cache/: sanitized JSON copies of the DEMO_SAFE runs for kr_market_fire, today_1, regional_kannada, trap_old_image (+ manifest.json), via scripts/export_demo_cache.py → pipeline/demo_cache.py. Strips access_token/key/signature-style URL params (also inside embed HTML), drops social-CDN URLs and editor permission records; refuses to write if scripts/scan_secrets.find_secrets() finds any .env or environment secret value or key pattern. run.load_good_run() uses .cache/runs first, else demo_cache/. JSON, not pickle (no code execution on load, scannable). scan_secrets.py now also scans demo_cache/*.json and environment values. Committed, NOT pushed (user asked to be told first).
+- [x] pytest 110 pass
 
 ## In progress
 - Nothing half-built.
@@ -56,6 +57,7 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Instagram hashtag quota reached the 22/30 hard stop during the 2026-12-10 local UI test (a pasted trap script differed slightly from the fixture, so it was re-extracted). Instagram is cached-only until older hashtags age out of the 7-day window. Use the sidebar fixture loader for demos.
 - Theme cards show social posts as link cards only (user instruction "media never rendered"), replacing the Instagram oEmbed iframe; the post stays embed-or-link per spec.
 - Story check excludes social, YouTube, Reddit, LinkedIn and Wikipedia (not news reports) even though the user asked for "no domain filter": there is no include filter, only these exclusions. Matching is stricter than on_story: the first version "confirmed" the fictional KR Market story with a Bengaluru bus accident and a Pune market fire.
 - Reverse image uses Lens exact_matches, not visual_matches: visual matches gave 3/5 false "seen before" on KR (e.g. a different cold-wave story on news18); exact matches gave 1 real catch (thumbnail reused from a Feb 2025 YouTube video).
