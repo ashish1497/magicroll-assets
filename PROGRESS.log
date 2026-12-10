@@ -3,4 +3,4 @@
 2026-12-10 15:15 IST | 0 | re-run: Anthropic ✅ (14 s), 6/7 ✅, Instagram skipped (Meta secret/token blank) | 0a26530
 2026-12-10 15:22 IST | 0→1 | Phase 0 approved; Meta keys still blank on disk, exchange + IG check skipped | 8f2f816
 2026-12-10 15:35 IST | 1 | extract + commons/openverse/youtube + run.py working (KR Market: 115 cand, 6.2s) | 09adc68
-2026-12-10 15:50 IST | 1 | UI + today_1 (Surat) + tests; kr_market 4.0s/115 ctx, today_1 7.1s/32 ctx; pytest 7 pass | pending
+2026-12-10 15:50 IST | 1 | UI + today_1 (Surat) + tests; kr_market 4.0s/115 ctx, today_1 7.1s/32 ctx; pytest 7 pass | b48e4e2
