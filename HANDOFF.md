@@ -92,7 +92,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 72 passed (new tests/test_llm.py: auto falls back on 401 once and sticks, anthropic mode never falls back, Gemini JSON mode + header key + inline image parts, model picking, social items never fetched (3 cases), vision cache shared across providers; event-object query test) · smoke_test: Anthropic ❌ 401, Gemini ✅ (gemini-3.8-flash, JSON mode), 6 others ✅ · UI AppTest: sidebar "Model: …" note, 0 exceptions
+pytest: 72 passed (new tests/test_llm.py: auto falls back on 401 once and sticks, anthropic mode never falls back, Gemini JSON mode + header key + inline image parts, model picking, social items never fetched (3 cases), vision cache shared across providers; event-object query test) · smoke_test: Anthropic ❌ 401, Gemini ✅ (gemini-3.8-flash, JSON mode), 6 others ✅ · UI AppTest: sidebar shows "Model: Gemini (fallback)" after a run (filled at end of script), 0 exceptions
 Item 13 before/after (Gemini; "before" = cap 16, no extra queries, no gap fill; new images cold in "after"):
   kr_market_fire  cleared 1 → 1 (🔵1) · gaps 3/4 → 3/4 · time 9.1 s → 18.0 s (cap 24)
   today_1         cleared 0 → 0 · gaps 4/4 → 4/4 · time 15.1 s → 10.3 s (cap 24)
