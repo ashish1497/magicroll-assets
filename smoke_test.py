@@ -23,7 +23,7 @@ def check_anthropic():
         return SKIP, "ANTHROPIC_API_KEY missing"
     import anthropic
     client = anthropic.Anthropic(api_key=env("ANTHROPIC_API_KEY"), timeout=HTTP_TIMEOUT * 2)
-    msg = client.messages.create(model=MODEL_FAST, max_tokens=10, temperature=0,
+    msg = client.messages.create(model=MODEL_FAST, max_tokens=10,
                                  messages=[{"role": "user", "content": "reply OK"}])
     text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
     return "OK" in text.upper(), f"{MODEL_FAST} replied {text!r}"
@@ -80,7 +80,7 @@ def check_exa():
 def check_serp_lens():
     if not has("SERPAPI_KEY"):
         return SKIP, "SERPAPI_KEY missing"
-    img = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/640px-Tour_Eiffel_Wikimedia_Commons.jpg"
+    img = "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"  # Lens cannot fetch upload.wikimedia.org URLs
     r = requests.get("https://serpapi.com/search.json", timeout=HTTP_TIMEOUT * 3,
                      params={"engine": "google_lens", "url": img, "api_key": env("SERPAPI_KEY")})
     data = r.json()
