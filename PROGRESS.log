@@ -1,4 +1,5 @@
 2026-12-10 14:47 IST | 0 | setup + smoke test (Commons ✅ Openverse ✅, keyed checks skipped: .env blank) | Phase 0 done
 2026-12-10 15:05 IST | 0 | keys re-run: YouTube/Exa/Lens ✅, Anthropic 401 ❌, Instagram skipped (no Meta secret/token); dropped temperature, Lens test image swapped | a8169d4
 2026-12-10 15:15 IST | 0 | re-run: Anthropic ✅ (14 s), 6/7 ✅, Instagram skipped (Meta secret/token blank) | 0a26530
-2026-12-10 15:22 IST | 0→1 | Phase 0 approved; Meta keys still blank on disk, exchange + IG check skipped | pending
+2026-12-10 15:22 IST | 0→1 | Phase 0 approved; Meta keys still blank on disk, exchange + IG check skipped | 8f2f816
+2026-12-10 15:35 IST | 1 | extract + commons/openverse/youtube + run.py working (KR Market: 115 cand, 6.2s) | pending
