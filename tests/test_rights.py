@@ -196,3 +196,17 @@ def test_regional_draft_translates_current_english(monkeypatch):
                                   "@ravi", newsroom="Namma News")
     assert seen["content"] == d["english"]          # regional text is translated from THIS English text
     assert "Namma News" in d["english"] and d["local"] == "ಅನುವಾದ"
+
+
+def test_godl_india_blue_with_credit():
+    label, reason, credit = assign_label(C(owner="Indian Space Research Organisation", license_raw="GODL-India",
+                                           license_code="",
+                                           license_url="https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf"))
+    assert label == "blue" and "GODL-India" in reason
+    assert credit == ("Photo: Indian Space Research Organisation, GODL-India "
+                      "(https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf), via Wikimedia Commons")
+
+
+def test_godl_never_green_and_needs_owner():
+    assert assign_label(C(license_raw="GODL-India"))[0] != "green"
+    assert assign_label(C(owner="", license_raw="GODL-India"))[0] == "rejected"

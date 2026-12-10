@@ -14,6 +14,7 @@ BLOCK_DOMAINS = ["gettyimages", "shutterstock", "alamy", "istockphoto", "adobest
 BLOCK_CREDIT_CI = ["©", "all rights reserved", "getty", "reuters", "shutterstock", "alamy"]
 BLOCK_CREDIT_CS = re.compile(r"\b(PTI|ANI|AFP|AP Photo)\b")
 
+GODL_URL = "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf"
 SOCIAL_PLATFORMS = {"instagram", "x", "twitter", "facebook", "threads"}
 SOCIAL_DOMAINS = ["instagram.com", "x.com", "twitter.com", "facebook.com", "fb.com", "threads.net"]
 GOV_SUFFIXES = (".gov.in", ".nic.in")
@@ -74,7 +75,7 @@ def is_social(c) -> bool:
 
 
 def normalize_license(code: str, raw: str = "", url: str = "") -> str:
-    """-> cc0 | pdm | by | by-sa | by-nc | by-nd | cc-by-3.0 | arr | unknown"""
+    """-> cc0 | pdm | godl | by | by-sa | by-nc | by-nd | cc-by-3.0 | arr | unknown"""
     s = " ".join([code or "", raw or "", url or ""]).lower().replace("_", "-")
     if not s.strip():
         return "unknown"
@@ -86,6 +87,8 @@ def normalize_license(code: str, raw: str = "", url: str = "") -> str:
         return "by-nd"
     if "youtube" in s and ("cc-by-3.0" in s or "creative commons" in s):
         return "cc-by-3.0"
+    if "godl" in s or "government open data licen" in s:
+        return "godl"
     if "cc0" in s or "zero" in s:
         return "cc0"
     if "pdm" in s or "public domain" in s or "publicdomain" in s or re.search(r"\bpd\b", s):
@@ -207,6 +210,11 @@ def _assign(c, incident=None):
                 f"Via YouTube: {owner} ({c.landing_url}). Embed only, do not download."
         return BLUE, "YouTube Creative Commons (CC BY 3.0); credit the channel.", \
             f"Video: {owner}, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), via YouTube"
+
+    if lic == "godl":
+        lurl = c.license_url or GODL_URL
+        return BLUE, "GODL-India (Government Open Data License): free to use with attribution.", \
+            f"Photo: {owner}, GODL-India ({lurl}), via {src}"
 
     if lic in ("by", "by-sa"):
         name = (c.license_raw or ("CC " + lic.upper())).strip()

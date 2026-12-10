@@ -25,6 +25,24 @@ def _visual(c) -> dict:
             "description": (c.description or c.title)[:120]}
 
 
+TEXT_CARD_WORDS = ("say", "said", "says", "according", "official", "reported", "casualt", "injur", "died",
+                   "dead", "killed", "toll", "police", "minister", "cause", "investigat", "%")
+MAP_WORDS = ("traffic", "divert", "road", "route", "junction", "highway", "area", "near", "located")
+
+
+def suggested_fill(text: str, inc) -> str:
+    """Deterministic suggestion for a gap line: 'text card', 'map of <place>', or 'anchor shot'."""
+    t = (text or "").lower()
+    loc = inc.location
+    place = loc.area or loc.place or loc.city or (inc.places[0] if inc.places else "")
+    names = [p.lower() for p in [loc.area, loc.place, loc.city] + list(inc.places) if p]
+    if any(ch.isdigit() for ch in t) or any(w in t for w in TEXT_CARD_WORDS):
+        return "text card"
+    if place and (any(n in t for n in names) or any(w in t for w in MAP_WORDS)):
+        return f"map of {place}"
+    return "anchor shot"
+
+
 def build(result, overrides: dict | None = None) -> list:
     """overrides: {line_idx: candidate_id} chosen by the editor (only honoured if that item is cleared)."""
     inc = result.incident
@@ -69,6 +87,7 @@ def payload(lines: list, result, newsroom: str = "") -> dict:
         "incident_date": inc.incident_date,
         "total_duration_s": round(sum(l["duration_s"] for l in lines), 1),
         "lines": [{"line": l["idx"] + 1, "text": l["text"], "duration_s": l["duration_s"],
-                   "gap": l["best"] is None, "visual": _visual(l["best"]) if l["best"] else None}
+                   "gap": l["best"] is None, "visual": _visual(l["best"]) if l["best"] else None,
+                   **({"suggested_fill": suggested_fill(l["text"], inc)} if l["best"] is None else {})}
                   for l in lines],
     }

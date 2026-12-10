@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 15:52 IST  ·  Last commit: 53af4a8 "Storyboard: done"
+Last updated: 2026-12-10 15:58 IST  ·  Last commit: see PROGRESS.log last line, "GODL-India + README: done"
 
 ## Current status
-Phase: 4 work list, item 3 (Storyboard)  ·  State: done, waiting for approval
-Item 3 done: Storyboard tab (first tab) maps each script line → best cleared visual (incident before context, then 🟢>🔵>approved 🟡), duration (words ÷ 2.5 s), credit line, up to 2 alternates; gap cards offer "use a context visual" and an inline permission request; "Send to MagicRoll editor" is a mock (toast + JSON payload) and is blocked if any line uses an item that is not cleared.
+Phase: 4 work list, items 4+5 (GODL-India, README) done together  ·  State: done, waiting for approval
+Also: storyboard gaps stay warnings (never block sending) and each gap line in the payload carries suggested_fill ("text card" | "map of <place>" | "anchor shot"), also shown on the gap card.
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -14,16 +14,20 @@ Item 3 done: Storyboard tab (first tab) maps each script line → best cleared v
 - [x] Work item 1 UGC permission flow: pipeline/permissions.py (draft_request via Sonnet translation + English template, grant/decline store in .cache/permissions/records.json, event log .cache/permissions/log.jsonl), Candidate.permission field, rights.py social branch (granted → 🔵 + "Courtesy: <name> on <Platform>, used with permission (<permalink>)"; declined → ❌), run.relabel(), Needs review tab panels + Permission log table
 - [x] Work item 2 approvals + receipt: permissions.approve/reject (+grant proof, newsroom param), rights.assign_label editor-decision layer (approved borderline → original 🟢/🔵 "Editor confirmed relevance"; approved other 🟡 → stays 🟡 "Approved for limited news use", counts as cleared; rejected → ❌ "Rejected by editor"; hard rejects never overridable), rights.is_cleared, pipeline/export.py (receipt_rows, to_csv, to_json), app: sidebar Newsroom/Editor, approval_panel, permission_panel with proof + stale-draft guard, Rights receipt tab with 2 download buttons, Decision log table
 - [x] Work item 3 Storyboard: pipeline/storyboard.py (build with editor overrides honoured only for cleared items, duration_s, validate, payload), tests/test_storyboard.py (8), app Storyboard tab with alternates "Use", "Reset to automatic pick", gap cards (context picker + permission_panel(prefix)), mock send + payload expander; overrides reset on each new run
-- [x] pytest 45 pass
+- [x] Storyboard gap suggestions: storyboard.suggested_fill (rules: digits/attribution/casualty words → text card; place name or traffic/road words → map of <place>; else anchor shot), in payload + gap card
+- [x] Work item 4 GODL-India → 🔵: normalize_license returns "godl"; credit "Photo: <owner>, GODL-India (<license url, default data.gov.in gazette PDF>), via <source>"; owner still required; never 🟢
+- [x] Work item 5 README.md: what it does, 2-minute walkthrough, sources and tools, level reached (L3 + power-ups), run steps, known limits
+- [x] pytest 49 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for "approved" on item 3.
-2. Then work item 4: GODL-India → 🔵 with credit "Photo: <owner>, GODL-India (<license url or https://data.gov.in/government-open-data-license-india>), via <domain>"; normalize_license returns "godl"; add test(s). Check Commons GODL items (e.g. "INS Surat firing rocket.png" from Government of India) move from ❌ to 🔵.
-3. Remaining order: 5 README.md · 6 scripts/target_channels.py → gtm/target_channels.csv · 7 Phase 3B lite eval + Metrics tab · 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
-4. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
+1. WAIT for "approved" on items 4+5.
+2. Then work item 6: scripts/target_channels.py → gtm/target_channels.csv (~20 Indian regional news channels that posted Shorts in the last 7 days; queries in Kannada, Tamil, Telugu, Hindi, Marathi, Bengali news; columns channel, language, subscribers, uploads in last 7 days, URL). Keep quota small: ~6 search.list calls (600 units) + batched channels.list (1 unit/50 ids) + playlistItems on uploads playlist (1 unit each) instead of more searches.
+3. Remaining order: 7 Phase 3B lite eval + Metrics tab · 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
+4. Later polish item 13 (user note, do NOT do yet): vision cap 16 → 24; +2 context queries per run (landmark + generic object, e.g. "fire tender India", "Bengaluru market street"); prefer 🟢/🔵 context images when filling storyboard gaps.
+5. Rules: one item (or the bundle the user names) at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
 
 ## How to run
 pip install -r requirements.txt · python smoke_test.py · streamlit run app.py · pytest -q · python eval/run_eval.py
@@ -35,7 +39,8 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
-- Storyboard uses only cleared items (rights.is_cleared). Lines with no cleared visual are sent as explicit gaps (gap: true, visual: null) with a warning; sending is blocked only when a chosen item is not (or no longer) cleared, per user rule.
+- Storyboard uses only cleared items (rights.is_cleared). Gaps never block sending (user confirmed); they are sent as gap: true, visual: null, suggested_fill. Sending is blocked only when a chosen item is not (or no longer) cleared.
+- GODL-India is 🔵 (attribution required), using the license URL from Commons metadata; credit names the source platform (e.g. Wikimedia Commons) for consistency with other credit lines.
 - Storyboard ranking: incident > context, then 🟢 > 🔵 > approved 🟡, then the matcher's pick for that line, then relevance. The same visual may be reused on several lines if the editor chooses it.
 - Payload: visual_url = preview image for images; embed_link = landing URL for videos and social posts.
 - Editor decisions share one store (.cache/permissions/records.json keyed by post/landing URL) with statuses granted / declined (social) and approved / rejected (other 🟡). Event log: .cache/permissions/log.jsonl.
@@ -73,7 +78,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 45 passed (8 new storyboard tests) · kr_market_fire 11 s (🔵1 🟡3 ❌13); storyboard 4 lines ≈16 s, 3 gaps → "use context visual" fills a gap (2 gaps left), mock send payload OK · trap fixture UI: 4 gap cards each with a permission quick action; grant from the gap card fills line 1 with the 🔵 permission credit; payload marks 3 gaps; 0 exceptions (test decisions deleted) · eval: not run
+pytest: 49 passed (new: GODL credit + never green/needs owner, suggested_fill rules, payload gap field) · kr_market_fire 8.2 s (🔵1 🟡3 ❌13); storyboard payload: line 1 gap → map of KR Market, lines 2–3 gap → text card, line 4 🔵 CC BY-SA · GODL Commons sample (INS Surat, Government of India) now 🔵 · UI AppTest: gap cards show "Suggested fill", 0 exceptions · eval: not run
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)

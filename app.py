@@ -306,7 +306,7 @@ with t_how:
     st.dataframe(pd.DataFrame([{k: e.get(k) for k in ("step", "ms", "count", "note")} for e in res.trace]),
                  hide_index=True, width="stretch")
     st.markdown("**How rights are decided**: deterministic rules in `pipeline/rights.py`, never the LLM. "
-                "CC0 / public domain / official gov release → 🟢; CC BY, BY-SA, YouTube CC → 🔵; "
+                "CC0 / public domain / official gov release → 🟢; CC BY, BY-SA, YouTube CC, GODL-India → 🔵; "
                 "social posts and news-channel uploads → 🟡 (embed only); NC, ND, all-rights-reserved, unknown "
                 "license, agency/stock/news domains, watermark, AI-suspected, predates the incident, or relevance "
                 "below 6/10 → ❌.")
@@ -365,7 +365,8 @@ with t_story:
                             ov[i] = a.id
                             st.rerun()
                 else:
-                    st.warning("No cleared visual for this line yet.")
+                    st.warning("No cleared visual for this line yet. "
+                               f"Suggested fill: {storyboard.suggested_fill(ln['text'], inc)}.")
                     if cleared_ctx:
                         opts = {f"{PILL.get(c.label, '')} {(c.description or c.title)[:70]}": c.id for c in cleared_ctx}
                         pick = st.selectbox("Use a context visual", list(opts), key=f"sbctx_{i}")

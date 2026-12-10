@@ -58,3 +58,18 @@ def test_payload_shape():
     p = payload(build(r), r, "Namma News")
     assert p["lines"][0]["visual"]["credit_line"] == "credit g" and p["lines"][1]["gap"] is True
     assert p["total_duration_s"] > 0
+
+
+def test_suggested_fill_rules():
+    from pipeline.models import Location
+    from pipeline.storyboard import suggested_fill
+    inc = Incident(location=Location(area="KR Market", city="Bengaluru"), places=["KR Market"])
+    assert suggested_fill("Fire officials say 8 fire tenders were sent.", inc) == "text card"
+    assert suggested_fill("Traffic in the area has been diverted.", inc) == "map of KR Market"
+    assert suggested_fill("Smoke rose over the old shops.", inc) == "anchor shot"
+
+
+def test_payload_gap_has_suggested_fill():
+    r = R([C("g", "green", "context", 0)])
+    p = payload(build(r), r)
+    assert "suggested_fill" not in p["lines"][0] and p["lines"][1]["suggested_fill"]
