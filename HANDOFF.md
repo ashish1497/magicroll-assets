@@ -2,7 +2,7 @@
 Last updated: 2026-12-10 15:15 IST  ·  Last commit: 0a26530 "Phase 0 done: 6/7 smoke checks pass"
 
 ## Current status
-Phase: 0  ·  State: done, waiting for approval
+Phase: 1  ·  State: in progress
 Phase 0 built. Keys added: Commons, Openverse, YouTube, Exa, SerpAPI Lens ✅. Anthropic ✅ (new key). Instagram ⚠️ skipped: META_APP_SECRET and META_ACCESS_TOKEN still blank, so exchange_token.py has not run.
 
 ## Done (cumulative)
@@ -11,10 +11,11 @@ Phase 0 built. Keys added: Commons, Openverse, YouTube, Exa, SerpAPI Lens ✅. A
 - [x] Placeholder app loads with 0 exceptions (Streamlit AppTest)
 
 ## In progress
-- Nothing half-built. Only open item: META_APP_SECRET + META_ACCESS_TOKEN still blank in .env (Instagram unverified).
+- Nothing half-built. Phase 0 approved. Starting Phase 1. Instagram still unverified: user reported adding Meta secret/token at ~15:20 but .env on disk (saved 14:58) still has them blank; exchange + IG check skipped again.
 
 ## Next step (exact)
-1. (Optional, can happen during Phase 1) User fills META_APP_SECRET + META_ACCESS_TOKEN in `magicroll-assets/.env`.
+1. Build Phase 1: pipeline/llm.py, extract.py, sources/commons.py, openverse.py, youtube.py, run.py, basic UI. Test on kr_market_fire + today_1.
+2. User must SAVE META_APP_SECRET + META_ACCESS_TOKEN in magicroll-assets/.env; then run exchange_token.py once + Instagram check only (before Phase 2).
 2. Run `python exchange_token.py` ONCE (converts META_ACCESS_TOKEN to long-lived, rewrites .env; prints only expiry days).
 3. Run `python smoke_test.py`; record ✅/❌ per service here. Fix any ❌ before Phase 1.
 4. On "approved": start Phase 1 (extract.py, sources/commons.py, openverse.py, youtube.py, run.py, basic UI).
