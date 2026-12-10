@@ -12,4 +12,4 @@
 2026-12-10 15:40 IST | 4.1 | UGC permission flow: draft (local+EN), grant→🔵, decline→❌, log; pytest 32; KR 10.8s | f030acd
 2026-12-10 15:45 IST | 4.2 | approvals + rights receipt (CSV/JSON), newsroom name, proof field, regional drafts from current English; pytest 37; KR 4.0s | 7b683d5
 2026-12-10 15:52 IST | 4.3 | Storyboard tab: cleared-only, durations, alternates, gap actions, guarded mock send; pytest 45; KR 11s | 53af4a8
-2026-12-10 15:58 IST | 4.4+4.5 | GODL-India→🔵 + tests, README.md, storyboard suggested_fill for gaps; pytest 49; KR 8.2s | pending
+2026-12-10 15:58 IST | 4.4+4.5 | GODL-India→🔵 + tests, README.md, storyboard suggested_fill for gaps; pytest 49; KR 8.2s | 30e03e9
