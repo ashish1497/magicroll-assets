@@ -1,13 +1,14 @@
 """MagicRoll · Internet Assets Agent: Streamlit UI (Phase 2: filter + rights labels)."""
 import hashlib
 import html
+import json
 
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
 from pipeline import cache, export, llm, permissions, rights, storyboard
-from pipeline.config import FIXTURES_DIR, key_status, today_ist
+from pipeline.config import FIXTURES_DIR, ROOT, key_status, today_ist
 from pipeline.net import time_tag
 from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, relabel, run, save_good_run
 from pipeline.sources import instagram
@@ -94,8 +95,49 @@ if go:
         st.session_state["sb_overrides"] = {}
         st.session_state.pop("sb_payload", None)
 
+def render_metrics():
+    """Eval scoreboard from eval/results.json (written by python eval/run_eval.py)."""
+    f = ROOT / "eval" / "results.json"
+    if not f.exists():
+        st.info("No eval yet. Run `python eval/run_eval.py`.")
+        return
+    d = json.loads(f.read_text(encoding="utf-8"))
+    s, rows = d["summary"], d["rows"]
+    st.success(f"**{s['headline']}**")
+    st.caption(f"Eval run {s['run_at']} IST · {s['model']} · Instagram cached-only · 3 cases in parallel")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Latency p50", f"{s['p50_s']:.0f} s")
+    m2.metric("Latency p95", f"{s['p95_s']:.0f} s")
+    m3.metric("False greens", s["false_greens"])
+    m4.metric("Rejection reasons", f"{s['rejection_reason_pct']}%")
+    left, right = st.columns([2, 3])
+    with left:
+        st.markdown("**Must-pass**")
+        for k, ok in s["must_pass"].items():
+            st.markdown(f"{'✅' if ok else '❌'} {k}")
+    with right:
+        st.markdown("**Extraction accuracy by language** (city, area, event, date)")
+        acc = pd.DataFrame({"language": list(s["extraction_acc_by_language"]),
+                            "accuracy %": list(s["extraction_acc_by_language"].values())})
+        st.bar_chart(acc, x="language", y="accuracy %", height=220)
+    st.markdown("**Scoreboard**")
+    df = pd.DataFrame(rows)
+    show = [c for c in ["case", "time_s", "city", "area", "extraction_acc", "cleared", "yellow", "rejected",
+                        "false_greens", "rejection_reason_pct", "trap_caught", "fake_visuals", "crashed"]
+            if c in df.columns]
+    st.dataframe(df[show].rename(columns={"time_s": "time s", "extraction_acc": "extraction %",
+                                          "rejection_reason_pct": "reasons %", "false_greens": "false 🟢",
+                                          "yellow": "🟡", "rejected": "❌"}),
+                 hide_index=True, use_container_width=True)
+    with st.expander("Latency per case"):
+        lat = df[df["kind"] != "edge"][["case", "time_s"]]
+        st.bar_chart(lat, x="case", y="time_s", height=220)
+
+
 res = st.session_state.get("result")
 if not res:
+    with st.expander("Eval metrics (last eval run)"):
+        render_metrics()
     st.caption(DISCLAIMER)
     st.stop()
 
@@ -177,9 +219,12 @@ def grid(items, empty_msg, prefix):
 
 
 # ---------------------------------------------------------------- tabs
-t_story, t_final, t_review, t_rej, t_receipt, t_how = st.tabs(
+t_story, t_final, t_review, t_rej, t_receipt, t_how, t_metrics = st.tabs(
     ["Storyboard", "Final list", f"Needs review ({len(review)})", f"Rejected ({len(rejected)})", "Rights receipt",
-     "How it works"])
+     "How it works", "Metrics"])
+
+with t_metrics:
+    render_metrics()
 
 with t_final:
     st.markdown("These are the visuals I will use to create the video for this story.")

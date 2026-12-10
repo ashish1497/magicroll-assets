@@ -26,6 +26,7 @@ class Incident:
     queries_context: list = field(default_factory=list)
     queries_incident: list = field(default_factory=list)
     hashtags: list = field(default_factory=list)
+    is_news_incident: bool = True  # False → the run stops before any search (no visuals for non-news)
 
     @classmethod
     def from_dict(cls, d: dict) -> "Incident":

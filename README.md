@@ -39,7 +39,8 @@ When breaking news hits, a newsroom often has no visuals of its own yet, while p
 4. **Rejected** (0:55). Every visual the agent evaluated and refused, with the reason: NC/ND licenses, watermarks, unrelated images. For the planted-image demo, open "Debug: inject image URL", click **Use the trap image** (a real 2016 Bengaluru fire photo) and run `trap_old_image.txt`. It lands at the top with **Caught: old image reused**, dated 2016-02-01.
 5. **Needs review** (1:15). For a social post, click **Request permission**. The agent drafts a polite message in the script's language and in English, with the exact credit line. The editor sends it themselves; the app sends nothing. When the creator says yes, record **Permission granted** with the creator's name and proof. The post turns 🔵 with `Courtesy: @handle on Instagram, used with permission (link)`. Borderline images get **Approve** / **Reject**.
 6. **Storyboard and receipt** (1:35). Each script line gets the best cleared visual, an estimated duration, and alternates. Gaps show a suggested fill (text card, map of the place, or anchor shot). **Send to MagicRoll editor** is a mock: it shows the JSON payload. The **Rights receipt** tab exports every cleared visual with its license or permission, proof link, approver and timestamp.
-7. **How it works** (1:50). The pipeline trace with milliseconds per step, the queries used, and the rights rules.
+7. **Metrics** (1:45). Eval headline: 5 languages · 0 false greens · trap caught · p50/p95 latency, with a per-case scoreboard.
+8. **How it works** (1:55). The pipeline trace with milliseconds per step, the queries used, and the rights rules.
 
 ## Sources and tools
 
@@ -78,6 +79,7 @@ python exchange_token.py      # once: Meta short-lived → long-lived token
 python smoke_test.py          # ✅/❌ per service
 streamlit run app.py
 pytest -q
+python eval/run_eval.py     # lite eval → eval/results.csv, eval/summary.md, Metrics tab
 ```
 
 Keys: `ANTHROPIC_API_KEY`, `YOUTUBE_API_KEY`, `EXA_API_KEY`, `SERPAPI_KEY`, `META_APP_ID`, `META_APP_SECRET`, `META_ACCESS_TOKEN`, `META_IG_USER_ID`, `META_GRAPH_VERSION` (`GEMINI_API_KEY` is optional). Secrets live only in `.env`, which is git-ignored.

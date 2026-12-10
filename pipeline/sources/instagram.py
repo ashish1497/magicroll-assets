@@ -15,6 +15,7 @@ QUOTA_HARD_STOP = 22  # at/after this many unique tags this week: cached tags on
 MAX_NEW_PER_RUN = 2
 _lock = threading.Lock()
 RUN_STATE = {"new": 0, "blocked": []}
+CACHED_ONLY = False  # eval sets True: only already-known hashtag IDs, never a new hashtag search
 
 
 def start_run() -> None:
@@ -40,7 +41,7 @@ def hashtag_id(tag: str) -> str:
         cache.save_hashtag(tag, KNOWN_HASHTAG_IDS[tag])
         return KNOWN_HASHTAG_IDS[tag]
     with _lock:
-        if quota_protected() or RUN_STATE["new"] >= MAX_NEW_PER_RUN:
+        if CACHED_ONLY or quota_protected() or RUN_STATE["new"] >= MAX_NEW_PER_RUN:
             RUN_STATE["blocked"].append(tag)
             log.warning("Instagram quota protected; not searching new tag %s", tag)
             return ""

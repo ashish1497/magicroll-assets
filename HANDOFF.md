@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 17:10 IST  ·  Last commit: 4359ba1 "LLM fallback + item 13 re-measure: done"
+Last updated: 2026-12-10 17:45 IST  ·  Last commit: see PROGRESS.log last line, "Eval: done"
 
 ## Current status
-Phase: 4 work list, Gemini fallback + item 13 re-measure  ·  State: done, waiting for approval
-Anthropic key still returns 401; the app runs on Gemini automatically (LLM_PROVIDER=auto). Sidebar and run trace show "Model: Gemini (fallback)".
+Phase: 4 work list, item 7 (Phase 3B lite eval + Metrics tab)  ·  State: done, waiting for approval
+Eval headline: 5 languages · 0 false greens · trap caught · edge cases OK · p50 23 s · p95 29 s (on Gemini fallback; Anthropic key still 401).
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -22,17 +22,20 @@ Anthropic key still returns 401; the app runs on Gemini automatically (LLM_PROVI
 - [x] Item 13 code: VISION_CAP 16 → 24; run.extra_context_queries adds 2 context queries per run (city landmark/street from the area noun, e.g. "Bengaluru market street"; generic object, e.g. "commercial building India") to Commons + Openverse; storyboard._fill_gaps_with_context fills remaining gaps with unused 🟢/🔵 context images (never 🟡, one line per image), flagged context_fill in payload and captioned in the UI.
 - [x] LLM fallback: pipeline/llm.py is the single interface (extract, vision, match, translate, permission drafts all use call_json). LLM_PROVIDER auto|anthropic|gemini; auto switches to Gemini once on 401/403/credit errors and stays there for the process (logged once). Gemini models discovered via the models list: latest stable gemini-X.Y-flash (now gemini-3.8-flash) for vision/match; extraction uses the latest stable Pro only if at least as new, else the same Flash. JSON mode, thinkingLevel "low" (dropped automatically if a model rejects it), key in x-goog-api-key header. Vision only fetches commons/openverse/youtube/exa_official/injected previews into memory (verify.can_fetch); social never fetched; Gemini never gets a URL. Vision cache key unchanged (image URL + incident), so verdicts are shared across providers. Model note in run trace + sidebar. smoke_test has a Gemini check.
 - [x] Item 13 measured (Gemini): see Test status. Vision cap lowered 24 → 20 after a fully cold run took 33.5 s. Object query now prefers event objects (fire tender, ambulance, police…).
-- [x] pytest 72 pass
+- [x] Item 7 eval: eval/run_eval.py (9 cases: today_1 in English/Hindi/Kannada/Tamil/Hinglish, kr_market_fire, trap with injected 2016 image, empty, non-news recipe; translations made once with the current provider and saved in eval/cases/; Instagram CACHED_ONLY; 3 cases in parallel) → eval/results.csv, eval/results.json, eval/summary.md. Independent false-green audit (is_false_green), rejection-reason coverage, trap check, edge checks, per-language extraction checks (city, area, event, date; native-script aliases), p50/p95 nearest rank.
+- [x] Non-news gate: extraction returns is_news_incident; false → run stops before any search (recipe previously produced 3 visuals). Extraction cache key bumped to extract-v2.
+- [x] Metrics tab (headline, p50/p95, false greens, reasons %, must-pass list, extraction accuracy bar chart, scoreboard, latency per case) + same panel in an expander on the start screen.
+- [x] pytest 77 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for "approved".
-2. Item 13 did not raise yield on the 2 fixtures: the bottleneck is vision relevance (generic city-street context scores 1–3 and is rejected), not the cap or queries. Options for the user to decide (not done): relax the vision rubric so same-city street/market scenes score 5–6 (→ 🟡 review, never auto-cleared), or add a context-only "same city, generic scene" band.
-3. THEN item 7: Phase 3B lite eval (English, Hindi, Kannada, Tamil, Hinglish + trap + empty + non-news; Instagram cached only) → eval/results.csv, eval/summary.md, Metrics tab. It will run on Gemini unless a new Anthropic key is added.
-4. Then: 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
-5. Rules: one item (or the bundle the user names) at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically (outreach drafts are drafts only); new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
+1. WAIT for "approved" on item 7.
+2. Then item 8: Trust score (0–100 per visual from source type, license clarity, date evidence, vision relevance, flags; shown on cards; never changes the rights label).
+3. Then 9 Reverse image (SerpAPI Lens, top 5 incident images not on Wikimedia; earliest match older than incident → flag) · 10 Story verification panel (links only).
+4. Re-run python eval/run_eval.py after any pipeline change; translations are reused from eval/cases/.
+5. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
 
 ## How to run
 pip install -r requirements.txt · python smoke_test.py · streamlit run app.py · pytest -q · python eval/run_eval.py
@@ -44,6 +47,9 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Eval latency is measured with 3 cases in parallel (shared Gemini/API rate), so single-run latency is a little lower. Edge cases are excluded from p50/p95.
+- False green = any 🟢 that is not (CC0/PD with an owner) or (official gov image on a gov.in/nic.in host), or any 🟢 with a reject flag or on a social item; checked independently of rights.py.
+- Vision rubric kept strict (user decision): context yield stays low by design.
 - Deviation: Gemini fallback added because the Anthropic key was revoked; switch back by setting LLM_PROVIDER=anthropic once a new key is in .env.
 - Gemini Pro not used for extraction: the only stable Pro available (gemini-2.5-pro) is older than gemini-3.8-flash, so the rule picks Flash. Previews (-preview) are never auto-selected.
 - Trace label for vision shows the model that would be used; when every verdict comes from cache and no call was made yet in the session, it can still name Claude (no call was made).
@@ -92,11 +98,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 72 passed (new tests/test_llm.py: auto falls back on 401 once and sticks, anthropic mode never falls back, Gemini JSON mode + header key + inline image parts, model picking, social items never fetched (3 cases), vision cache shared across providers; event-object query test) · smoke_test: Anthropic ❌ 401, Gemini ✅ (gemini-3.8-flash, JSON mode), 6 others ✅ · UI AppTest: sidebar shows "Model: Gemini (fallback)" after a run (filled at end of script), 0 exceptions
-Item 13 before/after (Gemini; "before" = cap 16, no extra queries, no gap fill; new images cold in "after"):
-  kr_market_fire  cleared 1 → 1 (🔵1) · gaps 3/4 → 3/4 · time 9.1 s → 18.0 s (cap 24)
-  today_1         cleared 0 → 0 · gaps 4/4 → 4/4 · time 15.1 s → 10.3 s (cap 24)
-  Fully cold (new extraction too): cap 24 KR 33.5 s (over) → cap 20 + thinkingLevel low: KR 16.1 s, today_1 29.3 s (vision 14.3 s)
+pytest: 77 passed (new tests/test_eval.py: false-green audit, native-script place checks, percentile, summary flags failures, non-news gate) · eval (Gemini, 3 parallel): all 6 must-pass ✅ — 0 false greens, rejection reasons 100%, trap caught ("Dated 2016…"), empty + recipe 0 visuals no crash, Surat/Chalthan extracted in all 5 languages (100% accuracy each), p50 23 s, p95 29 s · UI AppTest: Metrics tab + start-screen expander render, 0 exceptions
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)

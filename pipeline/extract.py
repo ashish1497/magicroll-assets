@@ -12,6 +12,7 @@ log = logging.getLogger(__name__)
 SYSTEM = """You extract structured facts from a short news script for a newsroom video tool.
 Return ONLY one JSON object, no prose, no code fences. Schema:
 {
+ "is_news_incident": true/false (false for recipes, ads, poems, how-tos, opinion or anything that is not a report of a real event),
  "event_type": "short noun, e.g. fire, flood, accident, protest, collapse",
  "summary_en": "one English sentence",
  "language": "language name of the script, e.g. English, Hindi, Kannada, Tamil, Hinglish",
@@ -28,6 +29,7 @@ Return ONLY one JSON object, no prose, no code fences. Schema:
 }
 Rules: context queries describe what the place/objects look like on any day (e.g. "KR Market Bengaluru",
 "fire tender India"); never include words like fire/accident in context queries.
+If is_news_incident is false, return empty query and hashtag lists.
 If the date is not stated assume TODAY_DATE. If no location is stated leave fields empty, do not invent.
 Fill state if you know it for the city. Keep queries short (2-5 words)."""
 
@@ -41,7 +43,7 @@ def extract(script: str) -> tuple[Incident, list]:
     """Returns (Incident, trace_entries). Never raises.
     Cached per script for 6 h so re-runs reuse the same hashtags (Instagram quota) and queries."""
     trace = []
-    ckey = cache.make_key("extract", {"script": script.strip(), "day": today_ist()})
+    ckey = cache.make_key("extract-v2", {"script": script.strip(), "day": today_ist()})  # v2: adds is_news_incident
     hit = cache.get(ckey, ttl_s=6 * 3600, ns="extract")
     if isinstance(hit, dict):
         trace.append({"step": "extract (cached)", "ms": 0, "count": 1, "note": "same script seen in last 6 h"})

@@ -17,3 +17,4 @@
 2026-12-10 16:40 IST | 4.6b+4.13 | item 6 fixes (DD/Times/weather/India TV/political excluded, regional Hindi); context yield code (vision 24, +2 context queries, 🟢/🔵 gap fill); pytest 63; BLOCKED: Anthropic 401 | 8dc7a24
 2026-12-10 17:10 IST | 4.13b | Gemini fallback via single llm.py (auto/anthropic/gemini), smoke Gemini ✅; item 13 re-measured: yield flat (vision relevance is the bottleneck), cap 24→20, cold runs 16.1/29.3 s; pytest 72 | 4359ba1
 2026-12-10 17:14 IST | 4.13c | sidebar model note now updated after the run | 29c285e
+2026-12-10 17:45 IST | 4.7 | lite eval 9 cases + Metrics tab + non-news gate; all must-pass ✅, p50 23 s p95 29 s; pytest 77 | pending

@@ -129,7 +129,7 @@ def run(script: str, sources: Optional[list] = None,
     inc, ex_trace = extract(script)
     for e in ex_trace:
         emit(e)
-    if not (inc.queries_context or inc.queries_incident):
+    if str(inc.is_news_incident).lower() == "false" or not (inc.queries_context or inc.queries_incident):
         emit({"step": "stop", "ms": 0, "count": 0, "note": "no searchable incident found in the script"})
         return RunResult(incident=inc, trace=trace, started_at=started, duration_s=round(time.time() - t0, 1),
                          coverage={"status": "None", "note": "This doesn't look like a news incident."})
