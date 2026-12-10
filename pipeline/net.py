@@ -1,4 +1,5 @@
 """Shared HTTP GET with disk cache, timeout, never raises. Never logs query params (may hold keys)."""
+import html
 import logging
 import re
 from datetime import datetime
@@ -34,7 +35,7 @@ def get_json(url: str, params: dict, cache_params: Optional[dict] = None, ttl_s:
 
 
 def strip_html(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(html.unescape(s or "")))).strip()
 
 
 def parse_dt(s) -> Optional[str]:

@@ -1,40 +1,80 @@
-"""Orchestrates the pipeline: extract -> all source queries in parallel -> RunResult + trace.
-Never raises. Slow sources are abandoned at SOURCE_DEADLINE_S; partial results are returned."""
+"""Orchestrates the pipeline:
+extract -> all sources in parallel -> keyword pre-filter (top 8/source) -> dedupe -> date check
+-> vision check (max 16, parallel) -> deterministic rights labels -> RunResult + trace. Never raises."""
 import logging
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FutTimeout
 from typing import Callable, Optional
 
+from . import rights
 from .config import MAX_WORKERS, now_ist
 from .extract import extract
 from .llm import USAGE
 from .models import Incident, RunResult
-from .sources import commons, openverse, youtube
+from .sources import commons, exa_search, instagram, openverse, youtube
+from .verify import date_check, keyword_score, keywords, vision_check
 
 log = logging.getLogger(__name__)
 
 SOURCE_DEADLINE_S = 20
-YOUTUBE_MAX_QUERIES = 2  # search.list costs 100 quota units each
+VISION_DEADLINE_S = 20
+TOP_PER_SOURCE = 8
+VISION_CAP = 16
+MAX_HASHTAGS = 3
 
-# name -> (search fn, which queries, category)
-SOURCES = {
-    "commons": (commons.search, "context", "context"),
-    "openverse": (openverse.search, "context", "context"),
-    "youtube": (youtube.search, "incident", "incident"),
+SOURCE_LABELS = {
+    "commons": "Wikimedia Commons", "openverse": "Openverse", "youtube": "YouTube (CC, today)",
+    "exa_official": "Exa official (gov)", "exa_social": "Exa social", "instagram": "Instagram hashtags",
 }
-DEFAULT_SOURCES = list(SOURCES)
+DEFAULT_SOURCES = list(SOURCE_LABELS)
 
 
-def _queries(inc: Incident, which: str, name: str) -> list:
-    qs = inc.queries_context if which == "context" else inc.queries_incident
-    return qs[:YOUTUBE_MAX_QUERIES] if name == "youtube" else qs
+def _youtube_queries(inc: Incident) -> list:
+    """First incident query + the local-language query (if any) + the city name alone. Max 3 (100 units each)."""
+    qs = []
+    if inc.queries_incident:
+        qs.append(inc.queries_incident[0])
+    local = [q for q in inc.queries_incident if re.search(r"[^\x00-\x7f]", q)]
+    if local:
+        qs.append(local[0])
+    if inc.location.city:
+        qs.append(inc.location.city)
+    for q in inc.queries_incident[1:]:
+        if len(qs) >= 3:
+            break
+        if q not in qs:
+            qs.append(q)
+    return list(dict.fromkeys(qs))[:3]
+
+
+def _jobs(inc: Incident, sources: list) -> list:
+    """(source_name, label_for_trace, callable)"""
+    jobs = []
+    place_kw, event_kw = keywords(inc)
+    if inc.event_type:
+        event_kw |= {w for w in re.findall(r"[^\W\d_]{3,}", inc.event_type.lower())}
+    for q in inc.queries_context if "commons" in sources else []:
+        jobs.append(("commons", q, lambda q=q: commons.search(q, "context")))
+    for q in inc.queries_context if "openverse" in sources else []:
+        jobs.append(("openverse", q, lambda q=q: openverse.search(q, "context")))
+    for q in _youtube_queries(inc) if "youtube" in sources else []:
+        jobs.append(("youtube", q, lambda q=q: youtube.search(q, "incident")))
+    for q in inc.queries_incident[:2] if "exa_official" in sources else []:
+        jobs.append(("exa_official", q, lambda q=q: exa_search.official(q, "incident")))
+    for q in inc.queries_incident[:2] if "exa_social" in sources else []:
+        jobs.append(("exa_social", q, lambda q=q: exa_search.social(q, "incident")))
+    for tag in inc.hashtags[:MAX_HASHTAGS] if "instagram" in sources else []:
+        jobs.append(("instagram", f"#{tag}",
+                     lambda t=tag: instagram.recent(t, sorted(place_kw), sorted(event_kw), "incident")))
+    return jobs
 
 
 def run(script: str, sources: Optional[list] = None,
         on_step: Optional[Callable[[dict], None]] = None) -> RunResult:
     on_step = on_step or (lambda e: None)
-    sources = [s for s in (sources or DEFAULT_SOURCES) if s in SOURCES]
+    sources = [s for s in (sources or DEFAULT_SOURCES) if s in SOURCE_LABELS]
     t0 = time.time()
     usage0 = dict(USAGE)
     trace = []
@@ -49,71 +89,150 @@ def run(script: str, sources: Optional[list] = None,
     started = now_ist().isoformat()
     if not (script or "").strip():
         emit({"step": "input", "ms": 0, "count": 0, "note": "empty script, nothing to search"})
-        return RunResult(incident=Incident(), trace=trace, started_at=started, duration_s=0.0,
+        return RunResult(incident=Incident(), trace=trace, started_at=started,
                          coverage={"status": "None", "note": "Paste a script to begin."})
 
+    # 1. extract
     inc, ex_trace = extract(script)
     for e in ex_trace:
         emit(e)
+    if not (inc.queries_context or inc.queries_incident):
+        emit({"step": "stop", "ms": 0, "count": 0, "note": "no searchable incident found in the script"})
+        return RunResult(incident=inc, trace=trace, started_at=started, duration_s=round(time.time() - t0, 1),
+                         coverage={"status": "None", "note": "This doesn't look like a news incident."})
 
-    jobs = [(name, q) for name in sources for q in _queries(inc, SOURCES[name][1], name)]
-    per_source = {n: {"ms": 0, "count": 0, "queries": 0, "hits": 0, "failed": 0} for n in sources}
-    found = []
+    # 2. sources in parallel
+    jobs = _jobs(inc, sources)
+    per = {n: {"ms": 0, "count": 0, "queries": 0, "hits": 0, "done": 0} for n in sources}
+    for n, _, _ in jobs:
+        per[n]["queries"] += 1
+    by_source = {n: [] for n in sources}
     t_src = time.time()
     ex = ThreadPoolExecutor(max_workers=MAX_WORKERS)
-    futs = {}
-    for name, q in jobs:
-        fn, _, cat = SOURCES[name]
-        futs[ex.submit(lambda fn=fn, q=q, cat=cat: (time.time(), fn(q, category=cat)))] = (name, q, time.time())
+    futs = {ex.submit(fn): (n, q) for n, q, fn in jobs}
     try:
         for f in as_completed(futs, timeout=SOURCE_DEADLINE_S):
-            name, q, ts = futs[f]
-            ps = per_source[name]
-            ps["queries"] += 1
+            n, q = futs[f]
             try:
-                _, res = f.result()
+                res = f.result() or []
             except Exception as e:
-                log.warning("%s %r crashed: %s", name, q, e)
+                log.warning("%s %r crashed: %s", n, q, e)
                 res = []
-                ps["failed"] += 1
-            ps["ms"] = max(ps["ms"], int((time.time() - t_src) * 1000))
-            ps["count"] += len(res)
-            ps["hits"] += 1 if res else 0
-            found.extend(res)
+            p = per[n]
+            p["done"] += 1
+            p["ms"] = max(p["ms"], int((time.time() - t_src) * 1000))
+            p["count"] += len(res)
+            p["hits"] += 1 if res else 0
+            by_source[n].extend(res)
     except FutTimeout:
-        log.warning("source deadline %ss hit; returning partial results", SOURCE_DEADLINE_S)
+        log.warning("source deadline hit; partial results")
     ex.shutdown(wait=False, cancel_futures=True)
+    for n in sources:
+        p = per[n]
+        note = f"{p['hits']}/{p['queries']} queries returned results" if p["queries"] else "no queries"
+        if p["queries"] - p["done"]:
+            note += f"; {p['queries'] - p['done']} abandoned after {SOURCE_DEADLINE_S}s"
+        emit({"step": f"source: {n}", "ms": p["ms"], "count": p["count"], "note": note,
+              "queries": p["queries"], "hits": p["hits"]})
 
-    for name in sources:
-        ps = per_source[name]
-        total_q = sum(1 for n, _ in jobs if n == name)
-        missing = total_q - ps["queries"]
-        note = f"{ps['hits']}/{total_q} queries returned results"
-        if missing:
-            note += f"; {missing} abandoned after {SOURCE_DEADLINE_S}s"
-        if not total_q:
-            note = "no queries for this source"
-        emit({"step": f"source: {name}", "ms": ps["ms"], "count": ps["count"], "note": note,
-              "queries": total_q, "hits": ps["hits"]})
+    # 3. noise control: dedupe, keyword rank, top N per source. Cut items are dropped silently (never evaluated).
+    t_f = time.time()
+    seen, kept, raw_total = set(), [], 0
+    for n in sources:
+        uniq = []
+        for c in by_source[n]:
+            raw_total += 1
+            k = c.landing_url or c.preview_url or c.id
+            if k in seen:
+                continue
+            seen.add(k)
+            uniq.append(c)
+        scored = sorted(uniq, key=lambda c: keyword_score(c, inc), reverse=True)
+        if n in ("exa_official", "exa_social"):
+            # search-engine hits must mention the place at all, or they are off-story
+            scored = [c for c in scored if keyword_score(c, inc) >= 2]
+        kept.extend(scored[:TOP_PER_SOURCE])
+    emit({"step": "pre-filter", "ms": int((time.time() - t_f) * 1000), "count": len(kept),
+          "note": f"{raw_total} raw → {len(kept)} kept (dedupe + top {TOP_PER_SOURCE}/source by keyword overlap)"})
 
-    # dedupe (same file can match several queries)
-    seen, final = set(), []
-    for c in found:
-        k = c.landing_url or c.preview_url or c.id
-        if k in seen:
-            continue
-        seen.add(k)
-        final.append(c)
-    emit({"step": "dedupe", "ms": 0, "count": len(final), "note": f"{len(found) - len(final)} duplicates removed"})
+    # 4. date check (deterministic) before spending vision calls
+    for c in kept:
+        date_check(c, inc)
+
+    # 5. vision check: incident images first, then context round-robin across sources, cap 16
+    imgs = [c for c in kept if c.preview_url and c.kind != "social_post" and "predates_incident" not in c.flags]
+    inc_imgs = [c for c in imgs if c.category == "incident"]
+    ctx_by = {}
+    for c in imgs:
+        if c.category != "incident":
+            ctx_by.setdefault(c.source, []).append(c)
+    ctx_rr = []
+    while any(ctx_by.values()):
+        for s in list(ctx_by):
+            if ctx_by[s]:
+                ctx_rr.append(ctx_by[s].pop(0))
+    to_check = (inc_imgs + ctx_rr)[:VISION_CAP]
+    unchecked = [c for c in imgs if c not in to_check]
+    t_v = time.time()
+    vex = ThreadPoolExecutor(max_workers=MAX_WORKERS)
+    vfuts = {vex.submit(vision_check, c, inc): c for c in to_check}
+    vdone = vfail = 0
+    try:
+        for f in as_completed(vfuts, timeout=VISION_DEADLINE_S):
+            vdone += 1
+            try:
+                if (f.result() or {}).get("error"):
+                    vfail += 1
+            except Exception:
+                vfail += 1
+    except FutTimeout:
+        log.warning("vision deadline hit")
+    vex.shutdown(wait=False, cancel_futures=True)
+    timed_out = [c for c in to_check if c.relevance is None]
+    for c in timed_out:
+        if "vision_failed" not in c.flags:
+            c.flags.append("vision_failed")
+    emit({"step": "vision check (claude-haiku-5-5)", "ms": int((time.time() - t_v) * 1000), "count": len(to_check),
+          "note": f"{vdone} done, {vfail} failed, {len(timed_out)} unchecked at deadline; "
+                  f"{len(unchecked)} lower-ranked images skipped (cap {VISION_CAP})"})
+
+    # 6. rights labels. Evaluated = vision-checked images + social/page items + date-flagged.
+    evaluated = [c for c in kept if c not in unchecked]
+    final, rejected = [], []
+    for c in evaluated:
+        if "vision_failed" in c.flags and "predates_incident" not in c.flags:
+            continue  # could not verify; not shown, not rejected (honest: we didn't evaluate it)
+        rights.apply(c, inc)
+        (rejected if c.label == rights.REJECTED else final).append(c)
+    # put caught/planted first, then by relevance
+    rejected.sort(key=lambda c: (0 if "predates_incident" in c.flags else 1, -(c.relevance or 0)))
+    order = {"green": 0, "blue": 1, "yellow": 2}
+    final.sort(key=lambda c: (order.get(c.label, 3), -(c.relevance or 0)))
+    counts = {k: sum(1 for c in final if c.label == k) for k in ("green", "blue", "yellow")}
+    emit({"step": "rights labels (rules, not LLM)", "ms": 0, "count": len(final),
+          "note": f"🟢 {counts['green']} · 🔵 {counts['blue']} · 🟡 {counts['yellow']} · ❌ {len(rejected)}"})
 
     dur = round(time.time() - t0, 1)
     tok_in = USAGE["input_tokens"] - usage0["input_tokens"]
     tok_out = USAGE["output_tokens"] - usage0["output_tokens"]
     emit({"step": "total", "ms": int(dur * 1000), "count": len(final),
-          "note": f"sources wall {int((time.time() - t_src) * 1000)} ms; LLM tokens {tok_in} in / {tok_out} out"})
-    n_inc = sum(1 for c in final if c.category == "incident")
-    n_ctx = len(final) - n_inc
-    cov = {"incident": n_inc, "context": n_ctx,
-           "status": "Full" if n_inc and n_ctx else ("Partial" if (n_inc or n_ctx) else "None")}
-    return RunResult(incident=inc, final=final, rejected=[], coverage=cov, trace=trace,
+          "note": f"{'under' if dur <= 45 else 'OVER'} 45 s budget; LLM tokens {tok_in} in / {tok_out} out"})
+
+    inc_safe = [c for c in final if c.category == "incident" and c.label in ("green", "blue")]
+    inc_rev = [c for c in final if c.category == "incident" and c.label == "yellow"]
+    ctx = [c for c in final if c.category == "context"]
+    status = "Full" if inc_safe and ctx else ("Partial" if (inc_rev or ctx or inc_safe) else "None")
+    missing = []
+    if not inc_safe:
+        missing.append("No rights-safe incident photo yet.")
+    if inc_rev:
+        missing.append(f"{len(inc_rev)} incident item(s) need editor review.")
+    if not ctx:
+        missing.append("No safe context visuals found.")
+    if not inc_safe:
+        missing.append("Official releases usually appear within 1–3 hours. Re-check later.")
+    cov = {"status": status, "incident_safe": len(inc_safe), "incident_review": len(inc_rev),
+           "context": len(ctx), "rejected": len(rejected), **counts, "missing": " ".join(missing),
+           "tokens_in": tok_in, "tokens_out": tok_out}
+    return RunResult(incident=inc, final=final, rejected=rejected, coverage=cov, trace=trace,
                      started_at=started, duration_s=dur)

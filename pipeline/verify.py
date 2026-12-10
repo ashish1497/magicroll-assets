@@ -1,0 +1,114 @@
+"""Verification: keyword pre-filter, deterministic date check, Haiku vision check."""
+import base64
+import io
+import logging
+import re
+from datetime import datetime
+
+import requests
+from PIL import Image
+
+from .config import HTTP_TIMEOUT, IST, MODEL_FAST, headers
+from .llm import call_json
+
+log = logging.getLogger(__name__)
+STOP = {"the", "a", "an", "of", "in", "at", "on", "and", "to", "for", "india", "city", "area", "road"}
+
+
+def keywords(inc) -> tuple[set, set]:
+    """(place words, event/object words), lowercase tokens >= 3 chars."""
+    def toks(items):
+        out = set()
+        for s in items:
+            for w in re.findall(r"[^\W\d_]{3,}", (s or "").lower()):
+                if w not in STOP:
+                    out.add(w)
+        return out
+    loc = inc.location
+    place = toks([loc.place, loc.area, loc.city] + list(inc.places))
+    event = toks([inc.event_type] + list(inc.objects))
+    return place, event
+
+
+def keyword_score(c, inc) -> int:
+    place, event = keywords(inc)
+    text = " ".join([c.title, c.description, c.owner if c.kind == "page" else ""]).lower()
+    return 2 * sum(1 for w in place if w in text) + sum(1 for w in event if w in text)
+
+
+def date_check(c, inc) -> None:
+    """Incident visuals dated before the incident date are flagged (planted / reused)."""
+    if c.category != "incident":
+        return
+    for ts in (c.taken_at, c.posted_at):
+        if not ts:
+            continue
+        try:
+            d = datetime.fromisoformat(ts).astimezone(IST).date().isoformat()
+        except Exception:
+            continue
+        if inc.incident_date and d < inc.incident_date:
+            if "predates_incident" not in c.flags:
+                c.flags.append("predates_incident")
+            return
+
+
+VISION_SYSTEM = """You check one image for a newsroom. Story: {summary}
+Places: {places}. Objects: {objects}.
+Return ONLY JSON: {{"relevance": 0-10 (how well this image fits the story or its place/objects),
+"category": "incident" if it shows the event itself happening/aftermath, else "context",
+"description": "<= 15 words, factual, our own words",
+"watermark": true/false (visible agency/stock/TV channel logo or watermark text),
+"watermark_text": "",
+"ai_suspected": true/false (signs of AI generation or heavy manipulation),
+"ai_reason": "",
+"clarity": 0-10}}
+Relevance guide: 8-10 shows the exact place/event; 6-7 clearly shows the same kind of place or a key object
+(e.g. fire tender, the city's market); 0-5 unrelated or generic."""
+
+
+def _fetch_b64(url: str) -> tuple[str, str]:
+    r = requests.get(url, headers=headers(), timeout=HTTP_TIMEOUT)
+    r.raise_for_status()
+    im = Image.open(io.BytesIO(r.content)).convert("RGB")
+    im.thumbnail((640, 640))
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=80)
+    return base64.b64encode(buf.getvalue()).decode(), "image/jpeg"
+
+
+def vision_check(c, inc) -> dict:
+    """Mutates c (relevance, description, category, flags). Returns meta. Never raises.
+    Never called on social posts (no media download for social)."""
+    if c.kind == "social_post" or not c.preview_url:
+        return {"error": "no image"}
+    try:
+        data_b64, mt = _fetch_b64(c.preview_url)
+        img = {"type": "image", "source": {"type": "base64", "media_type": mt, "data": data_b64}}
+    except Exception as e:
+        log.warning("image fetch failed for %s: %s", c.id, type(e).__name__)
+        img = {"type": "image", "source": {"type": "url", "url": c.preview_url}}
+    system = VISION_SYSTEM.format(summary=inc.summary_en, places=", ".join(inc.places) or "-",
+                                  objects=", ".join(inc.objects) or "-")
+    content = [img, {"type": "text", "text": f"Title from source: {c.title[:120]}"}]
+    data, meta = call_json(MODEL_FAST, system, content, max_tokens=1000, timeout_s=20, retries=1)
+    if not isinstance(data, dict):
+        c.flags.append("vision_failed")
+        return meta
+    try:
+        c.relevance = float(data.get("relevance", 0))
+    except Exception:
+        c.relevance = 0.0
+    if data.get("description"):
+        c.description = str(data["description"])[:120]
+    if data.get("category") in ("incident", "context") and c.source in ("commons", "openverse"):
+        c.category = data["category"]
+    if data.get("watermark"):
+        c.flags.append("watermark")
+        c.description += f" (watermark: {data.get('watermark_text', '')[:30]})" if data.get("watermark_text") else ""
+    if data.get("ai_suspected"):
+        c.flags.append("ai_suspected")
+        c.label_reason = data.get("ai_reason", "")[:120]
+    if c.relevance < 6:
+        c.flags.append("low_relevance")
+    return meta
