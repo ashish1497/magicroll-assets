@@ -56,6 +56,8 @@ def model_note() -> str:
     """Short label for the trace and sidebar."""
     p = active_provider()
     if p == "anthropic":
+        if mode() == "auto" and env("GEMINI_API_KEY") and not USAGE.get("calls"):
+            return "Model: Claude · Gemini fallback ready"  # not yet decided: no call has been made
         return "Model: Claude"
     return "Model: Gemini (fallback)" if STATE["fallback"] else "Model: Gemini"
 

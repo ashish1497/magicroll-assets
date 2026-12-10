@@ -121,3 +121,30 @@ def test_vision_cache_shared_across_providers(monkeypatch):
     monkeypatch.setattr(llm, "client", lambda: pytest.fail("cached verdict must be reused"))
     c2 = Candidate(id="c", kind="image", category="context", source="commons", preview_url="https://upload.wikimedia.org/a.jpg")
     assert verify.vision_check(c2, _inc()).get("cached") and c2.relevance == 8
+
+
+def test_model_note_honest_before_first_call(monkeypatch):
+    from pipeline import llm
+    llm.reset()
+    monkeypatch.setattr(llm, "env", lambda k, d="": {"ANTHROPIC_API_KEY": "x" * 20, "GEMINI_API_KEY": "y" * 20}.get(k, d))
+    monkeypatch.setitem(llm.USAGE, "calls", 0)
+    assert llm.model_note() == "Model: Claude · Gemini fallback ready"
+    monkeypatch.setitem(llm.USAGE, "calls", 3)
+    assert llm.model_note() == "Model: Claude"
+    llm.reset()
+
+
+def test_desk_stage_mapping():
+    import ui_desk
+    assert [ui_desk.stage_of(s) for s in ["extract (gemini)", "source: commons", "trap fixture",
+            "backdate check: metadata", "vision check (x)", "rights labels (rules, not LLM)", "total"]] == [0, 1, 1, 2, 2, 3, 4]
+    assert ui_desk.stage_of("Model: Gemini") == -1
+
+
+def test_gallery_escapes_web_text():
+    import ui_desk
+    html_out = ui_desk._card({"label": "caught", "title": "<script>x</script>", "description": "<img onerror=1>",
+                              "preview_url": "javascript:alert(1)", "landing_url": "https://ok.example/a",
+                              "label_reason": "<b>r</b>", "source_name": "S"})
+    assert "<script>x" not in html_out and "<img onerror" not in html_out and "javascript:" not in html_out
+    assert "CAUGHT" in html_out
