@@ -30,8 +30,19 @@ KEY_NAMES = [
 ]
 
 
+def _secret(name: str) -> str:
+    """Streamlit Community Cloud: keys live in st.secrets. Locally there is no secrets file -> ''."""
+    try:
+        import streamlit as st
+        v = st.secrets.get(name)
+        return str(v) if v is not None else ""
+    except Exception:  # no secrets.toml, or streamlit not running
+        return ""
+
+
 def env(name: str, default: str = "") -> str:
-    return (os.getenv(name) or default).strip()
+    """st.secrets when present, else .env / environment. Values are never logged."""
+    return (_secret(name) or os.getenv(name) or default).strip()
 
 
 def has(name: str) -> bool:
@@ -44,7 +55,7 @@ def key_status() -> dict:
 
 
 GRAPH_VERSION = env("META_GRAPH_VERSION", "v27.0")
-IG_USER_ID = env("META_IG_USER_ID", "17841479687722903")
+IG_USER_ID = env("META_IG_USER_ID")
 
 # Already-verified hashtag IDs (quota: 30 unique per 7 days). Reuse, never re-search.
 KNOWN_HASHTAG_IDS = {"bengaluru": "17841563905095300"}

@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 19:40 IST  ·  Last commit: "Mentor checkpoint" (tag mentor-checkpoint)
+Last updated: 2026-12-10 19:55 IST  ·  Last commit: "Deploy prep"
 
 ## Current status
 Mentor checkpoint, 2026-12-10 19:40 IST. Demo-ready: themed UI (ui_theme.py + .streamlit/config.toml), cache warm for kr_market_fire, today_1, regional_kannada, trap (each ~3 s warm). App runs with `streamlit run app.py` (http://localhost:8501). Gemini fallback active (Anthropic key 401).
@@ -32,7 +32,8 @@ Next: deploy prep (step 3 of the mentor message), then items 11–14 (11 Re-chec
 - [x] Item 9 reverse image: pipeline/reverse.py. SerpAPI Google Lens type=exact_matches on the top 5 incident images (by relevance) not hosted on Wikimedia/Wikipedia; never instagram/exa_social/social_post. An exact match on a BLOCK_DOMAINS site, or on a page dated before the incident (Lens dates like "Today", "3 days ago", "Feb 2, 2025" parsed), sets seen_before + evidence {domain, link, why}; rights rejects with "Seen before: appeared earlier at <domain> (<why>). Evidence: <link>". The item's own page is ignored (same URL), but the same thumbnail on another YouTube video counts. Cached per image URL forever. Trace: "Seen-before check: N images checked, M seen before".
 - [x] Item 10 story verification: pipeline/story_check.py, Exa news search (category news, no include-domain filter, social/video/wiki excluded) since 00:00 IST, run in a background thread alongside the pipeline (15 s cap). A hit counts only if it names the SPECIFIC place (area/place phrase or its distinctive words, e.g. "chalthan"; generic words like road/market/canal ignored; city only if no area) AND the event (with synonyms). Panel under the incident card: "Story confirmed by N reports today" + up to 5 links (title, outlet, time, newest first), or "Not yet confirmed by news outlets. Verify before publishing." Stored in RunResult.story_check; links only, never visuals. Trace step "story check (Exa news, links only)".
 - [x] UI theme: ui_theme.py (apply_editorial_theme, render_visual_card, coverage_strip) + .streamlit/config.toml. All cards (Final list, Needs review, Rejected, Storyboard) use render_visual_card via app.card_item(); label "caught" for predates_incident / seen_before; social posts are link cards only (is_social, media never rendered; the old Instagram iframe embed is no longer shown). Credit line st.code + buttons kept under each card. Coverage strip under the metric tiles. Old app.py saved in scratchpad before the change (not in repo; git history has it).
-- [x] pytest 103 pass
+- [x] Deploy prep: config.env() reads st.secrets first, then .env; .gitignore adds .streamlit/secrets.toml, *.token, *token*.json, *.pem, *.key; requirements.txt pinned (streamlit 1.68.0 …); runtime.txt python-3.12 + .python-version; DEPLOY.md (private repo → share.streamlit.io → secrets TOML, names only); scripts/scan_secrets.py. Scan: 0 secret values in 65 tracked files and 45 commits; only public identifiers (META_APP_ID, META_IG_USER_ID, from BUILD_SPEC) appear; blanked in .env.example and removed as a code default. NOT pushed: waiting for user approval.
+- [x] pytest 104 pass
 
 ## In progress
 - Nothing half-built.

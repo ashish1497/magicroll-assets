@@ -3,3 +3,10 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# secrets and tokens: never commit
+.streamlit/secrets.toml
+*.token
+*token*.json
+*.pem
+*.key
