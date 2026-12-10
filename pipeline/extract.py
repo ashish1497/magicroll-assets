@@ -49,13 +49,13 @@ def extract(script: str) -> tuple[Incident, list]:
     system = SYSTEM.replace("TODAY_DATE", today_ist())
     content = f"Today in India (IST) is {now_ist():%A %d %B %Y, %H:%M}.\n\nSCRIPT:\n{script.strip()}"
     data, meta = call_json(MODEL_SMART, system, content, max_tokens=1500, timeout_s=30, retries=1)
-    trace.append({"step": f"extract ({MODEL_SMART})", "ms": meta["ms"], "count": 1 if data else 0,
+    trace.append({"step": f"extract ({meta['model']})", "ms": meta["ms"], "count": 1 if data else 0,
                   "note": meta["error"] or f"{meta['attempts']} attempt(s), {meta['input_tokens']}+{meta['output_tokens']} tok"})
     if not isinstance(data, dict):
-        log.warning("Sonnet extraction failed (%s); falling back to Haiku", meta["error"])
+        log.warning("Smart-model extraction failed (%s); falling back to the fast model", meta["error"])
         data, meta = call_json(MODEL_FAST, system, content, max_tokens=1500, timeout_s=30, retries=1)
-        trace.append({"step": f"extract fallback ({MODEL_FAST})", "ms": meta["ms"], "count": 1 if data else 0,
-                      "note": meta["error"] or f"Sonnet failed, used Haiku; {meta['input_tokens']}+{meta['output_tokens']} tok"})
+        trace.append({"step": f"extract fallback ({meta['model']})", "ms": meta["ms"], "count": 1 if data else 0,
+                      "note": meta["error"] or f"smart model failed, used fast model; {meta['input_tokens']}+{meta['output_tokens']} tok"})
     if not isinstance(data, dict):
         inc = Incident(summary_en=script.strip()[:200], incident_date=today_ist(),
                        script_lines=_split_lines(script), language="unknown")

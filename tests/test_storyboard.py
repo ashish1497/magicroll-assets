@@ -93,3 +93,10 @@ def test_extra_context_queries():
     inc = Incident(location=Location(area="KR Market", city="Bengaluru"), objects=["fire tenders"],
                    queries_context=["KR Market Bengaluru"])
     assert extra_context_queries(inc) == ["Bengaluru market street", "fire tender India"]
+
+
+def test_extra_object_query_prefers_event_objects():
+    from pipeline.models import Location
+    from pipeline.run import extra_context_queries
+    inc = Incident(location=Location(city="Surat"), objects=["car", "fire tenders", "road"])
+    assert "fire tender India" in extra_context_queries(inc)

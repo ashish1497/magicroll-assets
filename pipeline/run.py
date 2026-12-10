@@ -12,7 +12,8 @@ from . import permissions, rights
 from .config import MAX_WORKERS, now_ist
 from .extract import extract
 from .match import match
-from .llm import USAGE
+from .config import MODEL_FAST, MODEL_SMART
+from .llm import USAGE, model_note, resolve_model
 from .models import Incident, RunResult
 from .sources import commons, exa_search, instagram, openverse, youtube
 from .verify import date_check, keyword_score, keywords, on_story, vision_check
@@ -22,7 +23,7 @@ log = logging.getLogger(__name__)
 SOURCE_DEADLINE_S = 20
 VISION_DEADLINE_S = 20
 TOP_PER_SOURCE = 8
-VISION_CAP = 24
+VISION_CAP = 20  # 24 tried; fully cold run was 33.5 s, user rule: >30 s -> 20
 MAX_HASHTAGS = 3
 
 SOURCE_LABELS = {
@@ -56,6 +57,11 @@ PLACE_NOUNS = {"market": "market street", "road": "road", "station": "railway st
                "bazaar": "market street", "chowk": "market street", "port": "port", "airport": "airport"}
 
 
+# objects that make a useful generic shot for an incident story (preferred over e.g. "commercial building")
+EVENT_OBJECTS = ("tender", "fire engine", "firefight", "ambulance", "police", "rescue", "smoke", "crane",
+                 "bus", "train", "truck", "boat", "helicopter", "barricade", "hospital", "flood", "debris")
+
+
 def extra_context_queries(inc: Incident) -> list:
     """Two deterministic context queries added every run: a landmark/street view of the city and a
     generic object shot (e.g. "Bengaluru market street", "fire tender India"). Skips duplicates."""
@@ -66,7 +72,8 @@ def extra_context_queries(inc: Incident) -> list:
         words = re.findall(r"[a-z]+", f"{loc.area} {loc.place}".lower())
         noun = next((PLACE_NOUNS[w] for w in reversed(words) if w in PLACE_NOUNS), "city street")
         out.append(f"{city} {noun}")
-    obj = next((o for o in inc.objects if o and len(o) < 40), "")
+    objs = [o for o in inc.objects if o and len(o) < 40]
+    obj = next((o for o in objs if any(w in o.lower() for w in EVENT_OBJECTS)), objs[0] if objs else "")
     if obj:
         obj = re.sub(r"s$", "", obj.strip().lower()) if not obj.lower().endswith("ss") else obj.lower()
         out.append(f"{obj} India")
@@ -237,7 +244,7 @@ def run(script: str, sources: Optional[list] = None,
     for c in timed_out:
         if "vision_failed" not in c.flags:
             c.flags.append("vision_failed")
-    emit({"step": "vision check (claude-haiku-5-5)", "ms": int((time.time() - t_v) * 1000), "count": len(to_check),
+    emit({"step": f"vision check ({resolve_model(MODEL_FAST)})", "ms": int((time.time() - t_v) * 1000), "count": len(to_check),
           "note": f"{vdone} done, {vfail} failed, {len(timed_out)} unchecked at deadline; "
                   f"{len(unchecked)} lower-ranked images skipped (cap {VISION_CAP})"})
 
@@ -262,12 +269,14 @@ def run(script: str, sources: Optional[list] = None,
     mres = match(inc, final)
     matched = sum(1 for c in final if c.script_line_idx is not None)
     covered = len({c.script_line_idx for c in final if c.script_line_idx is not None})
-    emit({"step": "script-line match (claude-sonnet-5-5)", "ms": mres["ms"], "count": matched,
+    emit({"step": f"script-line match ({resolve_model(MODEL_SMART)})", "ms": mres["ms"], "count": matched,
           "note": mres["error"] or f"{covered}/{len(inc.script_lines)} script lines have a visual"})
 
     dur = round(time.time() - t0, 1)
     tok_in = USAGE["input_tokens"] - usage0["input_tokens"]
     tok_out = USAGE["output_tokens"] - usage0["output_tokens"]
+    emit({"step": model_note(), "ms": 0, "count": USAGE["calls"] - usage0["calls"],
+          "note": "LLM calls this run" + (" · Anthropic unavailable, switched to Gemini" if "fallback" in model_note() else "")})
     emit({"step": "total", "ms": int(dur * 1000), "count": len(final),
           "note": f"{'under' if dur <= 45 else 'OVER'} 45 s budget; LLM tokens {tok_in} in / {tok_out} out"})
 

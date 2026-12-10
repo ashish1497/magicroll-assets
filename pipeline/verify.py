@@ -10,7 +10,7 @@ from PIL import Image
 
 from . import cache
 from .config import HTTP_TIMEOUT, IST, MODEL_FAST, headers
-from .llm import call_json
+from .llm import active_provider, call_json
 
 log = logging.getLogger(__name__)
 STOP = {"the", "a", "an", "of", "in", "at", "on", "and", "to", "for", "india", "city", "area", "road"}
@@ -88,11 +88,19 @@ def _fetch_b64(url: str) -> tuple[str, str]:
     return base64.b64encode(buf.getvalue()).decode(), "image/jpeg"
 
 
+# Only these sources' preview images may be fetched (into memory, never to disk). Never social media.
+FETCHABLE_SOURCES = {"commons", "openverse", "youtube", "exa_official", "injected"}
+
+
+def can_fetch(c) -> bool:
+    return (c.kind != "social_post" and bool(c.preview_url) and c.source in FETCHABLE_SOURCES)
+
+
 def vision_check(c, inc) -> dict:
     """Mutates c (relevance, description, category, flags). Returns meta. Never raises.
     Never called on social posts (no media download for social)."""
-    if c.kind == "social_post" or not c.preview_url:
-        return {"error": "no image"}
+    if not can_fetch(c):
+        return {"error": "no fetchable image"}
     inc_hash = "|".join([inc.event_type, inc.location.city, inc.location.area, inc.incident_date]).lower()
     vkey = cache.make_key("vision", {"url": c.preview_url, "inc": inc_hash})
     data = cache.get(vkey, ttl_s=None, ns="vision")
@@ -104,6 +112,9 @@ def vision_check(c, inc) -> dict:
         img = {"type": "image", "source": {"type": "base64", "media_type": mt, "data": data_b64}}
     except Exception as e:
         log.warning("image fetch failed for %s: %s", c.id, type(e).__name__)
+        if active_provider() != "anthropic":  # Gemini needs bytes; it never fetches URLs itself
+            c.flags.append("vision_failed")
+            return {"error": f"image fetch failed: {type(e).__name__}"}
         img = {"type": "image", "source": {"type": "url", "url": c.preview_url}}
     system = VISION_SYSTEM.format(summary=inc.summary_en, places=", ".join(inc.places) or "-",
                                   objects=", ".join(inc.objects) or "-")

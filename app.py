@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from pipeline import cache, export, permissions, rights, storyboard
+from pipeline import cache, export, llm, permissions, rights, storyboard
 from pipeline.config import FIXTURES_DIR, key_status, today_ist
 from pipeline.net import time_tag
 from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, relabel, run, save_good_run
@@ -49,6 +49,7 @@ with st.sidebar:
     st.caption("Keys: " + " · ".join(f"{k.split('_')[0].title()} {'✅' if v else '❌'}"
                                      for k, v in ks.items() if k.endswith(("_KEY", "TOKEN"))))
     used = instagram.quota_used()
+    st.caption(llm.model_note())
     st.caption(f"Hashtags used: {used}/30 this week (max {instagram.MAX_NEW_PER_RUN} new per run)")
     if instagram.quota_protected():
         st.caption(":orange[Instagram quota protected: cached hashtags only.]")

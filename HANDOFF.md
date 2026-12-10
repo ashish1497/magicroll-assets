@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 16:40 IST  ·  Last commit: 8dc7a24 "Item 6 fixes + context yield: done"
+Last updated: 2026-12-10 17:10 IST  ·  Last commit: see PROGRESS.log last line, "LLM fallback + item 13 re-measure: done"
 
 ## Current status
-Phase: 4 work list, item 6 fixes + item 13 (context yield)  ·  State: code done and tested; item 13 measurement BLOCKED
-🔴 BLOCKER: Anthropic API returns 401 "invalid x-api-key" (smoke_test: Anthropic ❌, all 6 other services ✅). Extraction and earlier vision verdicts still work from cache, but any NEW script or NEW image cannot be extracted or vision-checked (degrades: vision "failed", match step skipped). The user must replace ANTHROPIC_API_KEY in .env, then re-run smoke_test.py and the before/after measurement for item 13.
+Phase: 4 work list, Gemini fallback + item 13 re-measure  ·  State: done, waiting for approval
+Anthropic key still returns 401; the app runs on Gemini automatically (LLM_PROVIDER=auto). Sidebar and run trace show "Model: Gemini (fallback)".
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -20,16 +20,17 @@ Phase: 4 work list, item 6 fixes + item 13 (context yield)  ·  State: code done
 - [x] Work item 6 GTM targets: scripts/target_channels.py (6 native-language news searches for Shorts in last 7 days → channels.list → uploads playlist paging (≤4 pages) → videos.list durations ≤180 s = Shorts; excludes NDTV/Aaj Tak/India Today/ABP*/Zee*/Republic* + TV9 Bharatvarsh/News18 India/CNN-News18; excludes non-Indian channels by channel country (or description hints if country blank) and entertainment/tech/sports "news"; icp_fit_score graded; why_target), gtm/target_channels.csv (20 rows), gtm/outreach_drafts.csv (10 drafts, status "draft, not sent"), tests/test_targets.py (9)
 - [x] Item 6 fixes: excluded Doordarshan/DD/Akashvani, Times Network (Times Now, Mirror Now, ET Now, Zoom), weather-only channels, India TV, political-party channels; word-boundary matching ("ADD News" no longer hits "dd news"); Hindi scored 25 if name/description names an Indian state/city (regional), 15 if generic national; 1 extra search "यूपी बिहार न्यूज़"; refilled to 20 (2 regional Hindi: Prabhat Khabar Jharkhand, Prabhat Khabar Bihar); outreach drafts regenerated for new top 10. Extra quota: 138 units.
 - [x] Item 13 code: VISION_CAP 16 → 24; run.extra_context_queries adds 2 context queries per run (city landmark/street from the area noun, e.g. "Bengaluru market street"; generic object, e.g. "commercial building India") to Commons + Openverse; storyboard._fill_gaps_with_context fills remaining gaps with unused 🟢/🔵 context images (never 🟡, one line per image), flagged context_fill in payload and captioned in the UI.
-- [ ] Item 13 before/after measurement: blocked by the Anthropic 401 (see Current status)
-- [x] pytest 63 pass
+- [x] LLM fallback: pipeline/llm.py is the single interface (extract, vision, match, translate, permission drafts all use call_json). LLM_PROVIDER auto|anthropic|gemini; auto switches to Gemini once on 401/403/credit errors and stays there for the process (logged once). Gemini models discovered via the models list: latest stable gemini-X.Y-flash (now gemini-3.8-flash) for vision/match; extraction uses the latest stable Pro only if at least as new, else the same Flash. JSON mode, thinkingLevel "low" (dropped automatically if a model rejects it), key in x-goog-api-key header. Vision only fetches commons/openverse/youtube/exa_official/injected previews into memory (verify.can_fetch); social never fetched; Gemini never gets a URL. Vision cache key unchanged (image URL + incident), so verdicts are shared across providers. Model note in run trace + sidebar. smoke_test has a Gemini check.
+- [x] Item 13 measured (Gemini): see Test status. Vision cap lowered 24 → 20 after a fully cold run took 33.5 s. Object query now prefers event objects (fire tender, ambulance, police…).
+- [x] pytest 72 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for the user: (a) a new ANTHROPIC_API_KEY in .env, (b) "approved".
-2. After the key is fixed: python smoke_test.py; then clear vision results only for the new context images is NOT needed (failed vision calls are not cached) — just re-run the before/after measurement (scratchpad measure.py logic: per fixture time_s, cleared count, storyboard gaps) on kr_market_fire and today_1. Before numbers (warm cache, current-day): KR 1 cleared, 4/4 gaps, 1.8 s; today_1 0 cleared, 4/4 gaps, 7.9 s. Check cold run time stays < 30 s; if not, lower VISION_CAP to 20.
-3. THEN item 7: Phase 3B lite eval (English, Hindi, Kannada, Tamil, Hinglish + trap + empty + non-news; Instagram cached only) → eval/results.csv, eval/summary.md, Metrics tab.
+1. WAIT for "approved".
+2. Item 13 did not raise yield on the 2 fixtures: the bottleneck is vision relevance (generic city-street context scores 1–3 and is rejected), not the cap or queries. Options for the user to decide (not done): relax the vision rubric so same-city street/market scenes score 5–6 (→ 🟡 review, never auto-cleared), or add a context-only "same city, generic scene" band.
+3. THEN item 7: Phase 3B lite eval (English, Hindi, Kannada, Tamil, Hinglish + trap + empty + non-news; Instagram cached only) → eval/results.csv, eval/summary.md, Metrics tab. It will run on Gemini unless a new Anthropic key is added.
 4. Then: 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
 5. Rules: one item (or the bundle the user names) at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically (outreach drafts are drafts only); new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
 
@@ -43,6 +44,9 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Deviation: Gemini fallback added because the Anthropic key was revoked; switch back by setting LLM_PROVIDER=anthropic once a new key is in .env.
+- Gemini Pro not used for extraction: the only stable Pro available (gemini-2.5-pro) is older than gemini-3.8-flash, so the rule picks Flash. Previews (-preview) are never auto-selected.
+- Trace label for vision shows the model that would be used; when every verdict comes from cache and no call was made yet in the session, it can still name Claude (no call was made).
 - Item 6: also excluded India TV (national Hindi network, same class as the user's list) and political-party channels (BJP, Congress, AIMIM, AAP, TMC, DMK…): not newsrooms.
 - Item 13: gap fill uses only 🟢/🔵 context IMAGES that are not already on another line; 🟡 approved items are never auto-placed (the editor can still pick them). The extra queries are deterministic (no prompt change, so cached extractions still get them).
 - Target channels: "ABP" and "Zee" excluded in all forms (user listed them without "national"); TV9 and News18 only their national channels (TV9 Bharatvarsh, News18 India, CNN-News18), so regional arms like News18 Tamil Nadu remain eligible.
@@ -88,7 +92,11 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 63 passed (new: DD/Times/weather/political exclusions, regional Hindi scoring, context gap fill, extra context queries) · target_channels.py: 149 channels from 7 queries, 20 written (Tamil 8, Bengali 4, Marathi 3, Kannada 2, Hindi 2, Telugu 1) · item 13 after-run (Anthropic 401, so new images not vision-checked): KR 1 cleared, 3/4 gaps (context fill used), 6.7 s; today_1 0 cleared, 4/4 gaps, 5.1 s · smoke_test: Anthropic ❌ 401, others ✅ · eval: not run
+pytest: 72 passed (new tests/test_llm.py: auto falls back on 401 once and sticks, anthropic mode never falls back, Gemini JSON mode + header key + inline image parts, model picking, social items never fetched (3 cases), vision cache shared across providers; event-object query test) · smoke_test: Anthropic ❌ 401, Gemini ✅ (gemini-3.8-flash, JSON mode), 6 others ✅ · UI AppTest: sidebar "Model: …" note, 0 exceptions
+Item 13 before/after (Gemini; "before" = cap 16, no extra queries, no gap fill; new images cold in "after"):
+  kr_market_fire  cleared 1 → 1 (🔵1) · gaps 3/4 → 3/4 · time 9.1 s → 18.0 s (cap 24)
+  today_1         cleared 0 → 0 · gaps 4/4 → 4/4 · time 15.1 s → 10.3 s (cap 24)
+  Fully cold (new extraction too): cap 24 KR 33.5 s (over) → cap 20 + thinkingLevel low: KR 16.1 s, today_1 29.3 s (vision 14.3 s)
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)

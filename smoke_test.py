@@ -29,6 +29,19 @@ def check_anthropic():
     return "OK" in text.upper(), f"{MODEL_FAST} replied {text!r}"
 
 
+def check_gemini():
+    if not has("GEMINI_API_KEY"):
+        return SKIP, "GEMINI_API_KEY missing"
+    from pipeline import llm
+    models = llm.gemini_models()
+    llm.STATE.update(provider="gemini", fallback=False)  # force Gemini just for this check
+    data, meta = llm.call_json(llm.MODEL_FAST, 'Return ONLY JSON {"ok": true}.', "health check",
+                               max_tokens=50, timeout_s=20, retries=0)
+    llm.reset()
+    ok = isinstance(data, dict) and data.get("ok") is True
+    return ok, (f"fast={models['fast']} smart={models['smart']}, JSON mode OK" if ok else meta["error"] or "bad reply")
+
+
 def check_commons():
     r = requests.get("https://commons.wikimedia.org/w/api.php", headers=headers(), timeout=HTTP_TIMEOUT, params={
         "action": "query", "format": "json", "origin": "*", "generator": "search",
@@ -107,7 +120,7 @@ def check_instagram():
     return len(posts) > 0, f"#{tag}: {len(posts)} recent posts, latest {latest}"
 
 
-CHECKS = [("Anthropic", check_anthropic), ("Commons", check_commons), ("Openverse", check_openverse),
+CHECKS = [("Anthropic", check_anthropic), ("Gemini", check_gemini), ("Commons", check_commons), ("Openverse", check_openverse),
           ("YouTube", check_youtube), ("Exa", check_exa), ("SerpAPI Lens", check_serp_lens),
           ("Instagram", check_instagram)]
 
