@@ -21,3 +21,4 @@
 2026-12-10 18:15 IST | 4.8 | lenient news gate + Run anyway; English place spellings; trust score (spec 5.7) on cards/sorting/storyboard; eval all ✅ p50 14 s p95 30 s; pytest 86 | 13a7c27
 2026-12-10 18:50 IST | 4.9 | reverse image (Lens exact matches, top 5 non-Wikimedia incident images, cached) + social trust cap 50; pytest 96; KR 16.2 s, 1 seen-before caught | 317d3b4
 2026-12-10 19:20 IST | 4.10 | story verification panel (Exa news, specific place + event, links only); pytest 103; KR unconfirmed, today_1 10 reports | 5a073e1
+2026-12-10 19:40 IST | mentor | editorial theme cards + coverage strip; cache warmed (4 fixtures ~3 s); pytest 103 | pending

@@ -1,8 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 19:20 IST  ·  Last commit: 5a073e1 "Story verification: done"
+Last updated: 2026-12-10 19:40 IST  ·  Last commit: "Mentor checkpoint" (tag mentor-checkpoint)
 
 ## Current status
-Phase: 4 work list, item 10 (story verification panel)  ·  State: done, waiting for approval
+Mentor checkpoint, 2026-12-10 19:40 IST. Demo-ready: themed UI (ui_theme.py + .streamlit/config.toml), cache warm for kr_market_fire, today_1, regional_kannada, trap (each ~3 s warm). App runs with `streamlit run app.py` (http://localhost:8501). Gemini fallback active (Anthropic key 401).
+Next: deploy prep (step 3 of the mentor message), then items 11–14 (11 Re-check, 12 voice, 13 polish, 14 deploy — partly done in deploy prep).
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -30,6 +31,7 @@ Phase: 4 work list, item 10 (story verification panel)  ·  State: done, waiting
 - [x] Fix A: unverified social posts (never image-checked) capped at trust 50, note starts "unverified social post (not image-checked)"; after Permission granted the cap stays and the note adds "permission on file".
 - [x] Item 9 reverse image: pipeline/reverse.py. SerpAPI Google Lens type=exact_matches on the top 5 incident images (by relevance) not hosted on Wikimedia/Wikipedia; never instagram/exa_social/social_post. An exact match on a BLOCK_DOMAINS site, or on a page dated before the incident (Lens dates like "Today", "3 days ago", "Feb 2, 2025" parsed), sets seen_before + evidence {domain, link, why}; rights rejects with "Seen before: appeared earlier at <domain> (<why>). Evidence: <link>". The item's own page is ignored (same URL), but the same thumbnail on another YouTube video counts. Cached per image URL forever. Trace: "Seen-before check: N images checked, M seen before".
 - [x] Item 10 story verification: pipeline/story_check.py, Exa news search (category news, no include-domain filter, social/video/wiki excluded) since 00:00 IST, run in a background thread alongside the pipeline (15 s cap). A hit counts only if it names the SPECIFIC place (area/place phrase or its distinctive words, e.g. "chalthan"; generic words like road/market/canal ignored; city only if no area) AND the event (with synonyms). Panel under the incident card: "Story confirmed by N reports today" + up to 5 links (title, outlet, time, newest first), or "Not yet confirmed by news outlets. Verify before publishing." Stored in RunResult.story_check; links only, never visuals. Trace step "story check (Exa news, links only)".
+- [x] UI theme: ui_theme.py (apply_editorial_theme, render_visual_card, coverage_strip) + .streamlit/config.toml. All cards (Final list, Needs review, Rejected, Storyboard) use render_visual_card via app.card_item(); label "caught" for predates_incident / seen_before; social posts are link cards only (is_social, media never rendered; the old Instagram iframe embed is no longer shown). Credit line st.code + buttons kept under each card. Coverage strip under the metric tiles. Old app.py saved in scratchpad before the change (not in repo; git history has it).
 - [x] pytest 103 pass
 
 ## In progress
@@ -53,6 +55,7 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Theme cards show social posts as link cards only (user instruction "media never rendered"), replacing the Instagram oEmbed iframe; the post stays embed-or-link per spec.
 - Story check excludes social, YouTube, Reddit, LinkedIn and Wikipedia (not news reports) even though the user asked for "no domain filter": there is no include filter, only these exclusions. Matching is stricter than on_story: the first version "confirmed" the fictional KR Market story with a Bengaluru bus accident and a Pune market fire.
 - Reverse image uses Lens exact_matches, not visual_matches: visual matches gave 3/5 false "seen before" on KR (e.g. a different cold-wave story on news18); exact matches gave 1 real catch (thumbnail reused from a Feb 2025 YouTube video).
 - An exact match on a news/agency domain rejects even if dated today (it may be their footage); conservative by design.
@@ -109,7 +112,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 103 passed (new tests/test_story_check.py: counts on-story news only, 0-report message, max 5 links, search error degrades, never becomes a visual, unrelated city news does not confirm, distinctive place words) · kr_market_fire 18.4 s 🔵1 🟡2 ❌17, "Not yet confirmed" (correct: fictional demo story) · today_1 11.4 s, "Story confirmed by 10 reports today" (Hindustan Times, Divya Bhaskar, Asianet…) · UI AppTest: panel renders, 0 exceptions
+pytest: 103 passed · warm runs: kr_market_fire 3.0 s (🔵1 🟡2 ❌17), today_1 3.6 s (🟡5, story confirmed by 10 reports), regional_kannada 2.8 s (🔵1 🟡2), trap 3.4 s (caught 1) · UI AppTest with theme: KR 7 cards + strip, trap with injected image 24 cards / 2 "Caught", 0 exceptions
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)

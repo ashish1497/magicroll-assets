@@ -10,6 +10,7 @@ import streamlit.components.v1 as components
 from pipeline import cache, export, llm, permissions, rights, storyboard
 from pipeline.config import FIXTURES_DIR, ROOT, key_status, today_ist
 from pipeline.net import time_tag
+from ui_theme import apply_editorial_theme, coverage_strip, render_visual_card
 from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, relabel, run, save_good_run
 from pipeline.sources import instagram
 
@@ -18,6 +19,7 @@ PILL = {"green": ":green-background[🟢 Free to use]", "blue": ":blue-backgroun
         "yellow": ":orange-background[🟡 Needs review]", "rejected": ":red-background[❌ Rejected]"}
 
 st.set_page_config(page_title="MagicRoll · Internet Assets Agent", layout="wide")
+apply_editorial_theme()
 st.markdown("""<style>
 .card-meta{color:#666;font-size:0.8rem;line-height:1.4}
 div[data-testid="stImage"] img{border-radius:6px;object-fit:cover;max-height:200px}
@@ -177,6 +179,11 @@ status_txt = cov.get("status", "None")
 cols[5].metric("Coverage", status_txt, help=f"Incident {len(inc_items)} · Context {len(ctx_items)} · "
                f"script lines covered {cov.get('lines_covered', 0)}/{cov.get('lines_total', 0)}")
 
+_status = {"Full": "full", "Partial": "partial"}.get(cov.get("status", "None"), "none")
+coverage_strip(_status, cov.get("missing") or cov.get("note")
+               or f"Incident {len(inc_items)} · context {len(ctx_items)} · script lines covered "
+                  f"{cov.get('lines_covered', 0)}/{cov.get('lines_total', 0)}")
+
 loc = inc.location
 where = ", ".join(x for x in [loc.area or loc.place, loc.city, loc.state] if x) or "location not stated"
 with st.container(border=True):
@@ -210,34 +217,33 @@ def link_card(c):
                 unsafe_allow_html=True)
 
 
+SOURCE_NAMES = {"commons": "Wikimedia Commons", "openverse": "Openverse", "youtube": "YouTube",
+                "exa_official": "Official site", "exa_social": "Social post", "instagram": "Instagram",
+                "injected": "Injected (debug)"}
+
+
+def card_item(c) -> dict:
+    """Candidate -> ui_theme.render_visual_card keys. Social media is never rendered (is_social)."""
+    label = c.label
+    if label == "rejected" and any(f in c.flags for f in ("predates_incident", "seen_before")):
+        label = "caught"
+    has_line = c.script_line_idx is not None and c.script_line_idx < len(inc.script_lines)
+    return {"label": label, "title": c.title, "description": c.description or c.title,
+            "owner": c.owner, "owner_url": c.owner_url, "time_tag": time_tag(c.taken_at or c.posted_at),
+            "source_name": SOURCE_NAMES.get(c.source, c.platform or c.source), "landing_url": c.landing_url,
+            "preview_url": c.preview_url,
+            "is_social": c.kind == "social_post" or c.source in ("instagram", "exa_social"),
+            "platform": (c.platform or "").title(),
+            "line_no": c.script_line_idx + 1 if has_line else None,
+            "line_text": inc.script_lines[c.script_line_idx][:90] if has_line else "",
+            "label_reason": c.label_reason, "trust_score": c.trust_score,
+            "trust_note": getattr(c, "trust_note", ""), "is_new": False}
+
+
 def card(c, key):
-    with st.container(border=True):
-        st.markdown(PILL.get(c.label, ""))
-        if c.source == "instagram" and c.embed_html:
-            components.html(c.embed_html, height=480, scrolling=True)
-        elif c.kind == "social_post" or not c.preview_url:
-            link_card(c)
-        elif c.kind == "video" and c.embed_html:
-            components.html(c.embed_html, height=210)
-        else:
-            st.image(c.preview_url, width="stretch")
-        st.markdown(f"**{html.escape(c.description or c.title)[:120]}**")
-        owner = html.escape((c.owner or "owner unknown")[:60])
-        owner_html = f"<a href='{html.escape(c.owner_url)}' target='_blank'>{owner}</a>" if c.owner_url else owner
-        rel = f" · relevance {c.relevance:.0f}/10" if c.relevance is not None else ""
-        st.markdown(
-            f"<div class='card-meta'>{owner_html} · {time_tag(c.taken_at or c.posted_at)}{rel}<br>"
-            f"{html.escape(c.label_reason)}<br>"
-            f"{html.escape(c.platform)} · <a href='{html.escape(c.landing_url)}' target='_blank'>Source ↗</a></div>",
-            unsafe_allow_html=True)
-        if c.trust_score is not None:
-            st.caption(f"**Trust {c.trust_score}/100** · {getattr(c, 'trust_note', '')}",
-                       help="Spec 5.7: 35% relevance + 25% recency + 20% authenticity + 20% rights confidence. "
-                            "Ranks visuals; never changes the rights label.")
-        if c.script_line_idx is not None and c.script_line_idx < len(inc.script_lines):
-            st.caption(f"Supports line {c.script_line_idx + 1}: “{inc.script_lines[c.script_line_idx][:90]}”")
-        if c.credit_line:
-            st.code(c.credit_line, language=None, wrap_lines=True)
+    render_visual_card(card_item(c))
+    if c.credit_line:
+        st.code(c.credit_line, language=None, wrap_lines=True)
 
 
 def grid(items, empty_msg, prefix):
@@ -362,23 +368,7 @@ with t_rej:
     else:
         st.caption("Everything the agent evaluated and refused, with the reason. Lower-ranked search results that "
                    "were never evaluated are not listed.")
-        for c in rejected:
-            caught = "predates_incident" in c.flags or "seen_before" in c.flags
-            with st.container(border=True):
-                a, b = st.columns([1, 4])
-                with a:
-                    if c.preview_url and c.kind != "social_post":
-                        st.image(c.preview_url, width="stretch")
-                with b:
-                    badge = ":red-background[Caught: old image reused]" if caught else PILL["rejected"]
-                    st.markdown(f"{badge} **{html.escape(c.reject_reason)}**")
-                    st.markdown(
-                        f"<div class='card-meta'>{html.escape((c.description or c.title)[:120])}<br>"
-                        f"{html.escape(c.source)} · {html.escape(c.license_raw or 'no license')} · "
-                        f"{html.escape((c.owner or 'no owner')[:50])} · {time_tag(c.taken_at or c.posted_at)}"
-                        + (f" · relevance {c.relevance:.0f}/10" if c.relevance is not None else "")
-                        + f"<br><a href='{html.escape(c.landing_url)}' target='_blank'>Evidence ↗</a></div>",
-                        unsafe_allow_html=True)
+        grid(rejected, "Nothing was rejected in this run.", "x")
 
 with t_how:
     st.markdown("**Pipeline trace**")
@@ -430,16 +420,11 @@ with t_story:
             with right:
                 b = ln["best"]
                 if b:
-                    v1, v2 = st.columns([2, 3])
-                    with v1:
-                        sb_visual(b)
-                    with v2:
-                        st.markdown(PILL.get(b.label, "") + f" · {b.category}")
-                        if ln.get("context_fill"):
-                            st.caption("Context fill: no incident visual for this line, so the best unused "
-                                       "🟢/🔵 context image is used. Replace it if you get something better.")
-                        st.caption((b.description or b.title)[:110])
-                        st.code(b.credit_line, language=None, wrap_lines=True)
+                    render_visual_card(card_item(b))
+                    if ln.get("context_fill"):
+                        st.caption("Context fill: no incident visual for this line, so the best unused "
+                                   "🟢/🔵 context image is used. Replace it if you get something better.")
+                    st.code(b.credit_line, language=None, wrap_lines=True)
                     for j, a in enumerate(ln["alternates"]):
                         c1, c2 = st.columns([4, 1])
                         c1.caption(f"Alternate {j + 1}: {PILL.get(a.label, '')} {(a.description or a.title)[:80]}")
