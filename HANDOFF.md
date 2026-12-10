@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 18:50 IST  ·  Last commit: see PROGRESS.log last line, "Reverse image + social trust cap: done"
+Last updated: 2026-12-10 18:50 IST  ·  Last commit: 317d3b4 "Reverse image + social trust cap: done"
 
 ## Current status
 Phase: 4 work list, item 9 (reverse image) + trust fix A  ·  State: done, waiting for approval
