@@ -9,4 +9,4 @@
 2026-12-10 15:21 IST | 2 | UI + fixes (CC BY 3.0 credit, on_story); KR 17.6s, Surat 16-22s; pytest 25 pass | c9693be
 2026-12-10 15:24 IST | 2 | extraction cached per script 6h to stop hashtag quota burn (10/30 used) | e47afe3
 2026-12-10 15:28 IST | 3 | fixes + date trap + Kannada + matching + coverage + DEMO_SAFE; 4/4 fixtures PASS; pytest 29 | 77dd30b
-2026-12-10 15:40 IST | 4.1 | UGC permission flow: draft (local+EN), grant→🔵, decline→❌, log; pytest 32; KR 10.8s | pending
+2026-12-10 15:40 IST | 4.1 | UGC permission flow: draft (local+EN), grant→🔵, decline→❌, log; pytest 32; KR 10.8s | f030acd
