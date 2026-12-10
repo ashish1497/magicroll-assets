@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 18:15 IST  ·  Last commit: see PROGRESS.log last line, "Lenient gate + trust score: done"
+Last updated: 2026-12-10 18:15 IST  ·  Last commit: 13a7c27 "Lenient gate + trust score: done"
 
 ## Current status
 Phase: 4 work list, news-gate fixes + item 8 (trust score)  ·  State: done, waiting for approval
