@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 17:45 IST  ·  Last commit: see PROGRESS.log last line, "Eval: done"
+Last updated: 2026-12-10 17:45 IST  ·  Last commit: d952805 "Eval: done"
 
 ## Current status
 Phase: 4 work list, item 7 (Phase 3B lite eval + Metrics tab)  ·  State: done, waiting for approval
