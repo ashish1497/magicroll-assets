@@ -53,6 +53,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Exa social returns 0 results for today on both stories (index lag); Instagram is the live social source.
 - Run-to-run variance in vision relevance (see above).
 - Openverse anonymous rate limit; cache 30 min.
+- Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
 pytest: 25 passed · fixtures: kr_market_fire ✅ 17.6 s (🔵2 ❌14) / UI run 15 s (1 incident, 4 context, 1 review, 12 rejected) · today_1 Surat ✅ 16–22 s (run A: 🟢1 🔵1 ❌12; run B: 🟡3 IG reels ❌16) · UI AppTest 0 exceptions · eval: not run

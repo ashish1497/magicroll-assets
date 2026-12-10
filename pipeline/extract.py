@@ -2,6 +2,7 @@
 import logging
 import re
 
+from . import cache
 from .config import MODEL_FAST, MODEL_SMART, now_ist, today_ist
 from .llm import call_json
 from .models import Incident
@@ -37,8 +38,14 @@ def _split_lines(script: str) -> list:
 
 
 def extract(script: str) -> tuple[Incident, list]:
-    """Returns (Incident, trace_entries). Never raises."""
+    """Returns (Incident, trace_entries). Never raises.
+    Cached per script for 6 h so re-runs reuse the same hashtags (Instagram quota) and queries."""
     trace = []
+    ckey = cache.make_key("extract", {"script": script.strip(), "day": today_ist()})
+    hit = cache.get(ckey, ttl_s=6 * 3600, ns="extract")
+    if isinstance(hit, dict):
+        trace.append({"step": "extract (cached)", "ms": 0, "count": 1, "note": "same script seen in last 6 h"})
+        return Incident.from_dict(hit), trace
     system = SYSTEM.replace("TODAY_DATE", today_ist())
     content = f"Today in India (IST) is {now_ist():%A %d %B %Y, %H:%M}.\n\nSCRIPT:\n{script.strip()}"
     data, meta = call_json(MODEL_SMART, system, content, max_tokens=1500, timeout_s=30, retries=1)
@@ -61,4 +68,5 @@ def extract(script: str) -> tuple[Incident, list]:
     inc.hashtags = [h.lower().lstrip("#").replace(" ", "") for h in inc.hashtags][:3]
     inc.queries_context = [q for q in inc.queries_context if q][:6]
     inc.queries_incident = [q for q in inc.queries_incident if q][:4]
+    cache.put(ckey, inc.to_dict(), ns="extract")
     return inc, trace
