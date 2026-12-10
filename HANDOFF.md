@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 15:40 IST  ·  Last commit: f030acd "UGC permission flow: done"
+Last updated: 2026-12-10 15:45 IST  ·  Last commit: see PROGRESS.log last line, "Approvals + rights receipt: done"
 
 ## Current status
-Phase: 4 work list, item 1 (UGC permission flow)  ·  State: done, waiting for approval
-Phase 3 approved. Now working the user's 10-item work list one item at a time (approve after each). Item 1 done: 🟡 social posts can get a drafted permission request (script language + English, copy only, never sent), then Permission granted → 🔵 "Free with credit (permission on file)" or Declined → ❌, all logged.
+Phase: 4 work list, item 2 (approvals + rights receipt)  ·  State: done, waiting for approval
+Item 2 done: non-social 🟡 items get Approve / Reject (editor name from sidebar, optional note); Rights receipt tab lists every cleared visual with CSV + JSON export. Folded in: sidebar Newsroom name + Editor name, Proof field on Permission granted, regional drafts always translated from the current English text (stale drafts are hidden).
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -12,16 +12,17 @@ Phase 3 approved. Now working the user's 10-item work list one item at a time (a
 - [x] Phase 3 fixes: credit lines name the actual license (CC0 / Public domain / official release + release URL); vision verdicts cached per image URL + incident (deterministic); relevance 5–6 → 🟡 "borderline relevance, editor check", <5 → ❌; Instagram max 2 new hashtags/run, hard stop at 22/30 (cached-only + "Instagram quota protected" note); sidebar "Hashtags used: n/30"; metric strip Time · 🟢 · 🔵 · 🟡 · ❌ · Coverage
 - [x] Phase 3: date check trace step + dated reject reason; commons.from_url inject; fixtures/trap_image_url.txt (2016 Jeevanbheemanagar fire, CC BY-SA 4.0, only catchable by date); fixtures/trap_old_image.txt; fixtures/regional_kannada.txt (Claude translation of kr_market_fire); match.py (one Sonnet call); coverage missing text; DEMO_SAFE (.cache/runs/<sha1>.pkl)
 - [x] Work item 1 UGC permission flow: pipeline/permissions.py (draft_request via Sonnet translation + English template, grant/decline store in .cache/permissions/records.json, event log .cache/permissions/log.jsonl), Candidate.permission field, rights.py social branch (granted → 🔵 + "Courtesy: <name> on <Platform>, used with permission (<permalink>)"; declined → ❌), run.relabel(), Needs review tab panels + Permission log table
-- [x] pytest 32 pass
+- [x] Work item 2 approvals + receipt: permissions.approve/reject (+grant proof, newsroom param), rights.assign_label editor-decision layer (approved borderline → original 🟢/🔵 "Editor confirmed relevance"; approved other 🟡 → stays 🟡 "Approved for limited news use", counts as cleared; rejected → ❌ "Rejected by editor"; hard rejects never overridable), rights.is_cleared, pipeline/export.py (receipt_rows, to_csv, to_json), app: sidebar Newsroom/Editor, approval_panel, permission_panel with proof + stale-draft guard, Rights receipt tab with 2 download buttons, Decision log table
+- [x] pytest 37 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for "approved" on item 1.
-2. Then work item 2: Needs-review approvals (approve/reject for non-social 🟡 borderline items, approver name + time, logged like permissions) + Rights receipt tab with CSV + JSON export (visual, label, license or permission, proof link, credit line, approver, timestamp).
-3. Remaining work list order: 3 Storyboard (coverage["storyboard"] from match.py) · 4 GODL-India → 🔵 + test · 5 README.md · 6 scripts/target_channels.py → gtm/target_channels.csv (small YouTube quota) · 7 Phase 3B lite eval (EN, HI, KN, TA, Hinglish + trap, empty, non-news; Instagram cached only) + Metrics tab · 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
-4. Rules from user: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. If an item breaks the app and can't be fixed, revert it and say so.
+1. WAIT for "approved" on item 2.
+2. Then work item 3: Storyboard tab: each script line → best visual (use coverage["storyboard"] from match.py; fall back to the highest-label item with script_line_idx == line) → "Send to MagicRoll editor" mock button (st.toast + JSON payload in an expander, nothing sent).
+3. Remaining order: 4 GODL-India → 🔵 + test · 5 README.md · 6 scripts/target_channels.py → gtm/target_channels.csv · 7 Phase 3B lite eval + Metrics tab · 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
+4. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete any test decisions from .cache/permissions after UI tests.
 
 ## How to run
 pip install -r requirements.txt · python smoke_test.py · streamlit run app.py · pytest -q · python eval/run_eval.py
@@ -33,6 +34,10 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Editor decisions share one store (.cache/permissions/records.json keyed by post/landing URL) with statuses granted / declined (social) and approved / rejected (other 🟡). Event log: .cache/permissions/log.jsonl.
+- An approved news-channel / link-only 🟡 stays 🟡 (never upgraded on a risky item, spec hard rule 2) but is "cleared" and appears in the receipt as "Needs review (approved)".
+- Rights receipt = all cleared visuals: 🟢/🔵 by license (approver "auto (license rule)", proof = license URL) + permission grants (proof = editor's Proof field or post link) + editor-approved 🟡.
+- Editor name moved to the sidebar (one field for all decisions); default newsroom name "Our newsroom".
 - Permission requests are drafted only; the editor copies and sends them. Granting needs the editor name AND the creator's name/handle for the credit. Permission records are keyed by post permalink and persist across runs (.cache, not committed).
 - Permission credit format: "Courtesy: <name> on <Platform>, used with permission (<permalink>)".
 - Test grant/decline records created during verification were deleted so the demo starts clean.
@@ -64,7 +69,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 32 passed · kr_market_fire 10.8 s (🔵1 🟡3 ❌13, 1 social post eligible for permission) · UI AppTest permission flow on trap fixture: draft ✅, grant → 🔵 count 0→1 with Courtesy credit ✅, decline → ❌ 13→14 with "Owner declined permission" ✅, 0 exceptions · Phase 3 fixtures: 4/4 PASS (see PROGRESS.log) · eval: not run
+pytest: 37 passed (new: editor approve/reject rules, hard-reject not overridable, regional draft translated from the same English text) · kr_market_fire 4.0 s (🔵1 🟡3 ❌13, receipt 1 row) · UI AppTest on trap: approve borderline → 🔵 0→1, reject → ❌ 13→14, grant with proof → 🔵 2, receipt shows 2 rows + CSV/JSON buttons, newsroom name in draft, 0 exceptions (test decisions deleted afterwards) · eval: not run
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)
@@ -75,7 +80,8 @@ pytest: 32 passed · kr_market_fire 10.8 s (🔵1 🟡3 ❌13, 1 social post eli
 - pipeline/verify.py: keywords, keyword_score, on_story, date_check, vision_check
 - pipeline/rights.py: deterministic labels + credit lines + blocklist + borderline downgrade
 - pipeline/match.py: script-line matching (Sonnet)
-- pipeline/permissions.py: UGC permission drafts, grant/decline records, log
+- pipeline/permissions.py: permission drafts + editor decisions (grant/decline/approve/reject) + log
+- pipeline/export.py: rights receipt rows, CSV, JSON
 - pipeline/run.py: orchestration, pre-filter, vision cap, labels, coverage, trace
 - tests/: test_dates.py, test_rights.py
 - fixtures/: kr_market_fire.txt, today_1.txt (Surat), others empty

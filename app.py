@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from pipeline import cache, permissions
+from pipeline import cache, export, permissions
 from pipeline.config import FIXTURES_DIR, key_status, today_ist
 from pipeline.net import time_tag
 from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, relabel, run, save_good_run
@@ -37,6 +37,12 @@ with st.sidebar:
     st.subheader("Sources")
     chosen = [k for k in DEFAULT_SOURCES if st.toggle(SOURCE_LABELS[k], value=True, key=f"src_{k}")]
     st.toggle("Reverse image", value=False, disabled=True, help="Arrives in Phase 4")
+
+    st.subheader("Newsroom")
+    newsroom = st.text_input("Newsroom name", value=permissions.DEFAULT_NEWSROOM, key="newsroom",
+                             help="Used in every permission request, in every language.")
+    editor_name = st.text_input("Editor name", key="editor_name",
+                                help="Recorded with every approval, rejection and permission decision.")
 
     st.subheader("Status")
     ks = key_status()
@@ -79,7 +85,7 @@ if go:
             elif demo_safe:
                 old = load_good_run(script)
                 if old:
-                    result, replayed = old, True
+                    result, replayed = relabel(old), True
             status.update(label=f"Done in {result.duration_s:.1f}s" + (" (DEMO_SAFE replay)" if replayed else ""),
                           state="complete", expanded=False)
         st.session_state["result"] = result
@@ -93,7 +99,7 @@ if not res:
 inc, final, rejected, cov = res.incident, res.final, res.rejected, res.coverage
 inc_items = [c for c in final if c.category == "incident"]
 ctx_items = [c for c in final if c.category == "context"]
-review = [c for c in final if c.label == "yellow"]
+review = [c for c in final if c.label == "yellow" and (getattr(c, "permission", None) or {}).get("status") != "approved"]
 
 # ---------------------------------------------------------------- top strip
 if st.session_state.get("replayed"):
@@ -168,8 +174,8 @@ def grid(items, empty_msg, prefix):
 
 
 # ---------------------------------------------------------------- tabs
-t_final, t_review, t_rej, t_how = st.tabs(
-    ["Final list", f"Needs review ({len(review)})", f"Rejected ({len(rejected)})", "How it works"])
+t_final, t_review, t_rej, t_receipt, t_how = st.tabs(
+    ["Final list", f"Needs review ({len(review)})", f"Rejected ({len(rejected)})", "Rights receipt", "How it works"])
 
 with t_final:
     st.markdown("These are the visuals I will use to create the video for this story.")
@@ -180,39 +186,57 @@ with t_final:
     grid(ctx_items, "No context visuals passed relevance and rights checks for this place.", "c")
     st.caption(DISCLAIMER)
 
+def _decide(fn, c, msg, **kw):
+    fn(c, editor_name, **kw)
+    st.session_state["result"] = relabel(st.session_state["result"])
+    st.toast(msg)
+    st.rerun()
+
+
 def permission_panel(c):
-    """Draft a permission request (never sent automatically), then record the editor's decision."""
+    """Draft a permission request (never sent automatically), then record the owner's answer."""
     k = hashlib.sha1(c.landing_url.encode("utf-8")).hexdigest()[:10]
     with st.expander("Request permission", expanded=False):
         credit_name = st.text_input("Creator name or handle, as it should appear in the credit", key=f"pc_{k}",
                                     placeholder="@handle")
+        sig = (newsroom.strip(), credit_name.strip(), inc.summary_en, inc.language)
         if st.button("Draft permission request", key=f"pd_{k}"):
             with st.spinner("Drafting…"):
-                st.session_state[f"draft_{k}"] = permissions.draft_request(c, inc, credit_name)
-        d = st.session_state.get(f"draft_{k}")
-        if d:
+                st.session_state[f"draft_{k}"] = (sig, permissions.draft_request(c, inc, credit_name, newsroom))
+        saved = st.session_state.get(f"draft_{k}")
+        if saved and saved[0] != sig:
+            st.caption(":orange[Newsroom, creator name or story changed since the last draft. Draft again.]")
+        elif saved:
+            d = saved[1]
             if d.get("local"):
                 st.caption(d["language"])
                 st.code(d["local"], language=None, wrap_lines=True)
             st.caption("English")
             st.code(d["english"], language=None, wrap_lines=True)
             st.caption("Copy it and send it yourself from the newsroom account. Nothing is sent automatically.")
-        editor = st.text_input("Editor name", key=f"pe_{k}", value=st.session_state.get("editor_name", ""))
-        ready = bool(editor.strip())
+        proof = st.text_input("Proof (link to the creator's reply, or a short note)", key=f"pp_{k}")
+        if not editor_name.strip():
+            st.caption("Enter your editor name in the sidebar to record a decision.")
         a, b = st.columns(2)
-        if a.button("Permission granted", key=f"pg_{k}", disabled=not (ready and credit_name.strip()),
-                    help="Needs the editor name and the creator name for the credit."):
-            permissions.grant(c, editor, credit_name)
-            st.session_state["editor_name"] = editor
-            st.session_state["result"] = relabel(st.session_state["result"])
-            st.toast("Permission recorded. Moved to Free with credit.")
-            st.rerun()
-        if b.button("Declined", key=f"px_{k}", disabled=not ready):
-            permissions.decline(c, editor)
-            st.session_state["editor_name"] = editor
-            st.session_state["result"] = relabel(st.session_state["result"])
-            st.toast("Decline recorded. Moved to Rejected.")
-            st.rerun()
+        if a.button("Permission granted", key=f"pg_{k}", disabled=not (editor_name.strip() and credit_name.strip()),
+                    help="Needs the editor name (sidebar) and the creator name for the credit."):
+            _decide(permissions.grant, c, "Permission recorded. Moved to Free with credit.",
+                    credit_name=credit_name, proof=proof)
+        if b.button("Declined", key=f"px_{k}", disabled=not editor_name.strip()):
+            _decide(permissions.decline, c, "Decline recorded. Moved to Rejected.", note=proof)
+
+
+def approval_panel(c):
+    """Non-social 🟡 item: editor approves (confirms relevance / accepts limited news use) or rejects."""
+    k = hashlib.sha1((c.landing_url or c.id).encode("utf-8")).hexdigest()[:10]
+    note = st.text_input("Note (optional)", key=f"an_{k}", placeholder="e.g. shows the same market lane")
+    if not editor_name.strip():
+        st.caption("Enter your editor name in the sidebar to record a decision.")
+    a, b = st.columns(2)
+    if a.button("Approve", key=f"ap_{k}", type="primary", disabled=not editor_name.strip()):
+        _decide(permissions.approve, c, "Approved. Added to the rights receipt.", note=note)
+    if b.button("Reject", key=f"ar_{k}", disabled=not editor_name.strip()):
+        _decide(permissions.reject, c, "Rejected. Moved to the Rejected tab.", note=note)
 
 
 with t_review:
@@ -227,10 +251,28 @@ with t_review:
                 card(c, f"r{i}")
                 if c.kind == "social_post":
                     permission_panel(c)
+                else:
+                    approval_panel(c)
     plog = permissions.read_log()
     if plog:
-        st.markdown("**Permission log**")
+        st.markdown("**Decision log**")
         st.dataframe(pd.DataFrame(plog[::-1]), hide_index=True, width="stretch")
+
+with t_receipt:
+    rows = export.receipt_rows(res)
+    st.caption("Every visual cleared for use: 🟢 / 🔵 by license or permission, and 🟡 items an editor approved. "
+               "Download and keep it with the published video.")
+    if not rows:
+        st.info("Nothing is cleared for use yet. Approve items in Needs review, or wait for rights-safe visuals.")
+    else:
+        st.dataframe(pd.DataFrame(rows, columns=export.COLUMNS), hide_index=True, width="stretch")
+        stamp = (res.started_at or "")[:16].replace(":", "").replace("T", "_")
+        a, b = st.columns(2)
+        a.download_button("Export receipt (CSV)", export.to_csv(rows), file_name=f"rights_receipt_{stamp}.csv",
+                          mime="text/csv")
+        b.download_button("Export receipt (JSON)", export.to_json(rows, res),
+                          file_name=f"rights_receipt_{stamp}.json", mime="application/json")
+    st.caption(DISCLAIMER)
 
 with t_rej:
     if not rejected:

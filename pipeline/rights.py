@@ -101,11 +101,35 @@ def _src_name(c) -> str:
     return c.platform or c.source or host(c.landing_url) or "source"
 
 
+def _when(d: dict) -> str:
+    return (d.get("at") or "")[:16].replace("T", " ")
+
+
 def assign_label(c, incident=None):
     label, reason, credit = _assign(c, incident)
-    if "borderline_relevance" in (c.flags or []) and label in (GREEN, BLUE):
+    dec = getattr(c, "permission", None) or {}
+    status = dec.get("status")
+    who = dec.get("editor") or "editor"
+    if label == REJECTED:  # hard rejects (license, flags, blocklist) can never be overridden by an editor
+        return label, reason, credit
+    if status == "rejected":
+        note = f" Note: {dec['note']}." if dec.get("note") else ""
+        return REJECTED, f"Rejected by editor ({who}, {_when(dec)}).{note}", ""
+    borderline = "borderline_relevance" in (c.flags or [])
+    if status == "approved":
+        if borderline and label in (GREEN, BLUE):
+            return label, f"Editor confirmed relevance ({who}, {_when(dec)}). {reason}", credit
+        if label == YELLOW:
+            return YELLOW, f"Approved for limited news use by {who} ({_when(dec)}). {reason}", credit
+    if borderline and label in (GREEN, BLUE):
         return YELLOW, f"Borderline relevance ({c.relevance:.0f}/10), editor check. License: {reason}", credit
     return label, reason, credit
+
+
+def is_cleared(c) -> bool:
+    """Cleared for use = 🟢/🔵, or 🟡 explicitly approved by an editor."""
+    dec = getattr(c, "permission", None) or {}
+    return c.label in (GREEN, BLUE) or (c.label == YELLOW and dec.get("status") == "approved")
 
 
 def _assign(c, incident=None):

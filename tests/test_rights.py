@@ -151,3 +151,48 @@ def test_permission_declined_rejected():
 
 def test_no_permission_stays_yellow():
     assert assign_label(_ig())[0] == "yellow"
+
+
+def test_editor_approves_borderline_restores_license_label():
+    c = C(license_code="cc0", flags=["borderline_relevance"], relevance=5,
+          permission={"status": "approved", "editor": "Asha", "at": "2026-12-10T15:50"})
+    label, reason, credit = assign_label(c)
+    assert label == "green" and "confirmed relevance" in reason and "CC0" in credit
+
+
+def test_editor_approves_news_channel_stays_yellow_but_cleared():
+    from pipeline.rights import apply, is_cleared
+    c = C(kind="video", source="youtube", platform="YouTube", owner="TV9 Kannada", license_code="cc-by-3.0",
+          license_raw="YouTube Creative Commons (CC BY 3.0)", landing_url="https://www.youtube.com/watch?v=1",
+          permission={"status": "approved", "editor": "Asha", "at": "2026-12-10T15:50"})
+    apply(c)
+    assert c.label == "yellow" and "Approved for limited news use" in c.label_reason and is_cleared(c)
+
+
+def test_editor_reject_moves_to_rejected():
+    label, reason, _ = assign_label(C(license_code="cc0", flags=["borderline_relevance"], relevance=5,
+                                      permission={"status": "rejected", "editor": "Asha", "at": "2026-12-10T15:50"}))
+    assert label == "rejected" and "Rejected by editor" in reason
+
+
+def test_editor_cannot_override_hard_reject():
+    c = C(license_code="by-nc", permission={"status": "approved", "editor": "Asha"})
+    assert assign_label(c)[0] == "rejected"
+
+
+def test_regional_draft_translates_current_english(monkeypatch):
+    from pipeline import permissions
+    from pipeline.models import Incident
+    seen = {}
+
+    def fake_call(model, system, content, **kw):
+        seen["content"] = content
+        return {"text": "ಅನುವಾದ"}, {"error": ""}
+    monkeypatch.setattr(permissions, "call_json", fake_call)
+    monkeypatch.setattr(permissions, "log_event", lambda *a, **k: None)
+    c = C(kind="social_post", source="instagram", platform="instagram", preview_url=None,
+          landing_url="https://www.instagram.com/p/abc/")
+    d = permissions.draft_request(c, Incident(summary_en="A fire at KR Market.", language="Kannada"),
+                                  "@ravi", newsroom="Namma News")
+    assert seen["content"] == d["english"]          # regional text is translated from THIS English text
+    assert "Namma News" in d["english"] and d["local"] == "ಅನುವಾದ"

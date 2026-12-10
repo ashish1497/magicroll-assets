@@ -16,7 +16,7 @@ _RECORDS = _DIR / "records.json"
 _LOG = _DIR / "log.jsonl"
 _lock = threading.Lock()
 
-NEWSROOM = "our newsroom's video desk (we make videos with MagicRoll)"
+DEFAULT_NEWSROOM = "Our newsroom"
 
 
 def _load() -> dict:
@@ -65,56 +65,68 @@ def permission_credit(c, credit_name: str) -> str:
     return f"Courtesy: {who} on {platform_name(c)}, used with permission ({c.landing_url})"
 
 
-def _template_en(c, inc, credit: str) -> str:
+def _template_en(c, inc, credit: str, newsroom: str = DEFAULT_NEWSROOM) -> str:
     story = (inc.summary_en or "today's incident").strip().rstrip(".")
-    return (f"Hello! I'm writing from {NEWSROOM}. We're preparing a short news video on this story: "
+    who = (newsroom or DEFAULT_NEWSROOM).strip()
+    return (f"Hello! I'm writing from the video desk at {who}. We're preparing a short news video on this story: "
             f"{story}. We'd like to include your post ({c.landing_url}) with this credit: \"{credit}\". "
             f"We will not change its meaning. Could you reply \"yes\" if we may use it? Thank you.")
 
 
-def draft_request(c, inc, credit_name: str = "") -> dict:
-    """Returns {"english": str, "local": str, "language": str, "credit": str}. Never raises.
-    Local-language version comes from Claude; English falls back to a fixed template."""
+def draft_request(c, inc, credit_name: str = "", newsroom: str = DEFAULT_NEWSROOM) -> dict:
+    """Returns {"english", "local", "language", "credit", "newsroom"}. Never raises.
+    The regional version is ALWAYS a translation of the English text built in this same call,
+    so it can never drift from the current English wording."""
     credit = permission_credit(c, credit_name or "your account name")
     lang = inc.language or "English"
-    en = _template_en(c, inc, credit)
-    out = {"english": en, "local": "", "language": lang, "credit": credit}
+    en = _template_en(c, inc, credit, newsroom)
+    out = {"english": en, "local": "", "language": lang, "credit": credit, "newsroom": newsroom}
     if lang.lower() != "english":
         system = ("Translate this short, polite permission request into natural " + lang +
-                  ". Keep the URL, the credit line in quotes and the word \"yes\" exactly as they are "
-                  "(the reply word may also be given in " + lang + " in brackets). "
+                  ". Keep the URL, the newsroom name, the credit line in quotes and the word \"yes\" exactly "
+                  "as they are (the reply word may also be given in " + lang + " in brackets). "
                   "Return ONLY JSON: {\"text\": \"...\"}")
         data, meta = call_json(MODEL_SMART, system, en, max_tokens=1200, timeout_s=25, retries=1)
         if isinstance(data, dict) and data.get("text"):
             out["local"] = str(data["text"]).strip()
         else:
             log.warning("permission translation failed: %s", meta.get("error"))
-    log_event("drafted", c.landing_url, language=lang, credit=credit)
+    log_event("drafted", c.landing_url, language=lang, credit=credit, newsroom=newsroom)
     return out
 
 
-def grant(c, editor: str, credit_name: str) -> dict:
-    rec = {"status": "granted", "editor": editor.strip(), "credit_name": credit_name.strip(),
-           "at": now_ist().isoformat(timespec="minutes"), "platform": platform_name(c)}
+def _store(c, rec: dict, event: str) -> dict:
     with _lock:
         recs = _load()
         recs[c.landing_url] = rec
         _save(recs)
-    log_event("granted", c.landing_url, editor=rec["editor"], credit_name=rec["credit_name"])
+    log_event(event, c.landing_url, **{k: v for k, v in rec.items() if k not in ("status", "at")})
     return rec
+
+
+def _rec(status: str, c, editor: str, **kw) -> dict:
+    return {"status": status, "editor": (editor or "").strip(), "at": now_ist().isoformat(timespec="minutes"),
+            "platform": platform_name(c), **{k: (v or "").strip() for k, v in kw.items()}}
+
+
+def grant(c, editor: str, credit_name: str, proof: str = "") -> dict:
+    """Social post: owner said yes. proof = link to the creator's reply or a short note."""
+    return _store(c, _rec("granted", c, editor, credit_name=credit_name, proof=proof), "granted")
 
 
 def decline(c, editor: str, note: str = "") -> dict:
-    rec = {"status": "declined", "editor": editor.strip(), "note": note.strip(),
-           "at": now_ist().isoformat(timespec="minutes"), "platform": platform_name(c)}
-    with _lock:
-        recs = _load()
-        recs[c.landing_url] = rec
-        _save(recs)
-    log_event("declined", c.landing_url, editor=rec["editor"], note=rec["note"])
-    return rec
+    return _store(c, _rec("declined", c, editor, note=note), "declined")
+
+
+def approve(c, editor: str, note: str = "") -> dict:
+    """Non-social 🟡 item: editor approves use (confirms relevance / accepts limited news use)."""
+    return _store(c, _rec("approved", c, editor, note=note), "approved")
+
+
+def reject(c, editor: str, note: str = "") -> dict:
+    return _store(c, _rec("rejected", c, editor, note=note), "rejected")
 
 
 def attach(c) -> None:
-    """Copy the stored permission record (if any) onto the candidate."""
+    """Copy the stored editor decision (if any) onto the candidate."""
     c.permission = record(c.landing_url) if c.landing_url else {}
