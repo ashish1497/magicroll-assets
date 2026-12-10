@@ -30,3 +30,4 @@
 2026-12-10 IST | ui-v2 step 3 | voice input (Gemini audio, own script, 1 sentence/line, auto-run toggle, friendly errors); pytest 138; eval 6/6; IG quota 22 unchanged | branch ui-v2
 2026-12-10 IST | ui-v2 step 4 | UI v2 newsroom desk (top bar, desk/wire, GSAP empty state/stepper/tiles/gallery, caught stamp); pytest 141; eval 6/6; 4 demo_cache replays render; IG quota 22 | branch ui-v2
 2026-12-10 IST | step 5 | merged ui-v2 into master; pytest 141; 4 fixtures; eval 6/6; demo_cache re-exported (runs with YouTube); scan clean; YouTube quota exhausted today; tag finals; NOT pushed | master
+2026-12-10 IST | merged teammate 9efad0a (remove cobranding); kept sidebar toggle (hide Deploy/menu only); pytest 141; trap OK | pushing master

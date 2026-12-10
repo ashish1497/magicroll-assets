@@ -26,7 +26,9 @@ ui_desk.apply_desk_theme()
 st.markdown("""<style>
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
-header {visibility: hidden;}
+/* hide Streamlit branding (Deploy, menu, decoration) only: the toolbar also holds the sidebar toggle */
+[data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stDecoration"] {display: none !important;}
+header[data-testid="stHeader"] {background: transparent;}
 .card-meta{color:#666;font-size:0.8rem;line-height:1.4}
 div[data-testid="stImage"] img{border-radius:6px;object-fit:cover;max-height:200px}
 .linkcard{border:1px solid #ddd;border-radius:6px;padding:10px;background:#fafafa;font-size:0.85rem}
