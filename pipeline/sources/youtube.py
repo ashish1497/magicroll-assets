@@ -31,10 +31,12 @@ def search(query: str, category: str = "incident", limit: int = 10) -> list:
             sn, st = v.get("snippet") or {}, v.get("status") or {}
             vid = v.get("id")
             thumbs = sn.get("thumbnails") or {}
-            thumb = (thumbs.get("high") or thumbs.get("medium") or thumbs.get("default") or {}).get("url")
+            best = next((thumbs[k] for k in ("maxres", "standard", "high", "medium", "default") if thumbs.get(k)), {})
+            thumb = best.get("url")
             out.append(Candidate(
                 id=f"youtube:{vid}", kind="video", category=category, source="youtube", platform="YouTube",
                 title=html.unescape(sn.get("title", "")), preview_url=thumb,
+                width=best.get("width") or None, height=best.get("height") or None,
                 landing_url=f"https://www.youtube.com/watch?v={vid}",
                 embed_html=f'<iframe width="100%" height="200" src="https://www.youtube.com/embed/{vid}" '
                            f'frameborder="0" allowfullscreen></iframe>',

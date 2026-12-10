@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+from pipeline import quality
 from pipeline import cache, export, llm, permissions, rights, storyboard
 from pipeline.config import FIXTURES_DIR, ROOT, key_status, today_ist
 from pipeline.net import time_tag
@@ -230,7 +231,8 @@ def card_item(c) -> dict:
             "line_no": c.script_line_idx + 1 if has_line else None,
             "line_text": inc.script_lines[c.script_line_idx][:90] if has_line else "",
             "label_reason": c.label_reason, "trust_score": c.trust_score,
-            "trust_note": getattr(c, "trust_note", ""), "is_new": False}
+            "trust_note": getattr(c, "trust_note", ""), "is_new": False,
+            "quality_line": quality.quality_line(c)}
 
 
 def card(c, key):

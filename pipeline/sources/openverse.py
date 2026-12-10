@@ -24,6 +24,7 @@ def search(query: str, category: str = "context", limit: int = 15) -> list:
                 license_raw=f"CC {lic.upper()} {ver}".strip() if lic not in ("cc0", "pdm") else lic.upper(),
                 license_code=lic, license_url=x.get("license_url") or "",
                 taken_at=None, posted_at=parse_dt(x.get("indexed_on")),
+                width=x.get("width") or None, height=x.get("height") or None,
                 description=(x.get("attribution") or "")[:300],
             ))
         return out

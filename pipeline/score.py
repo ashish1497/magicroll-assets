@@ -53,12 +53,18 @@ def is_unverified_social(c) -> bool:
     return (c.kind == "social_post" or c.source in ("instagram", "exa_social")) and c.relevance is None
 
 
+CROP_BOOST = 3  # small: a vertical-crop fit helps an editor, it does not make a visual more true
+
+
 def trust(c, today: str = "") -> tuple[int, str]:
     today = today or today_ist()
     parts = {"relevance": _relevance(c), "recency": _recency(c, today),
              "authenticity": _authenticity(c), "rights": _rights(c)}
     score = round(100 * sum(W[k] * v for k, (v, _) in parts.items()))
     texts = [txt for _, txt in parts.values()]
+    if getattr(c, "crop_9x16_ok", None) and c.label != "rejected":
+        score = min(100, score + CROP_BOOST)
+        texts.append(f"+{CROP_BOOST} fits 9:16")
     if is_unverified_social(c):
         # never image-checked (we never download social media): cap, even after permission is granted
         score = min(score, SOCIAL_CAP)

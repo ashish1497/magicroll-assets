@@ -26,3 +26,4 @@
 2026-12-10 20:00 IST | push | private repo github.com/varunagarwal-hub/magicroll-assets created, master + tag mentor-checkpoint pushed (scan clean) | a6c427e
 2026-12-10 20:30 IST | demo_cache | sanitized DEMO_SAFE JSON for 4 fixtures, fallback replay, fail-on-secret export; pytest 110; scan clean; NOT pushed | bba59fc
 2026-12-10 IST | ui-v2 step 1 | automatic backdate checks (metadata+Lens+vision hint), inject field removed, trap auto-planted; pytest 119; eval 6/6 must-pass; IG quota 22 unchanged | branch ui-v2
+2026-12-10 IST | ui-v2 step 2 | image quality/type audit + filters (size tiers, type, clarity, 9:16, pHash dups), trap Commons fallback; pytest 129; eval 6/6; IG quota 22 unchanged | branch ui-v2

@@ -73,3 +73,16 @@ def test_trap_url_only_for_trap_fixture():
     assert trap_url_for(trap).startswith("https://commons.wikimedia.org/")
     assert trap_url_for("  " + trap.replace("\n", " ") + " ")  # whitespace-insensitive
     assert trap_url_for("A fire broke out somewhere else.") == ""
+
+
+def test_trap_survives_commons_outage(monkeypatch):
+    from pipeline.config import FIXTURES_DIR
+    from pipeline.sources import commons
+    monkeypatch.setattr(commons, "_from_url", lambda *a, **k: None)  # Commons down / HTTP 429
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    url = (FIXTURES_DIR / "trap_image_url.txt").read_text(encoding="utf-8").strip()
+    c = commons.from_url(url, "incident", as_search_result=True,
+                         fallback_json=FIXTURES_DIR / "trap_image_commons.json")
+    assert c and c.source == "commons" and c.taken_at.startswith("2016-02-01")
+    date_check(c, INC)
+    assert "predates_incident" in c.flags

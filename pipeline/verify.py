@@ -106,20 +106,32 @@ Return ONLY JSON: {{"relevance": 0-10 (how well this image fits the story or its
 "ai_suspected": true/false (signs of AI generation or heavy manipulation),
 "ai_reason": "",
 "clarity": 0-10,
+"image_type": one of "photo", "video_still", "map", "illustration", "logo_or_icon", "screenshot",
+  "document_or_scan", "infographic", "meme", "ai_art" (screenshot = a captured screen of another TV channel,
+  app or website, including on-screen tickers and UI; video_still = a frame of camera footage),
+"crop_9x16_ok": true/false (the main subject would still be clearly visible after a centred vertical 9:16 crop),
 "looks_older": true/false (signage, vehicles, clothing, weather or season suggest an older or different event),
 "older_reason": "<= 12 words, only if looks_older"}}
 Relevance guide: 8-10 shows the exact place/event; 6-7 clearly shows the same kind of place or a key object
 (e.g. fire tender, the city's market); 0-5 unrelated or generic."""
 
 
-def _fetch_b64(url: str) -> tuple[str, str]:
+def _fetch_b64(url: str) -> tuple[str, str, dict]:
+    """Image into memory only (never to disk). Returns base64 JPEG thumbnail, mime, and
+    {_w, _h: size of the fetched file, _phash: perceptual hash of the in-memory thumbnail}."""
     r = requests.get(url, headers=headers(), timeout=HTTP_TIMEOUT)
     r.raise_for_status()
     im = Image.open(io.BytesIO(r.content)).convert("RGB")
+    info = {"_w": im.width, "_h": im.height}
     im.thumbnail((640, 640))
+    try:
+        import imagehash
+        info["_phash"] = str(imagehash.phash(im))
+    except Exception:
+        pass
     buf = io.BytesIO()
     im.save(buf, format="JPEG", quality=80)
-    return base64.b64encode(buf.getvalue()).decode(), "image/jpeg"
+    return base64.b64encode(buf.getvalue()).decode(), "image/jpeg", info
 
 
 # Only these sources' preview images may be fetched (into memory, never to disk). Never social media.
@@ -136,13 +148,14 @@ def vision_check(c, inc) -> dict:
     if not can_fetch(c):
         return {"error": "no fetchable image"}
     inc_hash = "|".join([inc.event_type, inc.location.city, inc.location.area, inc.incident_date]).lower()
-    vkey = cache.make_key("vision", {"url": c.preview_url, "inc": inc_hash, "v": 2})  # v2: looks_older
+    vkey = cache.make_key("vision", {"url": c.preview_url, "inc": inc_hash, "v": 3})  # v3: type, 9:16, phash
     data = cache.get(vkey, ttl_s=None, ns="vision")
     if isinstance(data, dict):
         _apply_vision(c, data)
         return {"cached": True, "error": ""}
+    info = {}
     try:
-        data_b64, mt = _fetch_b64(c.preview_url)
+        data_b64, mt, info = _fetch_b64(c.preview_url)
         img = {"type": "image", "source": {"type": "base64", "media_type": mt, "data": data_b64}}
     except Exception as e:
         log.warning("image fetch failed for %s: %s", c.id, type(e).__name__)
@@ -157,6 +170,7 @@ def vision_check(c, inc) -> dict:
     if not isinstance(data, dict):
         c.flags.append("vision_failed")
         return meta
+    data.update(info)  # pixel size + pHash travel with the cached verdict
     cache.put(vkey, data, ns="vision")  # same image + same incident -> same verdict forever
     _apply_vision(c, data)
     return meta
@@ -164,6 +178,19 @@ def vision_check(c, inc) -> dict:
 
 def _apply_vision(c, data: dict) -> None:
     add_check(c, "vision")
+    from .quality import TYPES, apply_type
+    t = str(data.get("image_type") or "").strip().lower()
+    c.image_type = t if t in TYPES else ""
+    try:
+        c.clarity = float(data["clarity"]) if data.get("clarity") is not None else None
+    except (TypeError, ValueError):
+        c.clarity = None
+    if "crop_9x16_ok" in data:
+        c.crop_9x16_ok = bool(data.get("crop_9x16_ok"))
+    c.phash = str(data.get("_phash") or "")
+    if not c.width and data.get("_w"):  # sources without metadata size (official pages): size of the file itself
+        c.width, c.height = int(data["_w"]), int(data["_h"])
+    apply_type(c)
     if data.get("looks_older"):
         c.vision_note = str(data.get("older_reason") or "details suggest an older or different event")[:100]
     try:
@@ -174,6 +201,7 @@ def _apply_vision(c, data: dict) -> None:
         c.description = str(data["description"])[:120]
     if data.get("category") in ("incident", "context") and c.source in ("commons", "openverse"):
         c.category = data["category"]
+    apply_type(c)  # a map is only ever a context visual
     if data.get("watermark"):
         c.flags.append("watermark")
         if data.get("watermark_text"):

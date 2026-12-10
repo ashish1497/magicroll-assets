@@ -1,0 +1,138 @@
+{
+ "batchcomplete": "",
+ "query": {
+  "normalized": [
+   {
+    "from": "File:Fire_near_an_arch_in_Jeevanbheemanagar,_Bengaluru.jpg",
+    "to": "File:Fire near an arch in Jeevanbheemanagar, Bengaluru.jpg"
+   }
+  ],
+  "pages": {
+   "46715653": {
+    "pageid": 46715653,
+    "ns": 6,
+    "title": "File:Fire near an arch in Jeevanbheemanagar, Bengaluru.jpg",
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "timestamp": "2016-02-01T07:26:29Z",
+      "size": 2985002,
+      "width": 3264,
+      "height": 2448,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg/960px-Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 640,
+      "thumbheight": 480,
+      "responsiveUrls": {
+       "2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg/1280px-Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "thumbattribs": {
+       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg/960px-Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+       "decoding": "async",
+       "loading": "lazy",
+       "width": 640,
+       "height": 480,
+       "srcset": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg/1280px-Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail 2x"
+      },
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Fire_near_an_arch_in_Jeevanbheemanagar,_Bengaluru.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/46715653",
+      "extmetadata": {
+       "DateTime": {
+        "value": "2016-02-01 07:26:29",
+        "source": "mediawiki-metadata",
+        "hidden": ""
+       },
+       "ObjectName": {
+        "value": "Fire near an arch in Jeevanbheemanagar, Bengaluru",
+        "source": "mediawiki-metadata"
+       },
+       "CommonsMetadataExtension": {
+        "value": 1.2,
+        "source": "extension",
+        "hidden": ""
+       },
+       "Categories": {
+        "value": "Self-published work|Files with coordinates missing SDC location of creation|Files by Subhashish Panigrahi|Jeevanabimanagara",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "Assessments": {
+        "value": "",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "GPSLatitude": {
+        "value": "12.968875",
+        "source": "commons-desc-page"
+       },
+       "GPSLongitude": {
+        "value": "77.648208",
+        "source": "commons-desc-page"
+       },
+       "GPSMapDatum": {
+        "value": "WGS-84",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "ImageDescription": {
+        "value": "Fire near an arch in Jeevanbheemanagar, Bengaluru. The fire is possibly because of burning dry leaves and garbage.",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2016-02-01 12:09:04",
+        "source": "commons-desc-page"
+       },
+       "Credit": {
+        "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Psubhashish\" title=\"User:Psubhashish\">Subhashish Panigrahi</a>",
+        "source": "commons-desc-page"
+       },
+       "Permission": {
+        "value": "<div style=\"max-width:70em; margin:auto; padding: 2em; background:#3CBBB1; box-shadow: 8px 8px 5px #93a1a1; -moz-border-radius: 15px; border-radius: 15px; color:#0A0F0D;\" class=\"plainlinks\">\n<p><b>Credit information:</b>\n</p>\n<ul><li>This work was created by <a href=\"//commons.wikimedia.org/wiki/User:Psubhashish\" title=\"User:Psubhashish\">Subhashish Panigrahi</a>. You are free to use it for any purpose as long as you credit me properly.</li></ul>\n<p>✐ <b><a href=\"//commons.wikimedia.org/wiki/Special:EmailUser/Psubhashish\" title=\"Special:EmailUser/Psubhashish\">Contact me</a></b> (<i>log in required</i>) • ✍︎ <a rel=\"nofollow\" class=\"external text\" href=\"https://psubhashish.com/contact\">Email</a>\n</p>\n<ul><li><b>If you are the subject</b> of the picture and would like to schedule another shoot.</li>\n<li>If you're unsure about how you can use this picture.</li></ul>\n<p><b>Reuse:</b>\n</p>\n<ul><li>If you use this image outside of Wikimedia projects, I would be happy to hear from you.</li>\n<li>If you use this image in a printed publication, I would love to get a copy for my archives.</li></ul>\n</div>",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "UsageTerms": {
+        "value": "Creative Commons Attribution-Share Alike 4.0",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "True",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "License": {
+        "value": "cc-by-sa-4.0",
+        "source": "commons-templates",
+        "hidden": ""
+       }
+      },
+      "mime": "image/jpeg"
+     }
+    ]
+   }
+  }
+ }
+}

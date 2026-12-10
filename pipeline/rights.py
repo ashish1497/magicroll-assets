@@ -142,6 +142,11 @@ def _assign(c, incident=None):
 
     # 1. hard rejects from verification flags
     for f in ["predates_incident", "seen_before", "ai_suspected", "watermark", "low_relevance"]:
+        if f == "ai_suspected":  # caught-old-image first, then the specific quality/type reason
+            from . import quality
+            q = quality.reject_reason(c)
+            if q:
+                return REJECTED, q, ""
         if f in (c.flags or []):
             reason = REJECT_FLAG_REASONS[f]
             inc_date = getattr(incident, "incident_date", "") or "today"
@@ -164,6 +169,12 @@ def _assign(c, incident=None):
             if f == "ai_suspected" and c.label_reason:
                 reason += f" ({c.label_reason})"
             return REJECTED, reason, ""
+
+    # 1b. quality and type (resolution, logo/screenshot/..., clarity, duplicates)
+    from . import quality
+    q = quality.reject_reason(c)
+    if q:
+        return REJECTED, q, ""
 
     # 2. blocklist (domain of landing page / image, and credit text)
     for u in (c.landing_url, c.preview_url):

@@ -241,7 +241,9 @@ def run(script: str, sources: Optional[list] = None,
     trap = trap_url_for(script)
     if trap:
         t_p = time.time()
-        pc = commons.from_url(trap, "incident", as_search_result=True)
+        from .config import FIXTURES_DIR
+        pc = commons.from_url(trap, "incident", as_search_result=True,
+                              fallback_json=FIXTURES_DIR / "trap_image_commons.json")
         if pc:
             pc.flags.append("planted_by_trap_fixture")  # informational only, never a reject reason
             kept = [pc] + [c for c in kept if c.landing_url != pc.landing_url]
@@ -303,6 +305,13 @@ def run(script: str, sources: Optional[list] = None,
     emit({"step": f"vision check ({resolve_model(MODEL_FAST)})", "ms": int((time.time() - t_v) * 1000), "count": len(to_check),
           "note": f"{vdone} done, {vfail} failed, {len(timed_out)} unchecked at deadline; "
                   f"{len(unchecked)} lower-ranked images skipped (cap {VISION_CAP})"})
+
+    # 5a. near-duplicates (pHash of the in-memory thumbnails): keep the best-quality copy
+    from . import quality
+    dups = quality.mark_duplicates(kept)
+    q_small = sum(1 for c in kept if quality.tier(c) == "too_small")
+    emit({"step": "quality check (rules)", "ms": 0, "count": dups + q_small,
+          "note": f"{dups} near-duplicate(s) marked, {q_small} image(s) under {quality.MIN_WIDTH} px wide"})
 
     # 5b. reverse image "seen before?" on top incident images not on Wikimedia (never social)
     t_r = time.time()

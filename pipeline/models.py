@@ -70,6 +70,13 @@ class Candidate:
     checks: list = field(default_factory=list)  # backdate/reuse checks that ran: metadata | lens | vision
     evidence: list = field(default_factory=list)  # dated evidence [{check, date, detail, link}]
     vision_note: str = ""  # vision hint "may be an older or different event" (reason only, never rejects)
+    width: Optional[int] = None  # real pixel size of the best available version (original / maxres still)
+    height: Optional[int] = None
+    image_type: str = ""  # vision: photo | video_still | map | illustration | logo_or_icon | screenshot | ...
+    clarity: Optional[float] = None  # vision 0-10
+    crop_9x16_ok: Optional[bool] = None  # main subject survives a vertical 9:16 crop
+    phash: str = ""  # perceptual hash of the in-memory thumbnail (hex)
+    duplicate_of: str = ""  # title of the kept copy when this is a near-duplicate
     reject_reason: str = ""
     permission: dict = field(default_factory=dict)  # UGC permission record (social posts)
 

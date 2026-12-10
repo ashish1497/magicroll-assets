@@ -111,7 +111,7 @@ def test_vision_cache_shared_across_providers(monkeypatch):
     store = {}
     monkeypatch.setattr(verify.cache, "get", lambda k, ttl_s=None, ns="": store.get(k))
     monkeypatch.setattr(verify.cache, "put", lambda k, v, ns="": store.__setitem__(k, v))
-    monkeypatch.setattr(verify, "_fetch_b64", lambda url: ("QUJD", "image/jpeg"))
+    monkeypatch.setattr(verify, "_fetch_b64", lambda url: ("QUJD", "image/jpeg", {}))
     monkeypatch.setenv("LLM_PROVIDER", "gemini")
     monkeypatch.setattr(llm.requests, "post", lambda *a, **k: gemini_ok('{"relevance": 8, "description": "market"}'))
     c = Candidate(id="c", kind="image", category="context", source="commons", preview_url="https://upload.wikimedia.org/a.jpg")

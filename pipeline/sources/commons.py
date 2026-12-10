@@ -25,10 +25,35 @@ def _to_candidate(p: dict, category: str):
         license_code=v("License").lower(), license_url=v("LicenseUrl"),
         taken_at=parse_dt(v("DateTimeOriginal")), posted_at=parse_dt(ii.get("timestamp")),
         description=strip_html(v("ImageDescription"))[:200],
+        width=ii.get("width") or None, height=ii.get("height") or None,
     )
 
 
-def from_url(url: str, category: str = "incident", as_search_result: bool = False):
+def from_url(url: str, category: str = "incident", as_search_result: bool = False, fallback_json=None):
+    """fallback_json: path to a saved Commons API response for this file, used when Commons is unreachable
+    or rate-limited (the trap demo must not depend on Commons being up)."""
+    c = _from_url(url, category, ttl_s=10**9)  # a file's metadata does not change: cache it for good
+    if c is None:
+        import time
+        time.sleep(1.5)
+        c = _from_url(url, category, ttl_s=10**9)
+    if c is None and fallback_json:
+        try:
+            import json
+            from pathlib import Path
+            for p in ((json.loads(Path(fallback_json).read_text(encoding="utf-8")).get("query") or {})
+                      .get("pages") or {}).values():
+                c = _to_candidate(p, category)
+                break
+        except Exception as e:
+            log.warning("trap fallback failed: %s", e)
+    if c and not as_search_result:
+        c.source = "injected"
+        c.id = "injected:" + c.id
+    return c
+
+
+def _from_url(url: str, category: str, ttl_s: int):
     """Debug 'inject image URL': a Commons file page or upload URL -> Candidate (planted as an incident visual)."""
     try:
         from urllib.parse import unquote
@@ -37,14 +62,11 @@ def from_url(url: str, category: str = "incident", as_search_result: bool = Fals
         if re.match(r"^\d+px-", name):
             name = name.split("px-", 1)[1]
         params = {"action": "query", "format": "json", "origin": "*", "titles": f"File:{name}",
-                  "prop": "imageinfo", "iiprop": "url|extmetadata|timestamp|mime", "iiurlwidth": 640}
-        data = get_json(API, params) or {}
+                  "prop": "imageinfo", "iiprop": "url|extmetadata|timestamp|mime|size", "iiurlwidth": 640}
+        data = get_json(API, params, ttl_s=ttl_s) or {}
         for p in ((data.get("query") or {}).get("pages") or {}).values():
             c = _to_candidate(p, category)
             if c:
-                if not as_search_result:
-                    c.source = "injected"
-                    c.id = "injected:" + c.id
                 return c
     except Exception as e:
         log.warning("inject failed: %s", e)
@@ -55,7 +77,7 @@ def search(query: str, category: str = "context", limit: int = 10) -> list:
     try:
         params = {"action": "query", "format": "json", "origin": "*", "generator": "search",
                   "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": 6, "gsrlimit": limit,
-                  "prop": "imageinfo", "iiprop": "url|extmetadata|timestamp|mime", "iiurlwidth": 640}
+                  "prop": "imageinfo", "iiprop": "url|extmetadata|timestamp|mime|size", "iiurlwidth": 640}
         data = get_json(API, params) or {}
         out = []
         for p in ((data.get("query") or {}).get("pages") or {}).values():
@@ -75,6 +97,7 @@ def search(query: str, category: str = "context", limit: int = 10) -> list:
                 license_url=v("LicenseUrl"),
                 taken_at=parse_dt(v("DateTimeOriginal")), posted_at=parse_dt(ii.get("timestamp")),
                 description=strip_html(v("ImageDescription"))[:200],
+                width=ii.get("width") or None, height=ii.get("height") or None,
             ))
         return out
     except Exception as e:
