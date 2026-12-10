@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 15:58 IST  ·  Last commit: 30e03e9 "GODL-India + README: done"
+Last updated: 2026-12-10 16:08 IST  ·  Last commit: see PROGRESS.log last line, "Target channels: done"
 
 ## Current status
-Phase: 4 work list, items 4+5 (GODL-India, README) done together  ·  State: done, waiting for approval
-Also: storyboard gaps stay warnings (never block sending) and each gap line in the payload carries suggested_fill ("text card" | "map of <place>" | "anchor shot"), also shown on the gap card.
+Phase: 4 work list, item 6 (GTM target channels)  ·  State: done, waiting for approval
+Item 6 done: scripts/target_channels.py writes gtm/target_channels.csv (20 Indian regional news channels posting Shorts, ICP-scored) and gtm/outreach_drafts.csv (10 personalised openers, drafts only, never sent).
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -17,17 +17,18 @@ Also: storyboard gaps stay warnings (never block sending) and each gap line in t
 - [x] Storyboard gap suggestions: storyboard.suggested_fill (rules: digits/attribution/casualty words → text card; place name or traffic/road words → map of <place>; else anchor shot), in payload + gap card
 - [x] Work item 4 GODL-India → 🔵: normalize_license returns "godl"; credit "Photo: <owner>, GODL-India (<license url, default data.gov.in gazette PDF>), via <source>"; owner still required; never 🟢
 - [x] Work item 5 README.md: what it does, 2-minute walkthrough, sources and tools, level reached (L3 + power-ups), run steps, known limits
-- [x] pytest 49 pass
+- [x] Work item 6 GTM targets: scripts/target_channels.py (6 native-language news searches for Shorts in last 7 days → channels.list → uploads playlist paging (≤4 pages) → videos.list durations ≤180 s = Shorts; excludes NDTV/Aaj Tak/India Today/ABP*/Zee*/Republic* + TV9 Bharatvarsh/News18 India/CNN-News18; excludes non-Indian channels by channel country (or description hints if country blank) and entertainment/tech/sports "news"; icp_fit_score graded; why_target), gtm/target_channels.csv (20 rows), gtm/outreach_drafts.csv (10 drafts, status "draft, not sent"), tests/test_targets.py (9)
+- [x] pytest 58 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for "approved" on items 4+5.
-2. Then work item 6: scripts/target_channels.py → gtm/target_channels.csv (~20 Indian regional news channels that posted Shorts in the last 7 days; queries in Kannada, Tamil, Telugu, Hindi, Marathi, Bengali news; columns channel, language, subscribers, uploads in last 7 days, URL). Keep quota small: ~6 search.list calls (600 units) + batched channels.list (1 unit/50 ids) + playlistItems on uploads playlist (1 unit each) instead of more searches.
-3. Remaining order: 7 Phase 3B lite eval + Metrics tab · 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
-4. Later polish item 13 (user note, do NOT do yet): vision cap 16 → 24; +2 context queries per run (landmark + generic object, e.g. "fire tender India", "Bengaluru market street"); prefer 🟢/🔵 context images when filling storyboard gaps.
-5. Rules: one item (or the bundle the user names) at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
+1. WAIT for "approved" on item 6.
+2. NEXT is item 13 (context yield polish), per user order: in pipeline/run.py raise VISION_CAP 16 → 24; add 2 more context queries per run (one landmark/place-street query like "<city> market street", one generic object query like "fire tender India") — add them in extract.py prompt or append deterministically in run._jobs; in storyboard gap filling prefer 🟢/🔵 context images (storyboard.build fallback: if a line has no matched cleared visual, offer/auto-suggest the best 🟢/🔵 context image as a suggestion, not auto-fill unless user wants). Check run time stays < 45 s.
+3. THEN item 7: Phase 3B lite eval (English, Hindi, Kannada, Tamil, Hinglish + trap + empty + non-news; Instagram cached only) → eval/results.csv, eval/summary.md, Metrics tab.
+4. Then: 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
+5. Rules: one item (or the bundle the user names) at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically (outreach drafts are drafts only); new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
 
 ## How to run
 pip install -r requirements.txt · python smoke_test.py · streamlit run app.py · pytest -q · python eval/run_eval.py
@@ -39,6 +40,10 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Target channels: "ABP" and "Zee" excluded in all forms (user listed them without "national"); TV9 and News18 only their national channels (TV9 Bharatvarsh, News18 India, CNN-News18), so regional arms like News18 Tamil Nadu remain eligible.
+- Shorts = uploads ≤ 180 s (YouTube Shorts limit is 3 min). Upload counts page up to 200 per channel; "200+" / "28.6+" marks the cap.
+- ICP score: language (25 regional / 15 Hindi) + news (25 title, 18 description-only, 5 none) + daily Shorts (25 at ≥7 in 7 days, scaled below) + size (25 for 50k–1M, 18 for 10k–50k or 1M–2M, 10 for 2k–10k or 2M–10M, 5 hidden). Hindi channels rank lower by design, so none made the top 20.
+- YouTube quota for item 6 across all runs today ≈ 910 units (first run 683, paging fix 185, reruns from cache ≈ 42). Responses cached 6 h.
 - Storyboard uses only cleared items (rights.is_cleared). Gaps never block sending (user confirmed); they are sent as gap: true, visual: null, suggested_fill. Sending is blocked only when a chosen item is not (or no longer) cleared.
 - GODL-India is 🔵 (attribution required), using the license URL from Commons metadata; credit names the source platform (e.g. Wikimedia Commons) for consistency with other credit lines.
 - Storyboard ranking: incident > context, then 🟢 > 🔵 > approved 🟡, then the matcher's pick for that line, then relevance. The same visual may be reused on several lines if the editor chooses it.
@@ -78,7 +83,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 49 passed (new: GODL credit + never green/needs owner, suggested_fill rules, payload gap field) · kr_market_fire 8.2 s (🔵1 🟡3 ❌13); storyboard payload: line 1 gap → map of KR Market, lines 2–3 gap → text card, line 4 🔵 CC BY-SA · GODL Commons sample (INS Surat, Government of India) now 🔵 · UI AppTest: gap cards show "Suggested fill", 0 exceptions · eval: not run
+pytest: 58 passed (9 new target-scoring tests) · kr_market_fire run OK (see PROGRESS.log) · target_channels.py: 111 channels found, 31 excluded (national networks / outside India), 20 written, top 10 drafts written · eval: not run
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)
@@ -94,4 +99,5 @@ pytest: 49 passed (new: GODL credit + never green/needs owner, suggested_fill ru
 - pipeline/storyboard.py: per-line best cleared visual, alternates, validation, mock payload
 - pipeline/run.py: orchestration, pre-filter, vision cap, labels, coverage, trace
 - tests/: test_dates.py, test_rights.py
+- scripts/target_channels.py: GTM target list + outreach drafts → gtm/
 - fixtures/: kr_market_fire.txt, today_1.txt (Surat), others empty
