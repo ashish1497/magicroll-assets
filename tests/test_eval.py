@@ -50,4 +50,27 @@ def test_non_news_flag_stops_run(monkeypatch):
     monkeypatch.setattr(R, "extract", lambda s: (Incident(is_news_incident=False, queries_context=["chai"]), []))
     monkeypatch.setattr(R, "_jobs", lambda *a: (_ for _ in ()).throw(AssertionError("must not search")))
     r = R.run("Masala chai recipe.")
-    assert r.final == [] and "news incident" in r.coverage["note"]
+    assert r.final == [] and r.coverage.get("gated")
+
+
+def _inc(**kw):
+    return Incident(is_news_incident=False, **kw)
+
+
+def test_gate_lenient_protest_and_weather_pass_recipe_blocks():
+    from pipeline.run import gate_blocks
+    # model wrongly says "not news" but there is a place / event word → must pass
+    assert not gate_blocks(_inc(event_type="protest", location=Location(city="Chennai")))
+    assert not gate_blocks(_inc(event_type="weather alert", summary_en="IMD issues orange alert for heavy rain"))
+    assert not gate_blocks(Incident(is_news_incident=True))  # model says news → never blocked
+    assert gate_blocks(_inc(event_type="recipe", summary_en="How to make masala chai"))
+
+
+def test_run_anyway_skips_gate(monkeypatch):
+    from pipeline import run as R
+    monkeypatch.setattr(R, "extract", lambda s: (_inc(event_type="recipe", queries_context=["chai"]), []))
+    called = []
+    monkeypatch.setattr(R, "_jobs", lambda *a: called.append(1) or [])
+    assert R.run("Masala chai recipe.").coverage.get("gated") and not called
+    R.run("Masala chai recipe.", force=True)
+    assert called

@@ -12,7 +12,9 @@ log = logging.getLogger(__name__)
 SYSTEM = """You extract structured facts from a short news script for a newsroom video tool.
 Return ONLY one JSON object, no prose, no code fences. Schema:
 {
- "is_news_incident": true/false (false for recipes, ads, poems, how-tos, opinion or anything that is not a report of a real event),
+ "is_news_incident": true/false. Be lenient: true for ANY event or announcement with a place or a time (accident, fire,
+   protest, rally, weather alert, crime, announcement, inauguration, traffic, outage…). false ONLY for clearly non-news
+   text: recipes, poems, song lyrics, code, ads, product copy, random chat.
  "event_type": "short noun, e.g. fire, flood, accident, protest, collapse",
  "summary_en": "one English sentence",
  "language": "language name of the script, e.g. English, Hindi, Kannada, Tamil, Hinglish",
@@ -29,8 +31,10 @@ Return ONLY one JSON object, no prose, no code fences. Schema:
 }
 Rules: context queries describe what the place/objects look like on any day (e.g. "KR Market Bengaluru",
 "fire tender India"); never include words like fire/accident in context queries.
-If is_news_incident is false, return empty query and hashtag lists.
+Always fill the queries even if is_news_incident is false (the editor may choose to run anyway).
 If the date is not stated assume TODAY_DATE. If no location is stated leave fields empty, do not invent.
+Write location fields and places in their standard English spelling as used on maps and in English news
+(e.g. Tamil "சல்தான்" for a Surat road → "Chalthan", "ಬೆಂಗಳೂರು" → "Bengaluru"), never a letter-by-letter transliteration.
 Fill state if you know it for the city. Keep queries short (2-5 words)."""
 
 
@@ -43,7 +47,7 @@ def extract(script: str) -> tuple[Incident, list]:
     """Returns (Incident, trace_entries). Never raises.
     Cached per script for 6 h so re-runs reuse the same hashtags (Instagram quota) and queries."""
     trace = []
-    ckey = cache.make_key("extract-v2", {"script": script.strip(), "day": today_ist()})  # v2: adds is_news_incident
+    ckey = cache.make_key("extract-v4", {"script": script.strip(), "day": today_ist()})  # v4: lenient news gate + standard English place spellings
     hit = cache.get(ckey, ttl_s=6 * 3600, ns="extract")
     if isinstance(hit, dict):
         trace.append({"step": "extract (cached)", "ms": 0, "count": 1, "note": "same script seen in last 6 h"})

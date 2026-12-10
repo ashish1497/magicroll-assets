@@ -71,6 +71,9 @@ with st.expander("Debug: inject image URL (plant an old photo to test verificati
     inject = st.text_input("Wikimedia Commons file URL", key="inject",
                            help="Planted as an incident visual. An old photo must land in Rejected.")
 go = st.button("Find visuals", type="primary", disabled=not chosen)
+force = bool(st.session_state.pop("force_run", False))
+if force:
+    go = True
 
 if go:
     if not (script or "").strip():
@@ -80,7 +83,7 @@ if go:
             def on_step(e):
                 st.write(f"**{e['step']}** · {e['ms'] / 1000:.1f}s · {e['count']} · {e['note']}")
             result = run(script, sources=chosen, on_step=on_step,
-                         inject_urls=[inject] if (inject or "").strip() else None)
+                         inject_urls=[inject] if (inject or "").strip() else None, force=force)
             replayed = False
             if result.final:
                 save_good_run(script, result)
@@ -135,6 +138,14 @@ def render_metrics():
 
 
 res = st.session_state.get("result")
+if res and (res.coverage or {}).get("gated"):
+    st.warning("This doesn't look like a news incident, so nothing was searched. "
+               "If it is news, run the full pipeline anyway.")
+    if st.button("Run anyway", type="primary"):
+        st.session_state["force_run"] = True
+        st.rerun()
+    st.caption(DISCLAIMER)
+    st.stop()
 if not res:
     with st.expander("Eval metrics (last eval run)"):
         render_metrics()
@@ -142,9 +153,15 @@ if not res:
     st.stop()
 
 inc, final, rejected, cov = res.incident, res.final, res.rejected, res.coverage
-inc_items = [c for c in final if c.category == "incident"]
-ctx_items = [c for c in final if c.category == "context"]
-review = [c for c in final if c.label == "yellow" and (getattr(c, "permission", None) or {}).get("status") != "approved"]
+from pipeline import score as _score
+for _c in final + rejected:  # older saved runs (DEMO_SAFE) may predate the trust score
+    if getattr(_c, "trust_score", None) is None or not getattr(_c, "trust_note", ""):
+        _score.apply(_c)
+by_trust = lambda items: sorted(items, key=lambda c: -(c.trust_score or 0))  # noqa: E731
+inc_items = by_trust([c for c in final if c.category == "incident"])
+ctx_items = by_trust([c for c in final if c.category == "context"])
+review = by_trust([c for c in final if c.label == "yellow"
+                   and (getattr(c, "permission", None) or {}).get("status") != "approved"])
 
 # ---------------------------------------------------------------- top strip
 if st.session_state.get("replayed"):
@@ -201,6 +218,10 @@ def card(c, key):
             f"{html.escape(c.label_reason)}<br>"
             f"{html.escape(c.platform)} · <a href='{html.escape(c.landing_url)}' target='_blank'>Source ↗</a></div>",
             unsafe_allow_html=True)
+        if c.trust_score is not None:
+            st.caption(f"**Trust {c.trust_score}/100** · {getattr(c, 'trust_note', '')}",
+                       help="Spec 5.7: 35% relevance + 25% recency + 20% authenticity + 20% rights confidence. "
+                            "Ranks visuals; never changes the rights label.")
         if c.script_line_idx is not None and c.script_line_idx < len(inc.script_lines):
             st.caption(f"Supports line {c.script_line_idx + 1}: “{inc.script_lines[c.script_line_idx][:90]}”")
         if c.credit_line:

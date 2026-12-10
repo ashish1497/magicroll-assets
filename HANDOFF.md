@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 17:45 IST  ·  Last commit: d952805 "Eval: done"
+Last updated: 2026-12-10 18:15 IST  ·  Last commit: see PROGRESS.log last line, "Lenient gate + trust score: done"
 
 ## Current status
-Phase: 4 work list, item 7 (Phase 3B lite eval + Metrics tab)  ·  State: done, waiting for approval
-Eval headline: 5 languages · 0 false greens · trap caught · edge cases OK · p50 23 s · p95 29 s (on Gemini fallback; Anthropic key still 401).
+Phase: 4 work list, news-gate fixes + item 8 (trust score)  ·  State: done, waiting for approval
+Eval after changes: all 6 must-pass ✅, p50 14 s, p95 30 s (Gemini fallback; Anthropic key still 401).
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -25,16 +25,19 @@ Eval headline: 5 languages · 0 false greens · trap caught · edge cases OK · 
 - [x] Item 7 eval: eval/run_eval.py (9 cases: today_1 in English/Hindi/Kannada/Tamil/Hinglish, kr_market_fire, trap with injected 2016 image, empty, non-news recipe; translations made once with the current provider and saved in eval/cases/; Instagram CACHED_ONLY; 3 cases in parallel) → eval/results.csv, eval/results.json, eval/summary.md. Independent false-green audit (is_false_green), rejection-reason coverage, trap check, edge checks, per-language extraction checks (city, area, event, date; native-script aliases), p50/p95 nearest rank.
 - [x] Non-news gate: extraction returns is_news_incident; false → run stops before any search (recipe previously produced 3 visuals). Extraction cache key bumped to extract-v2.
 - [x] Metrics tab (headline, p50/p95, false greens, reasons %, must-pass list, extraction accuracy bar chart, scoreboard, latency per case) + same panel in an expander on the start screen.
-- [x] pytest 77 pass
+- [x] Lenient news gate: prompt says true for any event/announcement with a place or time, false only for recipes, poems, lyrics, code, ads, chat; queries always filled. run.gate_blocks blocks only if the model says not-news AND there is no location and no event word. Blocked runs show "This doesn't look like a news incident" + a "Run anyway" button (run(force=True), traced "overridden by editor"). Live check: protest and IMD weather alert pass; recipe and poem blocked.
+- [x] Extraction writes place names in standard English map spelling (Tamil eval had given "Salthan" for Chalthan). Extraction cache key now extract-v4.
+- [x] Item 8 trust score: pipeline/score.py (spec 5.7: 0.35 relevance + 0.25 recency + 0.20 authenticity + 0.20 rights confidence; one-line note), computed inside rights.apply so it updates with every label change; shown on every card with a tooltip; sorts Final list sections, Needs review, Rejected (trap stays first) and run/relabel order; storyboard tie-break and context gap fill use trust. Never changes a label.
+- [x] pytest 86 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for "approved" on item 7.
-2. Then item 8: Trust score (0–100 per visual from source type, license clarity, date evidence, vision relevance, flags; shown on cards; never changes the rights label).
-3. Then 9 Reverse image (SerpAPI Lens, top 5 incident images not on Wikimedia; earliest match older than incident → flag) · 10 Story verification panel (links only).
-4. Re-run python eval/run_eval.py after any pipeline change; translations are reused from eval/cases/.
+1. WAIT for "approved".
+2. Then item 9: Reverse image via SerpAPI Google Lens on the top 5 incident images not hosted on Wikimedia (Lens cannot fetch upload.wikimedia.org); if the earliest match predates the incident → seen_before flag (rights.py already rejects it) and show matches as links.
+3. Then item 10: Story verification panel (links only, never used as visuals).
+4. Re-run python eval/run_eval.py after pipeline changes (translations reused from eval/cases/).
 5. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
 
 ## How to run
@@ -47,6 +50,8 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Trust recency follows spec 5.7 literally (1.0 today, then 0.7 ≤7 days, 0.5 ≤1 year, 0.3 older, 0.4 unknown), so archival context photos score lower than same-day posts; relevance not vision-checked (social posts) counts as 0.5. Within each section items sort by trust; Final list across labels still orders green → blue → yellow in run results, the app sections sort by trust only.
+- "Run anyway" bypasses only the news gate; rights, date and vision checks still apply.
 - Eval latency is measured with 3 cases in parallel (shared Gemini/API rate), so single-run latency is a little lower. Edge cases are excluded from p50/p95.
 - False green = any 🟢 that is not (CC0/PD with an owner) or (official gov image on a gov.in/nic.in host), or any 🟢 with a reject flag or on a social item; checked independently of rights.py.
 - Vision rubric kept strict (user decision): context yield stays low by design.
@@ -98,7 +103,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 77 passed (new tests/test_eval.py: false-green audit, native-script place checks, percentile, summary flags failures, non-news gate) · eval (Gemini, 3 parallel): all 6 must-pass ✅ — 0 false greens, rejection reasons 100%, trap caught ("Dated 2016…"), empty + recipe 0 visuals no crash, Surat/Chalthan extracted in all 5 languages (100% accuracy each), p50 23 s, p95 29 s · UI AppTest: Metrics tab + start-screen expander render, 0 exceptions
+pytest: 86 passed (new: lenient gate protest/weather pass + recipe blocks, Run anyway skips gate, trust formula/order/flags/age, storyboard trust tie-break, rights.apply sets trust) · kr_market_fire 11.5 s 🔵1 🟡4 ❌17 with trust notes · UI AppTest: recipe → gate warning + Run anyway → full run (11 visuals), trust captions on cards, 0 exceptions · eval: all must-pass ✅, 5 languages 100% extraction, p50 14 s, p95 30 s (Tamil case 30.2 s with 3 cases in parallel)
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)

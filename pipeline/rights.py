@@ -230,4 +230,6 @@ def apply(c, incident=None):
     label, reason, credit = assign_label(c, incident)
     c.label, c.label_reason, c.credit_line = label, reason, credit
     c.reject_reason = reason if label == REJECTED else ""
+    from . import score  # trust depends on the label (rights confidence), so recompute with every label
+    score.apply(c)
     return c

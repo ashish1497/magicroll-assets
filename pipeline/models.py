@@ -65,6 +65,7 @@ class Candidate:
     label_reason: str = ""
     credit_line: str = ""
     trust_score: Optional[int] = None
+    trust_note: str = ""  # one-line explanation of the trust score
     reject_reason: str = ""
     permission: dict = field(default_factory=dict)  # UGC permission record (social posts)
 

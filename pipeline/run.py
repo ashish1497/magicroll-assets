@@ -81,6 +81,24 @@ def extra_context_queries(inc: Incident) -> list:
     return [q for q in dict.fromkeys(out) if q.lower() not in have]
 
 
+NEWS_EVENT_WORDS = ("fire", "blaze", "accident", "crash", "collision", "protest", "rally", "strike", "march",
+                    "weather", "alert", "rain", "flood", "cyclone", "storm", "heat", "earthquake", "landslide",
+                    "crime", "murder", "theft", "robbery", "arrest", "police", "attack", "explosion", "blast",
+                    "collapse", "announcement", "inauguration", "launch", "election", "outage", "traffic", "stampede")
+
+
+def gate_blocks(inc: Incident) -> bool:
+    """Lenient news gate: block only when the model says 'not news' AND nothing in the extraction looks like an
+    event with a place or time. Any location or a recognised event word lets it through."""
+    if str(inc.is_news_incident).lower() != "false":
+        return False
+    loc = inc.location
+    if any([loc.place, loc.area, loc.city, loc.state]) or inc.places:
+        return False
+    text = f"{inc.event_type} {inc.summary_en}".lower()
+    return not any(w in text for w in NEWS_EVENT_WORDS)
+
+
 def _jobs(inc: Incident, sources: list) -> list:
     """(source_name, label_for_trace, callable)"""
     jobs = []
@@ -105,7 +123,9 @@ def _jobs(inc: Incident, sources: list) -> list:
 
 
 def run(script: str, sources: Optional[list] = None,
-        on_step: Optional[Callable[[dict], None]] = None, inject_urls: Optional[list] = None) -> RunResult:
+        on_step: Optional[Callable[[dict], None]] = None, inject_urls: Optional[list] = None,
+        force: bool = False) -> RunResult:
+    """force=True skips the news gate (the editor clicked "Run anyway")."""
     on_step = on_step or (lambda e: None)
     sources = [s for s in (sources or DEFAULT_SOURCES) if s in SOURCE_LABELS]
     t0 = time.time()
@@ -129,10 +149,16 @@ def run(script: str, sources: Optional[list] = None,
     inc, ex_trace = extract(script)
     for e in ex_trace:
         emit(e)
-    if str(inc.is_news_incident).lower() == "false" or not (inc.queries_context or inc.queries_incident):
-        emit({"step": "stop", "ms": 0, "count": 0, "note": "no searchable incident found in the script"})
+    if not force and gate_blocks(inc):
+        emit({"step": "news gate", "ms": 0, "count": 0, "note": "blocked: clearly not a news incident (Run anyway to override)"})
         return RunResult(incident=inc, trace=trace, started_at=started, duration_s=round(time.time() - t0, 1),
-                         coverage={"status": "None", "note": "This doesn't look like a news incident."})
+                         coverage={"status": "None", "gated": True, "note": "This doesn't look like a news incident."})
+    if not (inc.queries_context or inc.queries_incident):
+        emit({"step": "stop", "ms": 0, "count": 0, "note": "no search queries could be made from the script"})
+        return RunResult(incident=inc, trace=trace, started_at=started, duration_s=round(time.time() - t0, 1),
+                         coverage={"status": "None", "note": "No searchable details found in the script."})
+    if force and gate_blocks(inc):
+        emit({"step": "news gate", "ms": 0, "count": 1, "note": "overridden by editor (Run anyway)"})
 
     # 2. sources in parallel
     instagram.start_run()
@@ -258,9 +284,9 @@ def run(script: str, sources: Optional[list] = None,
         rights.apply(c, inc)
         (rejected if c.label == rights.REJECTED else final).append(c)
     # put caught/planted first, then by relevance
-    rejected.sort(key=lambda c: (0 if "predates_incident" in c.flags else 1, -(c.relevance or 0)))
+    rejected.sort(key=lambda c: (0 if "predates_incident" in c.flags else 1, -(c.trust_score or 0)))
     order = {"green": 0, "blue": 1, "yellow": 2}
-    final.sort(key=lambda c: (order.get(c.label, 3), -(c.relevance or 0)))
+    final.sort(key=lambda c: (order.get(c.label, 3), -(c.trust_score or 0)))
     counts = {k: sum(1 for c in final if c.label == k) for k in ("green", "blue", "yellow")}
     emit({"step": "rights labels (rules, not LLM)", "ms": 0, "count": len(final),
           "note": f"🟢 {counts['green']} · 🔵 {counts['blue']} · 🟡 {counts['yellow']} · ❌ {len(rejected)}"})
@@ -342,9 +368,9 @@ def relabel(result: RunResult) -> RunResult:
         permissions.attach(c)
         rights.apply(c, result.incident)
         (rejected if c.label == rights.REJECTED else final).append(c)
-    rejected.sort(key=lambda c: (0 if "predates_incident" in c.flags else 1, -(c.relevance or 0)))
+    rejected.sort(key=lambda c: (0 if "predates_incident" in c.flags else 1, -(c.trust_score or 0)))
     order = {"green": 0, "blue": 1, "yellow": 2}
-    final.sort(key=lambda c: (order.get(c.label, 3), -(c.relevance or 0)))
+    final.sort(key=lambda c: (order.get(c.label, 3), -(c.trust_score or 0)))
     result.final, result.rejected = final, rejected
     for k in ("green", "blue", "yellow"):
         result.coverage[k] = sum(1 for c in final if c.label == k)

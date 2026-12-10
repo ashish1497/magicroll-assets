@@ -14,7 +14,7 @@ def _rank(c, preferred_id=None):
     return (0 if c.category == "incident" else 1,          # incident preferred over context
             LABEL_RANK.get(c.label, 3),                     # then safest label
             0 if c.id == preferred_id else 1,               # then the matcher's pick
-            -(c.relevance or 0))
+            -(c.trust_score or 0))                         # then trust score (spec 5.7)
 
 
 def _visual(c) -> dict:
@@ -72,7 +72,7 @@ def _fill_gaps_with_context(lines: list, cleared: list) -> None:
     used = {l["best"].id for l in lines if l["best"]}
     pool = sorted([c for c in cleared if c.category == "context" and c.label in ("green", "blue")
                    and c.kind == "image" and c.id not in used],
-                  key=lambda c: (LABEL_RANK.get(c.label, 9), -(c.relevance or 0)))
+                  key=lambda c: (LABEL_RANK.get(c.label, 9), -(c.trust_score or 0)))
     for ln in lines:
         if ln["best"] is None and pool:
             ln["best"] = pool.pop(0)
