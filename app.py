@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from pipeline import quality
+from pipeline import quality, voice
 from pipeline import cache, export, llm, permissions, rights, storyboard
 from pipeline.config import FIXTURES_DIR, ROOT, key_status, today_ist
 from pipeline.net import time_tag
@@ -65,9 +65,35 @@ with st.sidebar:
 st.title("MagicRoll · Internet assets agent")
 st.caption("Paste today's script → verified, rights-labelled visuals in about a minute.")
 
+voice_go = False
+if voice.available():  # mic hidden when there is no Gemini key
+    v1, v2 = st.columns([2, 1])
+    with v2:
+        v_lang = st.selectbox("Spoken language", voice.LANGS, key="voice_lang")
+        auto_run = st.toggle("Auto-run after recording", value=False, key="voice_autorun")
+    with v1:
+        rec = st.audio_input("Record the script", key="voice_rec")
+    if rec is not None:
+        audio = rec.getvalue()
+        sig = hashlib.sha1(audio).hexdigest() + v_lang
+        if st.session_state.get("voice_sig") != sig:  # new recording (or new language): transcribe once
+            st.session_state["voice_sig"] = sig
+            with st.spinner("Transcribing…"):
+                tr = voice.transcribe(audio, getattr(rec, "type", "") or "audio/wav", v_lang)
+            st.session_state["voice_result"] = tr
+            if not tr["error"]:
+                st.session_state["script"] = tr["text"]
+                voice_go = bool(auto_run)
+    tr = st.session_state.get("voice_result") or {}
+    if tr.get("error"):
+        st.info(tr["error"])
+
 script = st.text_area("Script (any language)", key="script", height=130,
                       placeholder=f"A story about an incident from today ({today_ist()}).")
-go = st.button("Find visuals", type="primary", disabled=not chosen)
+tr = st.session_state.get("voice_result") or {}
+if tr.get("language") and not tr.get("error") and (script or "").strip() == tr.get("text", "").strip():
+    st.markdown(f'<span class="mr-badge">Detected: {html.escape(tr["language"])}</span>', unsafe_allow_html=True)
+go = st.button("Find visuals", type="primary", disabled=not chosen) or voice_go
 force = bool(st.session_state.pop("force_run", False))
 if force:
     go = True
