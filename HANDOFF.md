@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 15:45 IST  ·  Last commit: 7b683d5 "Approvals + rights receipt: done"
+Last updated: 2026-12-10 15:52 IST  ·  Last commit: see PROGRESS.log last line, "Storyboard: done"
 
 ## Current status
-Phase: 4 work list, item 2 (approvals + rights receipt)  ·  State: done, waiting for approval
-Item 2 done: non-social 🟡 items get Approve / Reject (editor name from sidebar, optional note); Rights receipt tab lists every cleared visual with CSV + JSON export. Folded in: sidebar Newsroom name + Editor name, Proof field on Permission granted, regional drafts always translated from the current English text (stale drafts are hidden).
+Phase: 4 work list, item 3 (Storyboard)  ·  State: done, waiting for approval
+Item 3 done: Storyboard tab (first tab) maps each script line → best cleared visual (incident before context, then 🟢>🔵>approved 🟡), duration (words ÷ 2.5 s), credit line, up to 2 alternates; gap cards offer "use a context visual" and an inline permission request; "Send to MagicRoll editor" is a mock (toast + JSON payload) and is blocked if any line uses an item that is not cleared.
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -13,16 +13,17 @@ Item 2 done: non-social 🟡 items get Approve / Reject (editor name from sideba
 - [x] Phase 3: date check trace step + dated reject reason; commons.from_url inject; fixtures/trap_image_url.txt (2016 Jeevanbheemanagar fire, CC BY-SA 4.0, only catchable by date); fixtures/trap_old_image.txt; fixtures/regional_kannada.txt (Claude translation of kr_market_fire); match.py (one Sonnet call); coverage missing text; DEMO_SAFE (.cache/runs/<sha1>.pkl)
 - [x] Work item 1 UGC permission flow: pipeline/permissions.py (draft_request via Sonnet translation + English template, grant/decline store in .cache/permissions/records.json, event log .cache/permissions/log.jsonl), Candidate.permission field, rights.py social branch (granted → 🔵 + "Courtesy: <name> on <Platform>, used with permission (<permalink>)"; declined → ❌), run.relabel(), Needs review tab panels + Permission log table
 - [x] Work item 2 approvals + receipt: permissions.approve/reject (+grant proof, newsroom param), rights.assign_label editor-decision layer (approved borderline → original 🟢/🔵 "Editor confirmed relevance"; approved other 🟡 → stays 🟡 "Approved for limited news use", counts as cleared; rejected → ❌ "Rejected by editor"; hard rejects never overridable), rights.is_cleared, pipeline/export.py (receipt_rows, to_csv, to_json), app: sidebar Newsroom/Editor, approval_panel, permission_panel with proof + stale-draft guard, Rights receipt tab with 2 download buttons, Decision log table
-- [x] pytest 37 pass
+- [x] Work item 3 Storyboard: pipeline/storyboard.py (build with editor overrides honoured only for cleared items, duration_s, validate, payload), tests/test_storyboard.py (8), app Storyboard tab with alternates "Use", "Reset to automatic pick", gap cards (context picker + permission_panel(prefix)), mock send + payload expander; overrides reset on each new run
+- [x] pytest 45 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
-1. WAIT for "approved" on item 2.
-2. Then work item 3: Storyboard tab: each script line → best visual (use coverage["storyboard"] from match.py; fall back to the highest-label item with script_line_idx == line) → "Send to MagicRoll editor" mock button (st.toast + JSON payload in an expander, nothing sent).
-3. Remaining order: 4 GODL-India → 🔵 + test · 5 README.md · 6 scripts/target_channels.py → gtm/target_channels.csv · 7 Phase 3B lite eval + Metrics tab · 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
-4. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete any test decisions from .cache/permissions after UI tests.
+1. WAIT for "approved" on item 3.
+2. Then work item 4: GODL-India → 🔵 with credit "Photo: <owner>, GODL-India (<license url or https://data.gov.in/government-open-data-license-india>), via <domain>"; normalize_license returns "godl"; add test(s). Check Commons GODL items (e.g. "INS Surat firing rocket.png" from Government of India) move from ❌ to 🔵.
+3. Remaining order: 5 README.md · 6 scripts/target_channels.py → gtm/target_channels.csv · 7 Phase 3B lite eval + Metrics tab · 8 Trust score · 9 Reverse image (SerpAPI, top 5 incident images not on Wikimedia) · 10 Story verification panel (links only).
+4. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
 
 ## How to run
 pip install -r requirements.txt · python smoke_test.py · streamlit run app.py · pytest -q · python eval/run_eval.py
@@ -34,6 +35,9 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Storyboard uses only cleared items (rights.is_cleared). Lines with no cleared visual are sent as explicit gaps (gap: true, visual: null) with a warning; sending is blocked only when a chosen item is not (or no longer) cleared, per user rule.
+- Storyboard ranking: incident > context, then 🟢 > 🔵 > approved 🟡, then the matcher's pick for that line, then relevance. The same visual may be reused on several lines if the editor chooses it.
+- Payload: visual_url = preview image for images; embed_link = landing URL for videos and social posts.
 - Editor decisions share one store (.cache/permissions/records.json keyed by post/landing URL) with statuses granted / declined (social) and approved / rejected (other 🟡). Event log: .cache/permissions/log.jsonl.
 - An approved news-channel / link-only 🟡 stays 🟡 (never upgraded on a risky item, spec hard rule 2) but is "cleared" and appears in the receipt as "Needs review (approved)".
 - Rights receipt = all cleared visuals: 🟢/🔵 by license (approver "auto (license rule)", proof = license URL) + permission grants (proof = editor's Proof field or post link) + editor-approved 🟡.
@@ -69,7 +73,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 37 passed (new: editor approve/reject rules, hard-reject not overridable, regional draft translated from the same English text) · kr_market_fire 4.0 s (🔵1 🟡3 ❌13, receipt 1 row) · UI AppTest on trap: approve borderline → 🔵 0→1, reject → ❌ 13→14, grant with proof → 🔵 2, receipt shows 2 rows + CSV/JSON buttons, newsroom name in draft, 0 exceptions (test decisions deleted afterwards) · eval: not run
+pytest: 45 passed (8 new storyboard tests) · kr_market_fire 11 s (🔵1 🟡3 ❌13); storyboard 4 lines ≈16 s, 3 gaps → "use context visual" fills a gap (2 gaps left), mock send payload OK · trap fixture UI: 4 gap cards each with a permission quick action; grant from the gap card fills line 1 with the 🔵 permission credit; payload marks 3 gaps; 0 exceptions (test decisions deleted) · eval: not run
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)
@@ -82,6 +86,7 @@ pytest: 37 passed (new: editor approve/reject rules, hard-reject not overridable
 - pipeline/match.py: script-line matching (Sonnet)
 - pipeline/permissions.py: permission drafts + editor decisions (grant/decline/approve/reject) + log
 - pipeline/export.py: rights receipt rows, CSV, JSON
+- pipeline/storyboard.py: per-line best cleared visual, alternates, validation, mock payload
 - pipeline/run.py: orchestration, pre-filter, vision cap, labels, coverage, trace
 - tests/: test_dates.py, test_rights.py
 - fixtures/: kr_market_fire.txt, today_1.txt (Surat), others empty

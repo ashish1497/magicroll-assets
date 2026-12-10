@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from pipeline import cache, export, permissions
+from pipeline import cache, export, permissions, rights, storyboard
 from pipeline.config import FIXTURES_DIR, key_status, today_ist
 from pipeline.net import time_tag
 from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, relabel, run, save_good_run
@@ -90,6 +90,8 @@ if go:
                           state="complete", expanded=False)
         st.session_state["result"] = result
         st.session_state["replayed"] = replayed
+        st.session_state["sb_overrides"] = {}
+        st.session_state.pop("sb_payload", None)
 
 res = st.session_state.get("result")
 if not res:
@@ -174,8 +176,9 @@ def grid(items, empty_msg, prefix):
 
 
 # ---------------------------------------------------------------- tabs
-t_final, t_review, t_rej, t_receipt, t_how = st.tabs(
-    ["Final list", f"Needs review ({len(review)})", f"Rejected ({len(rejected)})", "Rights receipt", "How it works"])
+t_story, t_final, t_review, t_rej, t_receipt, t_how = st.tabs(
+    ["Storyboard", "Final list", f"Needs review ({len(review)})", f"Rejected ({len(rejected)})", "Rights receipt",
+     "How it works"])
 
 with t_final:
     st.markdown("These are the visuals I will use to create the video for this story.")
@@ -193,10 +196,10 @@ def _decide(fn, c, msg, **kw):
     st.rerun()
 
 
-def permission_panel(c):
+def permission_panel(c, prefix=""):
     """Draft a permission request (never sent automatically), then record the owner's answer."""
-    k = hashlib.sha1(c.landing_url.encode("utf-8")).hexdigest()[:10]
-    with st.expander("Request permission", expanded=False):
+    k = prefix + hashlib.sha1(c.landing_url.encode("utf-8")).hexdigest()[:10]
+    with st.expander("Request permission", expanded=bool(prefix)):
         credit_name = st.text_input("Creator name or handle, as it should appear in the credit", key=f"pc_{k}",
                                     placeholder="@handle")
         sig = (newsroom.strip(), credit_name.strip(), inc.summary_en, inc.language)
@@ -311,3 +314,78 @@ with t_how:
     st.write({"context": inc.queries_context, "incident": inc.queries_incident, "hashtags": inc.hashtags})
     st.caption("Level reached: L3 Verify (date check catches old/planted images, AI-suspected flag, "
                "regional-language scripts, script-line matching, coverage meter).")
+
+
+# ---------------------------------------------------------------- storyboard
+def sb_visual(c, small=False):
+    if c.kind == "social_post" or not c.preview_url:
+        link_card(c)
+    else:
+        st.image(c.preview_url, width="stretch")
+        if c.kind == "video":
+            st.caption("▶ video (embed)")
+
+
+with t_story:
+    ov = st.session_state.setdefault("sb_overrides", {})
+    lines = storyboard.build(res, ov)
+    cleared_ctx = [c for c in final if rights.is_cleared(c) and c.category == "context"]
+    pending_social = [c for c in final if c.kind == "social_post" and c.label == "yellow" and not rights.is_cleared(c)]
+    gaps = sum(1 for ln in lines if ln["best"] is None)
+    total = sum(ln["duration_s"] for ln in lines)
+    st.caption(f"{len(lines)} script lines · about {total:.0f} s of video · {gaps} line(s) without a cleared visual. "
+               "Only cleared visuals are used: 🟢, 🔵, or 🟡 approved by an editor or with permission.")
+    if not lines:
+        st.info("No script lines to storyboard.")
+    for ln in lines:
+        i = ln["idx"]
+        with st.container(border=True):
+            left, right = st.columns([2, 3])
+            with left:
+                st.markdown(f"**Line {i + 1}** · about {ln['duration_s']:.1f} s")
+                st.write(ln["text"])
+                if ln["override"]:
+                    if st.button("Reset to automatic pick", key=f"sbreset_{i}"):
+                        ov.pop(i, None)
+                        st.rerun()
+            with right:
+                b = ln["best"]
+                if b:
+                    v1, v2 = st.columns([2, 3])
+                    with v1:
+                        sb_visual(b)
+                    with v2:
+                        st.markdown(PILL.get(b.label, "") + f" · {b.category}")
+                        st.caption((b.description or b.title)[:110])
+                        st.code(b.credit_line, language=None, wrap_lines=True)
+                    for j, a in enumerate(ln["alternates"]):
+                        c1, c2 = st.columns([4, 1])
+                        c1.caption(f"Alternate {j + 1}: {PILL.get(a.label, '')} {(a.description or a.title)[:80]}")
+                        if c2.button("Use", key=f"sbalt_{i}_{j}"):
+                            ov[i] = a.id
+                            st.rerun()
+                else:
+                    st.warning("No cleared visual for this line yet.")
+                    if cleared_ctx:
+                        opts = {f"{PILL.get(c.label, '')} {(c.description or c.title)[:70]}": c.id for c in cleared_ctx}
+                        pick = st.selectbox("Use a context visual", list(opts), key=f"sbctx_{i}")
+                        if st.button("Use this context visual", key=f"sbuse_{i}"):
+                            ov[i] = opts[pick]
+                            st.rerun()
+                    else:
+                        st.caption("No cleared context visual is available either.")
+                    if pending_social:
+                        popts = {f"{p.platform.title()} · {(p.title or p.landing_url)[:60]}": p for p in pending_social}
+                        ppick = st.selectbox("Or request permission on a 🟡 post", list(popts), key=f"sbsoc_{i}")
+                        permission_panel(popts[ppick], prefix=f"sb{i}_")
+    problems = storyboard.validate(lines, res)
+    if problems:
+        st.error("Sending is blocked: " + " ".join(problems))
+    if gaps and not problems:
+        st.caption(f":orange[{gaps} line(s) have no visual; they will be sent as gaps for the editor to fill.]")
+    if st.button("Send to MagicRoll editor", type="primary", disabled=bool(problems) or not lines):
+        st.session_state["sb_payload"] = storyboard.payload(lines, res, newsroom)
+        st.toast("Sent to MagicRoll editor (mock). Nothing left this machine.")
+    if st.session_state.get("sb_payload"):
+        with st.expander("Payload sent to MagicRoll editor (mock)", expanded=True):
+            st.json(st.session_state["sb_payload"])

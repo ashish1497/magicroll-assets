@@ -1,0 +1,60 @@
+from pipeline.models import Candidate, Incident, RunResult
+from pipeline.storyboard import build, duration_s, payload, validate
+
+
+def C(id, label, category="context", line=0, kind="image", status=None, rel=7):
+    return Candidate(id=id, kind=kind, category=category, source="commons", label=label, script_line_idx=line,
+                     relevance=rel, preview_url=f"https://x/{id}.jpg", landing_url=f"https://x/{id}",
+                     credit_line=f"credit {id}", permission={"status": status} if status else {})
+
+
+def R(items):
+    inc = Incident(script_lines=["One two three four five.", "Second line here.", "Third line."])
+    return RunResult(incident=inc, final=items)
+
+
+def test_duration_words_over_2_5():
+    assert duration_s("one two three four five") == 2.0
+
+
+def test_incident_preferred_over_context():
+    r = R([C("ctx", "green", "context", 0), C("inc", "blue", "incident", 0)])
+    assert build(r)[0]["best"].id == "inc"
+
+
+def test_uncleared_yellow_never_used():
+    r = R([C("y", "yellow", "incident", 0)])
+    assert build(r)[0]["best"] is None
+
+
+def test_approved_yellow_is_used():
+    r = R([C("y", "yellow", "incident", 0, status="approved")])
+    assert build(r)[0]["best"].id == "y"
+
+
+def test_alternates_max_two():
+    r = R([C(f"c{i}", "blue", "context", 1) for i in range(5)])
+    ln = build(r)[1]
+    assert ln["best"] is not None and len(ln["alternates"]) == 2
+
+
+def test_override_only_if_cleared():
+    r = R([C("ok", "green", "context", 2), C("y", "yellow", "context", 0)])
+    assert build(r, {1: "ok"})[1]["best"].id == "ok"
+    assert build(r, {1: "y"})[1]["best"] is None
+
+
+def test_validate_blocks_item_that_lost_clearance():
+    item = C("g", "green", "context", 0)
+    r = R([item])
+    lines = build(r)
+    assert validate(lines, r) == []
+    item.label = "rejected"           # e.g. editor rejected it after the storyboard was built
+    assert validate(lines, r)
+
+
+def test_payload_shape():
+    r = R([C("g", "green", "context", 0)])
+    p = payload(build(r), r, "Namma News")
+    assert p["lines"][0]["visual"]["credit_line"] == "credit g" and p["lines"][1]["gap"] is True
+    assert p["total_duration_s"] > 0
