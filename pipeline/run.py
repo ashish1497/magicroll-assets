@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FutTimeout
 from typing import Callable, Optional
 
-from . import permissions, rights
+from . import permissions, reverse, rights
 from .config import MAX_WORKERS, now_ist
 from .extract import extract
 from .match import match
@@ -273,6 +273,12 @@ def run(script: str, sources: Optional[list] = None,
     emit({"step": f"vision check ({resolve_model(MODEL_FAST)})", "ms": int((time.time() - t_v) * 1000), "count": len(to_check),
           "note": f"{vdone} done, {vfail} failed, {len(timed_out)} unchecked at deadline; "
                   f"{len(unchecked)} lower-ranked images skipped (cap {VISION_CAP})"})
+
+    # 5b. reverse image "seen before?" on top incident images not on Wikimedia (never social)
+    t_r = time.time()
+    rv = reverse.check([c for c in kept if c not in unchecked], inc.incident_date)
+    emit({"step": "seen-before check (SerpAPI Lens)", "ms": int((time.time() - t_r) * 1000), "count": rv["checked"],
+          "note": rv["error"] or f"Seen-before check: {rv['checked']} images checked, {rv['seen']} seen before"})
 
     # 6. rights labels. Evaluated = vision-checked images + social/page items + date-flagged.
     evaluated = [c for c in kept if c not in unchecked]

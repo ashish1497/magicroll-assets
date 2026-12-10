@@ -66,6 +66,7 @@ class Candidate:
     credit_line: str = ""
     trust_score: Optional[int] = None
     trust_note: str = ""  # one-line explanation of the trust score
+    seen_before: dict = field(default_factory=dict)  # reverse-image evidence {domain, link, why}
     reject_reason: str = ""
     permission: dict = field(default_factory=dict)  # UGC permission record (social posts)
 

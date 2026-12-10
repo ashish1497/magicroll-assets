@@ -1,9 +1,9 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 18:15 IST  ·  Last commit: 13a7c27 "Lenient gate + trust score: done"
+Last updated: 2026-12-10 18:50 IST  ·  Last commit: see PROGRESS.log last line, "Reverse image + social trust cap: done"
 
 ## Current status
-Phase: 4 work list, news-gate fixes + item 8 (trust score)  ·  State: done, waiting for approval
-Eval after changes: all 6 must-pass ✅, p50 14 s, p95 30 s (Gemini fallback; Anthropic key still 401).
+Phase: 4 work list, item 9 (reverse image) + trust fix A  ·  State: done, waiting for approval
+Remaining after approval: item 10 story verification, item 11 Re-check button (user's message was cut off after "plus a line like \"2 new" — confirm the rest of item 11 and any later items).
 
 ## Done (cumulative)
 - [x] Phase 0: setup + smoke test (all 7 services ✅; Meta long-lived token, expires ~2027-02-08)
@@ -28,17 +28,19 @@ Eval after changes: all 6 must-pass ✅, p50 14 s, p95 30 s (Gemini fallback; An
 - [x] Lenient news gate: prompt says true for any event/announcement with a place or time, false only for recipes, poems, lyrics, code, ads, chat; queries always filled. run.gate_blocks blocks only if the model says not-news AND there is no location and no event word. Blocked runs show "This doesn't look like a news incident" + a "Run anyway" button (run(force=True), traced "overridden by editor"). Live check: protest and IMD weather alert pass; recipe and poem blocked.
 - [x] Extraction writes place names in standard English map spelling (Tamil eval had given "Salthan" for Chalthan). Extraction cache key now extract-v4.
 - [x] Item 8 trust score: pipeline/score.py (spec 5.7: 0.35 relevance + 0.25 recency + 0.20 authenticity + 0.20 rights confidence; one-line note), computed inside rights.apply so it updates with every label change; shown on every card with a tooltip; sorts Final list sections, Needs review, Rejected (trap stays first) and run/relabel order; storyboard tie-break and context gap fill use trust. Never changes a label.
-- [x] pytest 86 pass
+- [x] Fix A: unverified social posts (never image-checked) capped at trust 50, note starts "unverified social post (not image-checked)"; after Permission granted the cap stays and the note adds "permission on file".
+- [x] Item 9 reverse image: pipeline/reverse.py. SerpAPI Google Lens type=exact_matches on the top 5 incident images (by relevance) not hosted on Wikimedia/Wikipedia; never instagram/exa_social/social_post. An exact match on a BLOCK_DOMAINS site, or on a page dated before the incident (Lens dates like "Today", "3 days ago", "Feb 2, 2025" parsed), sets seen_before + evidence {domain, link, why}; rights rejects with "Seen before: appeared earlier at <domain> (<why>). Evidence: <link>". The item's own page is ignored (same URL), but the same thumbnail on another YouTube video counts. Cached per image URL forever. Trace: "Seen-before check: N images checked, M seen before".
+- [x] pytest 96 pass
 
 ## In progress
 - Nothing half-built.
 
 ## Next step (exact)
 1. WAIT for "approved".
-2. Then item 9: Reverse image via SerpAPI Google Lens on the top 5 incident images not hosted on Wikimedia (Lens cannot fetch upload.wikimedia.org); if the earliest match predates the incident → seen_before flag (rights.py already rejects it) and show matches as links.
-3. Then item 10: Story verification panel (links only, never used as visuals).
-4. Re-run python eval/run_eval.py after pipeline changes (translations reused from eval/cases/).
-5. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit "<item>: done", short report, STOP. Never send messages automatically; new hashtags only via the quota guard. Delete test decisions from .cache/permissions after UI tests.
+2. Item 10 story verification panel: Exa search (no domain filter, published today IST) for the incident → "Story confirmed by N reports today" + up to 5 links (title, outlet, time); links only, never visuals. 0 reports → "Not yet confirmed by news outlets. Verify before publishing."
+3. Item 11 "Re-check" button: re-run same script bypassing the search cache, keeping the vision cache; "New" badge on items not in the previous run; a summary line ("2 new …"). The user's message was cut off here: ask for the rest before finishing item 11.
+4. Re-run python eval/run_eval.py after pipeline changes.
+5. Rules: one item at a time; after each: pytest + kr_market_fire run, HANDOFF + PROGRESS, commit, short report, STOP. Never send messages automatically; new hashtags only via the quota guard; never send social media to Lens. Delete test decisions from .cache/permissions after UI tests.
 
 ## How to run
 pip install -r requirements.txt · python smoke_test.py · streamlit run app.py · pytest -q · python eval/run_eval.py
@@ -50,6 +52,8 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- Reverse image uses Lens exact_matches, not visual_matches: visual matches gave 3/5 false "seen before" on KR (e.g. a different cold-wave story on news18); exact matches gave 1 real catch (thumbnail reused from a Feb 2025 YouTube video).
+- An exact match on a news/agency domain rejects even if dated today (it may be their footage); conservative by design.
 - Trust recency follows spec 5.7 literally (1.0 today, then 0.7 ≤7 days, 0.5 ≤1 year, 0.3 older, 0.4 unknown), so archival context photos score lower than same-day posts; relevance not vision-checked (social posts) counts as 0.5. Within each section items sort by trust; Final list across labels still orders green → blue → yellow in run results, the app sections sort by trust only.
 - "Run anyway" bypasses only the news gate; rights, date and vision checks still apply.
 - Eval latency is measured with 3 cases in parallel (shared Gemini/API rate), so single-run latency is a little lower. Edge cases are excluded from p50/p95.
@@ -103,7 +107,7 @@ Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline 
 - Hashtag quota: 10/30 used by 15:24 (extraction produced new tags each run). Fixed: extraction cached per script for 6 h. Eval (3B) must reuse cached extractions and skip Instagram for translations.
 
 ## Test status
-pytest: 86 passed (new: lenient gate protest/weather pass + recipe blocks, Run anyway skips gate, trust formula/order/flags/age, storyboard trust tie-break, rights.apply sets trust) · kr_market_fire 11.5 s 🔵1 🟡4 ❌17 with trust notes · UI AppTest: recipe → gate warning + Run anyway → full run (11 visuals), trust captions on cards, 0 exceptions · eval: all must-pass ✅, 5 languages 100% extraction, p50 14 s, p95 30 s (Tamil case 30.2 s with 3 cases in parallel)
+pytest: 96 passed (new tests/test_reverse.py: eligibility, top-5 pick, agency match → reject with evidence, older page, relative dates, own page vs other video, social never sent to Lens, social trust cap 50 + permission on file) · kr_market_fire 16.2 s 🔵1 🟡2 ❌17, seen-before 5 checked / 1 caught (10.1 s cold, cached after) · today_1 11.0 s, 2 checked / 0 seen · UI AppTest 0 exceptions · eval: not re-run this item
 
 ## Files map
 - app.py: Streamlit UI (Final list, Needs review, Rejected, How it works)

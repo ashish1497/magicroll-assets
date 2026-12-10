@@ -19,3 +19,4 @@
 2026-12-10 17:14 IST | 4.13c | sidebar model note now updated after the run | 29c285e
 2026-12-10 17:45 IST | 4.7 | lite eval 9 cases + Metrics tab + non-news gate; all must-pass ✅, p50 23 s p95 29 s; pytest 77 | d952805
 2026-12-10 18:15 IST | 4.8 | lenient news gate + Run anyway; English place spellings; trust score (spec 5.7) on cards/sorting/storyboard; eval all ✅ p50 14 s p95 30 s; pytest 86 | 13a7c27
+2026-12-10 18:50 IST | 4.9 | reverse image (Lens exact matches, top 5 non-Wikimedia incident images, cached) + social trust cap 50; pytest 96; KR 16.2 s, 1 seen-before caught | pending

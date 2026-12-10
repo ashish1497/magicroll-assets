@@ -147,6 +147,9 @@ def _assign(c, incident=None):
             if f == "predates_incident" and (c.taken_at or c.posted_at):
                 d = (c.taken_at or c.posted_at)[:10]
                 reason += f" Dated {d}, the incident is {getattr(incident, 'incident_date', '') or 'today'}."
+            sb = getattr(c, "seen_before", None) or {}
+            if f == "seen_before" and sb.get("domain"):
+                reason = f"Seen before: appeared earlier at {sb['domain']} ({sb.get('why', '')}). Evidence: {sb.get('link', '')}"
             if f == "ai_suspected" and c.label_reason:
                 reason += f" ({c.label_reason})"
             return REJECTED, reason, ""

@@ -46,12 +46,26 @@ def _rights(c) -> tuple[float, str]:
     return conf, word
 
 
+SOCIAL_CAP = 50
+
+
+def is_unverified_social(c) -> bool:
+    return (c.kind == "social_post" or c.source in ("instagram", "exa_social")) and c.relevance is None
+
+
 def trust(c, today: str = "") -> tuple[int, str]:
     today = today or today_ist()
     parts = {"relevance": _relevance(c), "recency": _recency(c, today),
              "authenticity": _authenticity(c), "rights": _rights(c)}
     score = round(100 * sum(W[k] * v for k, (v, _) in parts.items()))
-    return score, " · ".join(txt for _, txt in parts.values())
+    texts = [txt for _, txt in parts.values()]
+    if is_unverified_social(c):
+        # never image-checked (we never download social media): cap, even after permission is granted
+        score = min(score, SOCIAL_CAP)
+        texts[0] = "unverified social post (not image-checked)"
+        if ((getattr(c, "permission", None) or {}).get("status")) == "granted":
+            texts.append("permission on file")
+    return score, " · ".join(texts)
 
 
 def apply(c, today: str = "") -> None:

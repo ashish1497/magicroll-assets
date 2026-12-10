@@ -34,7 +34,7 @@ def test_rights_confidence_order():
 
 
 def test_unchecked_relevance_midpoint():
-    assert "not vision-checked" in trust(C(relevance=None, kind="social_post"), TODAY)[1]
+    assert "not vision-checked" in trust(C(relevance=None), TODAY)[1]  # non-social image (social: see test_reverse)
 
 
 def test_storyboard_prefers_higher_trust_on_tie():
