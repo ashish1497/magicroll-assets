@@ -66,12 +66,6 @@ st.caption("Paste today's script → verified, rights-labelled visuals in about 
 
 script = st.text_area("Script (any language)", key="script", height=130,
                       placeholder=f"A story about an incident from today ({today_ist()}).")
-with st.expander("Debug: inject image URL (plant an old photo to test verification)"):
-    trap = FIXTURES_DIR / "trap_image_url.txt"
-    if trap.exists() and st.button("Use the trap image"):
-        st.session_state["inject"] = trap.read_text(encoding="utf-8").strip()
-    inject = st.text_input("Wikimedia Commons file URL", key="inject",
-                           help="Planted as an incident visual. An old photo must land in Rejected.")
 go = st.button("Find visuals", type="primary", disabled=not chosen)
 force = bool(st.session_state.pop("force_run", False))
 if force:
@@ -84,8 +78,7 @@ if go:
         with st.status("Finding visuals…", expanded=True) as status:
             def on_step(e):
                 st.write(f"**{e['step']}** · {e['ms'] / 1000:.1f}s · {e['count']} · {e['note']}")
-            result = run(script, sources=chosen, on_step=on_step,
-                         inject_urls=[inject] if (inject or "").strip() else None, force=force)
+            result = run(script, sources=chosen, on_step=on_step, force=force)
             replayed = False
             if result.final:
                 save_good_run(script, result)

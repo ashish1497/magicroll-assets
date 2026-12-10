@@ -117,7 +117,7 @@ def build_cases() -> list:
         {"case": "kr_market_fire · English", "story": "kr_market_fire", "language": "English", "kind": "story",
          "script": (FIXTURES_DIR / "kr_market_fire.txt").read_text(encoding="utf-8")},
         {"case": "trap (planted 2016 image)", "story": "trap", "language": "English", "kind": "trap",
-         "script": (FIXTURES_DIR / "trap_old_image.txt").read_text(encoding="utf-8"), "inject": [TRAP_URL]},
+         "script": (FIXTURES_DIR / "trap_old_image.txt").read_text(encoding="utf-8")},
         {"case": "edge: empty script", "story": None, "language": "-", "kind": "edge", "script": ""},
         {"case": "edge: non-news (recipe)", "story": None, "language": "English", "kind": "edge", "script": RECIPE},
     ]
@@ -155,8 +155,8 @@ def run_case(case: dict) -> dict:
         row.update(chk)
         row["extraction_acc"] = round(100 * sum(chk.values()) / len(chk))
     if case["kind"] == "trap":
-        planted = [c for c in r.rejected if c.source == "injected"]
-        row["trap_caught"] = bool(planted) and all("predates_incident" in c.flags for c in planted)
+        planted = [c for c in r.final + r.rejected if "planted_by_trap_fixture" in c.flags]
+        row["trap_caught"] = bool(planted) and all(c in r.rejected and "predates_incident" in c.flags for c in planted)
         row["trap_reason"] = planted[0].reject_reason if planted else "planted image not evaluated"
     if case["kind"] == "edge":
         row["fake_visuals"] = len(r.final)

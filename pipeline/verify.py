@@ -47,21 +47,53 @@ def on_story(c, inc) -> bool:
     return any(w in text for w in place) and any(w in text for w in event)
 
 
+META_LABELS = {"commons": ("Commons DateTimeOriginal", "Commons upload timestamp"),
+               "injected": ("Commons DateTimeOriginal", "Commons upload timestamp"),
+               "openverse": ("taken date", "Openverse index date"),
+               "youtube": ("recorded date", "YouTube publishedAt"),
+               "exa_official": ("image date", "page publish date")}
+
+
+def add_check(c, name: str) -> None:
+    checks = getattr(c, "checks", None)
+    if checks is None:
+        c.checks = checks = []
+    if name not in checks:
+        checks.append(name)
+
+
+def add_evidence(c, check: str, date: str, detail: str = "", link: str = "") -> None:
+    ev = getattr(c, "evidence", None)
+    if ev is None:
+        c.evidence = ev = []
+    ev.append({"check": check, "date": date, "detail": detail, "link": link})
+
+
+def earliest_evidence(c) -> dict:
+    ev = [e for e in (getattr(c, "evidence", None) or []) if e.get("date")]
+    return min(ev, key=lambda e: e["date"]) if ev else {}
+
+
 def date_check(c, inc) -> None:
-    """Incident visuals dated before the incident date are flagged (planted / reused)."""
-    if c.category != "incident":
+    """Metadata backdate check, run on EVERY image candidate (social posts have no media we read).
+    Records the dates as evidence; flags only INCIDENT visuals whose earliest date predates the incident
+    (context visuals are archival by nature)."""
+    if c.kind == "social_post" or c.source in ("instagram", "exa_social"):
         return
-    for ts in (c.taken_at, c.posted_at):
+    add_check(c, "metadata")
+    taken_lbl, posted_lbl = META_LABELS.get(c.source, ("taken date", "published date"))
+    for lbl, ts in ((taken_lbl, c.taken_at), (posted_lbl, c.posted_at)):
         if not ts:
             continue
         try:
             d = datetime.fromisoformat(ts).astimezone(IST).date().isoformat()
         except Exception:
             continue
-        if inc.incident_date and d < inc.incident_date:
-            if "predates_incident" not in c.flags:
-                c.flags.append("predates_incident")
-            return
+        add_evidence(c, "metadata", d, lbl, c.landing_url)
+    first = earliest_evidence(c)
+    if c.category == "incident" and first and inc.incident_date and first["date"] < inc.incident_date:
+        if "predates_incident" not in c.flags:
+            c.flags.append("predates_incident")
 
 
 VISION_SYSTEM = """You check one image for a newsroom. Story: {summary}
@@ -73,7 +105,9 @@ Return ONLY JSON: {{"relevance": 0-10 (how well this image fits the story or its
 "watermark_text": "",
 "ai_suspected": true/false (signs of AI generation or heavy manipulation),
 "ai_reason": "",
-"clarity": 0-10}}
+"clarity": 0-10,
+"looks_older": true/false (signage, vehicles, clothing, weather or season suggest an older or different event),
+"older_reason": "<= 12 words, only if looks_older"}}
 Relevance guide: 8-10 shows the exact place/event; 6-7 clearly shows the same kind of place or a key object
 (e.g. fire tender, the city's market); 0-5 unrelated or generic."""
 
@@ -102,7 +136,7 @@ def vision_check(c, inc) -> dict:
     if not can_fetch(c):
         return {"error": "no fetchable image"}
     inc_hash = "|".join([inc.event_type, inc.location.city, inc.location.area, inc.incident_date]).lower()
-    vkey = cache.make_key("vision", {"url": c.preview_url, "inc": inc_hash})
+    vkey = cache.make_key("vision", {"url": c.preview_url, "inc": inc_hash, "v": 2})  # v2: looks_older
     data = cache.get(vkey, ttl_s=None, ns="vision")
     if isinstance(data, dict):
         _apply_vision(c, data)
@@ -129,6 +163,9 @@ def vision_check(c, inc) -> dict:
 
 
 def _apply_vision(c, data: dict) -> None:
+    add_check(c, "vision")
+    if data.get("looks_older"):
+        c.vision_note = str(data.get("older_reason") or "details suggest an older or different event")[:100]
     try:
         c.relevance = float(data.get("relevance", 0))
     except Exception:

@@ -67,6 +67,9 @@ class Candidate:
     trust_score: Optional[int] = None
     trust_note: str = ""  # one-line explanation of the trust score
     seen_before: dict = field(default_factory=dict)  # reverse-image evidence {domain, link, why}
+    checks: list = field(default_factory=list)  # backdate/reuse checks that ran: metadata | lens | vision
+    evidence: list = field(default_factory=list)  # dated evidence [{check, date, detail, link}]
+    vision_note: str = ""  # vision hint "may be an older or different event" (reason only, never rejects)
     reject_reason: str = ""
     permission: dict = field(default_factory=dict)  # UGC permission record (social posts)
 

@@ -28,7 +28,7 @@ def _to_candidate(p: dict, category: str):
     )
 
 
-def from_url(url: str, category: str = "incident"):
+def from_url(url: str, category: str = "incident", as_search_result: bool = False):
     """Debug 'inject image URL': a Commons file page or upload URL -> Candidate (planted as an incident visual)."""
     try:
         from urllib.parse import unquote
@@ -42,8 +42,9 @@ def from_url(url: str, category: str = "incident"):
         for p in ((data.get("query") or {}).get("pages") or {}).values():
             c = _to_candidate(p, category)
             if c:
-                c.source = "injected"
-                c.id = "injected:" + c.id
+                if not as_search_result:
+                    c.source = "injected"
+                    c.id = "injected:" + c.id
                 return c
     except Exception as e:
         log.warning("inject failed: %s", e)

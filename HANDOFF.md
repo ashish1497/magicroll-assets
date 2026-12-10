@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 20:30 IST  ·  Last commit: "demo_cache: sanitized DEMO_SAFE runs" (NOT pushed yet)
+Last updated: 2026-12-10 IST  ·  Branch ui-v2 (worktree ../magicroll-ui-v2, port 8503). NOT merged, NOT pushed
 
 ## Current status
 Mentor checkpoint, 2026-12-10 19:40 IST. Demo-ready: themed UI (ui_theme.py + .streamlit/config.toml), cache warm for kr_market_fire, today_1, regional_kannada, trap (each ~3 s warm). App runs with `streamlit run app.py` (http://localhost:8501). Gemini fallback active (Anthropic key 401).
@@ -57,6 +57,8 @@ Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · tok
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
 
 ## Key decisions and deviations from BUILD_SPEC
+- ui-v2 STEP 1 (automatic backdate check): the manual "inject image URL" field is gone. Every image candidate (not social posts) gets checks: metadata (Commons DateTimeOriginal + upload timestamp, Openverse dates, YouTube publishedAt, official page publish date), Lens exact-match earliest date (top 5 incident images), and a vision "looks older/different event" hint (vision cache key v2). Any incident visual whose earliest dated evidence predates the incident → "Caught: old image reused. Earliest evidence: <date> (<source>)". The vision hint is a reason line only, on incident visuals only, and never rejects by itself. Running fixtures/trap_old_image.txt plants the 2016 Commons photo as a normal search result (trace: "test image planted by trap fixture"); eval's trap check uses that. run(inject_urls=...) stays as a code-only API.
+- Worktree setup: MAGICROLL_ENV_FILE points at the main checkout's .env (no key copies); INSTAGRAM_CACHED_ONLY=1 forces Instagram cached-only for the whole process; the worktree .cache is a copy with access tokens stripped.
 - Instagram hashtag quota reached the 22/30 hard stop during the 2026-12-10 local UI test (a pasted trap script differed slightly from the fixture, so it was re-extracted). Instagram is cached-only until older hashtags age out of the 7-day window. Use the sidebar fixture loader for demos.
 - Theme cards show social posts as link cards only (user instruction "media never rendered"), replacing the Instagram oEmbed iframe; the post stays embed-or-link per spec.
 - Story check excludes social, YouTube, Reddit, LinkedIn and Wikipedia (not news reports) even though the user asked for "no domain filter": there is no include filter, only these exclusions. Matching is stricter than on_story: the first version "confirmed" the fictional KR Market story with a Bengaluru bus accident and a Pune market fire.

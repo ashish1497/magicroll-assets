@@ -99,6 +99,18 @@ def gate_blocks(inc: Incident) -> bool:
     return not any(w in text for w in NEWS_EVENT_WORDS)
 
 
+def trap_url_for(script: str) -> str:
+    """The trap image URL when the script is fixtures/trap_old_image.txt (whitespace-insensitive), else ''."""
+    from .config import FIXTURES_DIR
+    try:
+        trap_script = (FIXTURES_DIR / "trap_old_image.txt").read_text(encoding="utf-8")
+        url = (FIXTURES_DIR / "trap_image_url.txt").read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    norm = lambda s: " ".join((s or "").split())  # noqa: E731
+    return url if norm(script) == norm(trap_script) else ""
+
+
 def _jobs(inc: Incident, sources: list) -> list:
     """(source_name, label_for_trace, callable)"""
     jobs = []
@@ -225,7 +237,18 @@ def run(script: str, sources: Optional[list] = None,
     emit({"step": "pre-filter", "ms": int((time.time() - t_f) * 1000), "count": len(kept),
           "note": f"{raw_total} raw → {len(kept)} kept (dedupe + top {TOP_PER_SOURCE}/source by keyword overlap)"})
 
-    # 3b. debug: planted images (treated as incident visuals; must be caught by verification)
+    # 3a. trap fixture: the known 2016 photo joins the pool AS IF found by search; automatic checks must catch it
+    trap = trap_url_for(script)
+    if trap:
+        t_p = time.time()
+        pc = commons.from_url(trap, "incident", as_search_result=True)
+        if pc:
+            pc.flags.append("planted_by_trap_fixture")  # informational only, never a reject reason
+            kept = [pc] + [c for c in kept if c.landing_url != pc.landing_url]
+        emit({"step": "trap fixture", "ms": int((time.time() - t_p) * 1000), "count": 1 if pc else 0,
+              "note": "test image planted by trap fixture" if pc else "trap image could not be loaded"})
+
+    # 3b. API/eval only (no UI field): planted images treated as incident visuals
     if inject_urls:
         t_i = time.time()
         planted = [c for c in (commons.from_url(u, "incident") for u in inject_urls if u.strip()) if c]
@@ -238,9 +261,11 @@ def run(script: str, sources: Optional[list] = None,
     for c in kept:
         date_check(c, inc)
     caught = [c for c in kept if "predates_incident" in c.flags]
-    emit({"step": "date check (rules)", "ms": 0, "count": len(caught),
-          "note": f"{len(caught)} incident visual(s) dated before {inc.incident_date}" if caught
-          else "no incident visual predates the incident"})
+    meta_n = sum(1 for c in kept if "metadata" in (getattr(c, "checks", None) or []))
+    emit({"step": "backdate check: metadata", "ms": 0, "count": len(caught),
+          "note": f"{meta_n} image(s) checked (Commons DateTimeOriginal + upload, YouTube publishedAt, page dates); "
+                  + (f"{len(caught)} incident visual(s) dated before {inc.incident_date}" if caught
+                     else "no incident visual predates the incident")})
 
     # 5. vision check: incident images first, then context round-robin across sources, cap VISION_CAP
     imgs = [c for c in kept if c.preview_url and c.kind != "social_post" and "predates_incident" not in c.flags]

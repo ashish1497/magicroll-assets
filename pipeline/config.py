@@ -7,7 +7,8 @@ from zoneinfo import ZoneInfo
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
-ENV_PATH = ROOT / ".env"
+# MAGICROLL_ENV_FILE lets a git worktree use the main checkout's .env without copying keys around
+ENV_PATH = Path(os.getenv("MAGICROLL_ENV_FILE") or (ROOT / ".env"))
 CACHE_DIR = ROOT / ".cache"
 FIXTURES_DIR = ROOT / "fixtures"
 

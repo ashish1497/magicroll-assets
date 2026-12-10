@@ -69,7 +69,7 @@ def evaluate(c, matches: list, incident_date: str) -> dict:
             return {"domain": h, "link": link, "why": f"agency/news site ({blocked})"}
         d = match_date(m.get("date"), incident_date) if incident_date else ""
         if d and d < incident_date:
-            return {"domain": h, "link": link, "why": f"page dated {d}"}
+            return {"domain": h, "link": link, "why": f"page dated {d}", "date": d}
     return {}
 
 
@@ -92,8 +92,12 @@ def check(candidates: list, incident_date: str) -> dict:
     with ThreadPoolExecutor(max_workers=MAX_IMAGES) as ex:
         results = list(ex.map(lambda c: (c, _safe(c)), todo))
     for c, matches in results:
+        from .verify import add_check, add_evidence
+        add_check(c, "lens")
         ev = evaluate(c, matches, incident_date)
         if ev:
+            if ev.get("date"):
+                add_evidence(c, "lens", ev["date"], f"exact match at {ev['domain']}", ev.get("link", ""))
             c.seen_before = ev
             if "seen_before" not in c.flags:
                 c.flags.append("seen_before")
