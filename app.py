@@ -49,7 +49,7 @@ with st.sidebar:
     st.caption("Keys: " + " · ".join(f"{k.split('_')[0].title()} {'✅' if v else '❌'}"
                                      for k, v in ks.items() if k.endswith(("_KEY", "TOKEN"))))
     used = instagram.quota_used()
-    st.caption(llm.model_note())
+    model_slot = st.empty()  # filled at the end of the script, after any run may have switched provider
     st.caption(f"Hashtags used: {used}/30 this week (max {instagram.MAX_NEW_PER_RUN} new per run)")
     if instagram.quota_protected():
         st.caption(":orange[Instagram quota protected: cached hashtags only.]")
@@ -394,3 +394,6 @@ with t_story:
     if st.session_state.get("sb_payload"):
         with st.expander("Payload sent to MagicRoll editor (mock)", expanded=True):
             st.json(st.session_state["sb_payload"])
+
+# last: the provider may have switched to Gemini during this run
+model_slot.caption(llm.model_note())
