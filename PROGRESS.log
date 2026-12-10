@@ -15,4 +15,4 @@
 2026-12-10 15:58 IST | 4.4+4.5 | GODL-India→🔵 + tests, README.md, storyboard suggested_fill for gaps; pytest 49; KR 8.2s | 30e03e9
 2026-12-10 16:08 IST | 4.6 | target channels: 20 regional news channels + 10 outreach drafts (never sent); ~910 YT units; pytest 58 | 180ac82
 2026-12-10 16:40 IST | 4.6b+4.13 | item 6 fixes (DD/Times/weather/India TV/political excluded, regional Hindi); context yield code (vision 24, +2 context queries, 🟢/🔵 gap fill); pytest 63; BLOCKED: Anthropic 401 | 8dc7a24
-2026-12-10 17:10 IST | 4.13b | Gemini fallback via single llm.py (auto/anthropic/gemini), smoke Gemini ✅; item 13 re-measured: yield flat (vision relevance is the bottleneck), cap 24→20, cold runs 16.1/29.3 s; pytest 72 | pending
+2026-12-10 17:10 IST | 4.13b | Gemini fallback via single llm.py (auto/anthropic/gemini), smoke Gemini ✅; item 13 re-measured: yield flat (vision relevance is the bottleneck), cap 24→20, cold runs 16.1/29.3 s; pytest 72 | 4359ba1
