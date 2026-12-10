@@ -130,3 +130,24 @@ def test_borderline_relevance_goes_to_review():
 def test_predates_reason_has_date():
     _, reason, _ = assign_label(C(license_code="cc0", flags=["predates_incident"], taken_at="2019-02-01T10:00:00+05:30"))
     assert "2019-02-01" in reason
+
+
+def _ig(**kw):
+    return C(kind="social_post", source="instagram", platform="instagram", preview_url=None,
+             owner="see post (Instagram)", landing_url="https://www.instagram.com/p/abc/", **kw)
+
+
+def test_permission_granted_turns_blue_with_credit():
+    label, reason, credit = assign_label(_ig(permission={"status": "granted", "editor": "Asha",
+                                                         "credit_name": "@ravi_clicks", "at": "2026-12-10T15:40"}))
+    assert label == "blue" and "permission on file" in reason
+    assert credit == "Courtesy: @ravi_clicks on Instagram, used with permission (https://www.instagram.com/p/abc/)"
+
+
+def test_permission_declined_rejected():
+    label, reason, _ = assign_label(_ig(permission={"status": "declined", "editor": "Asha", "at": "2026-12-10T15:40"}))
+    assert label == "rejected" and "declined" in reason
+
+
+def test_no_permission_stays_yellow():
+    assert assign_label(_ig())[0] == "yellow"

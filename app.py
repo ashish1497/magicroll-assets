@@ -1,14 +1,15 @@
 """MagicRoll · Internet Assets Agent: Streamlit UI (Phase 2: filter + rights labels)."""
+import hashlib
 import html
 
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from pipeline import cache
+from pipeline import cache, permissions
 from pipeline.config import FIXTURES_DIR, key_status, today_ist
 from pipeline.net import time_tag
-from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, run, save_good_run
+from pipeline.run import DEFAULT_SOURCES, SOURCE_LABELS, load_good_run, relabel, run, save_good_run
 from pipeline.sources import instagram
 
 DISCLAIMER = "Rights labels are indicative, not legal advice. A human editor reviews every visual before publishing."
@@ -179,10 +180,57 @@ with t_final:
     grid(ctx_items, "No context visuals passed relevance and rights checks for this place.", "c")
     st.caption(DISCLAIMER)
 
+def permission_panel(c):
+    """Draft a permission request (never sent automatically), then record the editor's decision."""
+    k = hashlib.sha1(c.landing_url.encode("utf-8")).hexdigest()[:10]
+    with st.expander("Request permission", expanded=False):
+        credit_name = st.text_input("Creator name or handle, as it should appear in the credit", key=f"pc_{k}",
+                                    placeholder="@handle")
+        if st.button("Draft permission request", key=f"pd_{k}"):
+            with st.spinner("Drafting…"):
+                st.session_state[f"draft_{k}"] = permissions.draft_request(c, inc, credit_name)
+        d = st.session_state.get(f"draft_{k}")
+        if d:
+            if d.get("local"):
+                st.caption(d["language"])
+                st.code(d["local"], language=None, wrap_lines=True)
+            st.caption("English")
+            st.code(d["english"], language=None, wrap_lines=True)
+            st.caption("Copy it and send it yourself from the newsroom account. Nothing is sent automatically.")
+        editor = st.text_input("Editor name", key=f"pe_{k}", value=st.session_state.get("editor_name", ""))
+        ready = bool(editor.strip())
+        a, b = st.columns(2)
+        if a.button("Permission granted", key=f"pg_{k}", disabled=not (ready and credit_name.strip()),
+                    help="Needs the editor name and the creator name for the credit."):
+            permissions.grant(c, editor, credit_name)
+            st.session_state["editor_name"] = editor
+            st.session_state["result"] = relabel(st.session_state["result"])
+            st.toast("Permission recorded. Moved to Free with credit.")
+            st.rerun()
+        if b.button("Declined", key=f"px_{k}", disabled=not ready):
+            permissions.decline(c, editor)
+            st.session_state["editor_name"] = editor
+            st.session_state["result"] = relabel(st.session_state["result"])
+            st.toast("Decline recorded. Moved to Rejected.")
+            st.rerun()
+
+
 with t_review:
-    st.caption("Social posts and borderline items. Shown as embed or link only; an editor must approve before use. "
-               "Approve / reject buttons arrive in Phase 4.")
-    grid(review, "Nothing needs review.", "r")
+    st.caption("Social posts and borderline items. Shown as embed or link only; an editor must decide before use. "
+               "For a social post, draft a permission request, send it yourself, then record the answer.")
+    if not review:
+        st.info("Nothing needs review.")
+    for i in range(0, len(review), 3):
+        row = st.columns(3)
+        for col, c in zip(row, review[i:i + 3]):
+            with col:
+                card(c, f"r{i}")
+                if c.kind == "social_post":
+                    permission_panel(c)
+    plog = permissions.read_log()
+    if plog:
+        st.markdown("**Permission log**")
+        st.dataframe(pd.DataFrame(plog[::-1]), hide_index=True, width="stretch")
 
 with t_rej:
     if not rejected:

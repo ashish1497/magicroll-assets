@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FutTimeout
 from typing import Callable, Optional
 
-from . import rights
+from . import permissions, rights
 from .config import MAX_WORKERS, now_ist
 from .extract import extract
 from .match import match
@@ -222,6 +222,7 @@ def run(script: str, sources: Optional[list] = None,
     for c in evaluated:
         if "vision_failed" in c.flags and "predates_incident" not in c.flags:
             continue  # could not verify; not shown, not rejected (honest: we didn't evaluate it)
+        permissions.attach(c)
         rights.apply(c, inc)
         (rejected if c.label == rights.REJECTED else final).append(c)
     # put caught/planted first, then by relevance
@@ -297,3 +298,21 @@ def load_good_run(script: str) -> Optional[RunResult]:
         return pickle.loads(p.read_bytes()) if p.exists() else None
     except Exception:
         return None
+
+
+def relabel(result: RunResult) -> RunResult:
+    """Re-apply stored permissions + rights to an existing result (after grant/decline). No network."""
+    items = list(result.final) + list(result.rejected)
+    final, rejected = [], []
+    for c in items:
+        permissions.attach(c)
+        rights.apply(c, result.incident)
+        (rejected if c.label == rights.REJECTED else final).append(c)
+    rejected.sort(key=lambda c: (0 if "predates_incident" in c.flags else 1, -(c.relevance or 0)))
+    order = {"green": 0, "blue": 1, "yellow": 2}
+    final.sort(key=lambda c: (order.get(c.label, 3), -(c.relevance or 0)))
+    result.final, result.rejected = final, rejected
+    for k in ("green", "blue", "yellow"):
+        result.coverage[k] = sum(1 for c in final if c.label == k)
+    result.coverage["rejected"] = len(rejected)
+    return result

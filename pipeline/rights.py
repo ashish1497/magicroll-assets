@@ -133,7 +133,15 @@ def _assign(c, incident=None):
     if b:
         return REJECTED, f"Credit shows a rights holder that does not allow reuse ('{b}').", ""
 
-    # 3. social posts: always needs review, link/embed only
+    # 3. social posts: needs review unless the editor recorded the owner's permission
+    perm = getattr(c, "permission", None) or {}
+    if is_social(c) and perm.get("status") == "declined":
+        return REJECTED, (f"Owner declined permission (recorded by {perm.get('editor') or 'editor'}, "
+                          f"{perm.get('at', '')[:16].replace('T', ' ')})."), ""
+    if is_social(c) and perm.get("status") == "granted":
+        from .permissions import permission_credit
+        return BLUE, (f"Free with credit (permission on file: granted to {perm.get('editor') or 'editor'}, "
+                      f"{perm.get('at', '')[:16].replace('T', ' ')})."), permission_credit(c, perm.get("credit_name", ""))
     if is_social(c):
         plat = (c.platform or host(c.landing_url) or "social").title()
         who = owner if owner and owner.lower() != "see post" and "see post" not in owner.lower() else "see post"

@@ -65,6 +65,7 @@ class Candidate:
     credit_line: str = ""
     trust_score: Optional[int] = None
     reject_reason: str = ""
+    permission: dict = field(default_factory=dict)  # UGC permission record (social posts)
 
     def to_dict(self) -> dict:
         return asdict(self)
