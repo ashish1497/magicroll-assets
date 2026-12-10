@@ -83,6 +83,7 @@ def test_mic_hidden_without_key(monkeypatch):
     at.run()
     assert not at.exception
     assert not [s for s in at.selectbox if s.label == "Spoken language"]
+    assert any("Voice input needs a Gemini key" in i.value for i in at.info)  # section stays visible
 
 
 def test_mic_shown_with_key_and_transcript_fills_script(monkeypatch):
@@ -91,4 +92,4 @@ def test_mic_shown_with_key_and_transcript_fills_script(monkeypatch):
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=60)
     at.run()
     assert [s for s in at.selectbox if s.label == "Spoken language"]
-    assert [t for t in at.toggle if t.label == "Auto-run after recording" and t.value is False]
+    assert [t for t in at.toggle if t.label == "Auto-run" and t.value is False]

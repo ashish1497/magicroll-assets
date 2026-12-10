@@ -78,6 +78,12 @@ def load_chip(key):
         st.session_state["chip_note"] = f"{name} is empty. A teammate needs to paste today's script into it."
 
 
+@st.cache_data(ttl=900, show_spinner="Loading today's news…")
+def todays_news():
+    from pipeline import live_news
+    return live_news.headlines()
+
+
 def fixture_chips(key):
     st.pills("Fixtures", list(FIXTURE_CHIPS), key=key, on_change=load_chip, args=(key,),
              label_visibility="collapsed")
@@ -89,10 +95,15 @@ desk, wire = st.columns([1, 2.5], gap="large")
 with desk:
     ui_desk.desk_heading("Desk")
     voice_go = False
-    if voice.available():  # mic hidden when there is no Gemini key
+    st.markdown('<div class="mr-voice"><div class="mr-voice-h"><span>●</span> 🎙️ Speak the script</div>'
+                '<div class="mr-voice-s">Tap the mic, read the script, tap stop. English, Hindi, Kannada, Telugu, '
+                'Tamil or Hinglish. The text appears below, ready to edit.</div></div>', unsafe_allow_html=True)
+    if not voice.available():
+        st.info("Voice input needs a Gemini key. Add GEMINI_API_KEY to .env (or the app's secrets) and reload.")
+    else:
+        rec = st.audio_input("Tap the mic to record", key="voice_rec")
         v_lang = st.selectbox("Spoken language", voice.LANGS, key="voice_lang")
-        rec = st.audio_input("Record the script", key="voice_rec")
-        auto_run = st.toggle("Auto-run after recording", value=False, key="voice_autorun")
+        auto_run = st.toggle("Auto-run", value=False, key="voice_autorun", help="Run Find visuals right after transcribing.")
         if rec is not None:
             audio = rec.getvalue()
             sig = hashlib.sha1(audio).hexdigest() + v_lang
@@ -211,12 +222,7 @@ with wire:
         st.caption(DISCLAIMER)
         st.stop()
     if not res:
-        samples = []
-        for f in FIXTURE_CHIPS.values():
-            t = (FIXTURES_DIR / f).read_text(encoding="utf-8").strip()
-            if t:
-                samples.append(t.split("\n")[0].split("। ")[0].split(". ")[0][:110])
-        ui_desk.empty_state(samples)
+        ui_desk.empty_state(todays_news())
         st.caption("Try a fixture")
         fixture_chips("chips_wire")
         with st.expander("Eval metrics (last eval run)"):

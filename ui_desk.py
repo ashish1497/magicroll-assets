@@ -67,6 +67,11 @@ p, li, .stMarkdown p { font-size:15px; }
 div[data-testid="stButtonGroup"] button { font-size:13px !important; }
 div[data-testid="stButtonGroup"] [role="radiogroup"] { flex-wrap:wrap !important; overflow:visible !important; row-gap:6px; }
 iframe { border:0 !important; }
+.mr-voice { background:#fff; border:2px solid #B91C1C; border-radius:6px; padding:10px 12px 4px; margin-bottom:10px; }
+.mr-voice-h { font-weight:700; font-size:15px; color:__INK__; } .mr-voice-h span { color:#B91C1C; }
+.mr-voice-s { font-size:12.5px; color:__MUTED__; margin:2px 0 6px; }
+div[data-testid="stAudioInput"] { border:1px solid #FCA5A5; border-radius:8px; background:#FEF2F2; }
+div[data-testid="stAudioInput"] button { transform:scale(1.25); }
 </style>
 """.replace("__FONTS__", FONTS).replace("__PAPER__", PAPER).replace("__INK__", INK).replace("__RULE__", RULE)
         .replace("__MUTED__", MUTED).replace("__RED__", LIVE_RED).replace("__S700__", SLATE["700"]),
@@ -146,9 +151,16 @@ mrGo(function(g){ g.from('#bar > *', {y:-8, opacity:0, duration:.5, stagger:.06,
 
 
 # ── empty state ────────────────────────────────────────────────────────────────
-def empty_state(samples: list[str]) -> None:
-    items = "".join(f'<span class="it"><b>●</b> {esc(s)}</span>' for s in samples if s) or \
-        '<span class="it">Paste a script to begin</span>'
+def empty_state(news: list[dict]) -> None:
+    """news: today's live headlines [{title, outlet, url, published_at}] (links only, never visuals)."""
+    def _item(n):
+        url, t = safe_url(n.get("url")), (n.get("published_at") or "")[11:16]
+        head = esc(n.get("title"))
+        head = f'<a href="{url}" target="_blank" rel="noopener">{head}</a>' if url else head
+        return (f'<span class="it"><b>●</b><span class="mono tm">{esc(t)}</span>'
+                f'<span class="src">{esc(n.get("outlet"))}</span> {head}</span>')
+    items = "".join(_item(n) for n in news if n.get("title")) or \
+        '<span class="it">Live feed unavailable right now. Paste or speak a script to begin.</span>'
     css = """
 .wrap{padding:34px 8px 10px}
 .kick{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B91C1C}
@@ -161,8 +173,14 @@ padding:9px 0;background:#fff}
 .motion .track{animation:crawl 70s linear infinite}
 @keyframes crawl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .it{font-size:14px;margin-right:46px;color:#334155} .it b{color:#B91C1C;font-size:10px;vertical-align:2px;margin-right:6px}
-.lbl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;background:__INK__;color:#fff;
-padding:3px 8px;margin-right:12px}
+.it a{color:#0F172A}.it .tm{color:#B91C1C;font-size:12px;margin-right:8px}
+.it .src{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin-right:6px}
+.vp{overflow:hidden;white-space:nowrap}
+.tick:hover .track{animation-play-state:paused}
+.lbl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;background:#B91C1C;color:#fff;
+padding:3px 8px;margin-right:12px;position:relative;z-index:2}
+.ld{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px}
+.motion .ld{animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
 """
     words = "Breaking news. Real visuals. Zero strikes.".split()
     head = " ".join(f"<span>{esc(w)}</span>" for w in words)
@@ -170,9 +188,9 @@ padding:3px 8px;margin-right:12px}
 <div class="wrap">
   <div class="kick">The wire is quiet</div>
   <h1 id="h">{head}</h1>
-  <div class="dek">Paste or speak today's script on the desk. The agent finds visuals from six sources, checks every
+  <div class="dek">Paste or speak today's script on the desk, or pick a story breaking right now. The agent finds visuals from six sources, checks every
   date and image, and labels the rights with rules, not guesses.</div>
-  <div class="tick"><span class="lbl">SAMPLE STORIES</span><div class="track">{items}{items}</div></div>
+  <div class="tick"><span class="lbl"><span class="ld"></span>LIVE · TODAY'S NEWS</span><div class="track">{items}{items}</div></div>
 </div>"""
     js = """
 if (window.MR_MOTION) document.body.classList.add('motion');
