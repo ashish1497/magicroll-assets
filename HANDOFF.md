@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 16:40 IST  ·  Last commit: see PROGRESS.log last line, "Item 6 fixes + context yield: done"
+Last updated: 2026-12-10 16:40 IST  ·  Last commit: 8dc7a24 "Item 6 fixes + context yield: done"
 
 ## Current status
 Phase: 4 work list, item 6 fixes + item 13 (context yield)  ·  State: code done and tested; item 13 measurement BLOCKED
