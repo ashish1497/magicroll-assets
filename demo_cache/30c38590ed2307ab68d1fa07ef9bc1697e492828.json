@@ -50,38 +50,6 @@
  },
  "final": [
   {
-   "id": "commons:48412203",
-   "kind": "image",
-   "category": "incident",
-   "source": "commons",
-   "platform": "Wikimedia Commons",
-   "title": "Indian Navy fire tender fighting a fire at the Special Economic Zone, Duvvada, Visakhapatnam.jpg",
-   "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone%2C_Duvvada%2C_Visakhapatnam.jpg/960px-Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone%2C_Duvvada%2C_Visakhapatnam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "landing_url": "https://commons.wikimedia.org/wiki/File:Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone,_Duvvada,_Visakhapatnam.jpg",
-   "embed_html": null,
-   "owner": "Indian Navy",
-   "owner_url": "",
-   "license_raw": "GODL-India",
-   "license_code": "",
-   "license_url": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
-   "taken_at": "2016-04-26T22:58:58+05:30",
-   "posted_at": "2016-04-28T08:22:33+05:30",
-   "description": "Night view of a fire tender with flames and smoke rising behind a building.",
-   "script_line_idx": 1,
-   "relevance": 6.0,
-   "flags": [
-    "borderline_relevance"
-   ],
-   "label": "yellow",
-   "label_reason": "Borderline relevance (6/10), editor check. License: GODL-India (Government Open Data License): free to use with attribution.",
-   "credit_line": "Photo: Indian Navy, GODL-India (https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf), via Wikimedia Commons",
-   "trust_score": 57,
-   "trust_note": "relevance 6/10 · archival 2016 · no authenticity flags · needs review",
-   "seen_before": {},
-   "reject_reason": "",
-   "permission": {}
-  },
-  {
    "id": "openverse:b91af8f5-9557-46e3-b0ca-0387d55526e1",
    "kind": "image",
    "category": "context",
@@ -98,7 +66,7 @@
    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
    "taken_at": null,
    "posted_at": "2020-12-10T22:00:07.927001+05:30",
-   "description": "Street sign for Jeevan Bheema Nagar main road in Bengaluru.",
+   "description": "Green street signage in Bengaluru showing directions to HAL Airport and Domlur.",
    "script_line_idx": 0,
    "relevance": 6.0,
    "flags": [
@@ -107,19 +75,39 @@
    "label": "yellow",
    "label_reason": "Borderline relevance (6/10), editor check. License: CC BY-SA 3.0: free to use with credit to the creator.",
    "credit_line": "Photo: ସୁଭ ପା/Subha Pa, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), via wikimedia",
-   "trust_score": 57,
-   "trust_note": "relevance 6/10 · archival 2020 · no authenticity flags · needs review",
+   "trust_score": 60,
+   "trust_note": "relevance 6/10 · archival 2020 · no authenticity flags · needs review · +3 fits 9:16",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2020-12-10",
+     "detail": "Openverse index date",
+     "link": "https://commons.wikimedia.org/w/index.php?curid=15024844"
+    }
+   ],
+   "vision_note": "",
+   "width": 672,
+   "height": 1042,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "",
+   "duplicate_of": "",
    "reject_reason": "",
    "permission": {}
   }
  ],
  "rejected": [
   {
-   "id": "injected:commons:46715653",
+   "id": "commons:46715653",
    "kind": "image",
    "category": "incident",
-   "source": "injected",
+   "source": "commons",
    "platform": "Wikimedia Commons",
    "title": "Fire near an arch in Jeevanbheemanagar, Bengaluru.jpg",
    "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg/960px-Fire_near_an_arch_in_Jeevanbheemanagar%2C_Bengaluru.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -136,21 +124,47 @@
    "script_line_idx": null,
    "relevance": null,
    "flags": [
+    "planted_by_trap_fixture",
     "predates_incident"
    ],
    "label": "rejected",
-   "label_reason": "Old image, predates the incident, likely reused or planted. Dated 2016-02-01, the incident is 2026-12-10.",
+   "label_reason": "Caught: old image reused. Earliest evidence: 2016-02-01 (Commons DateTimeOriginal), the incident is 2026-12-10.",
    "credit_line": "",
    "trust_score": 25,
    "trust_note": "relevance not vision-checked · archival 2016 · flags: predates incident · rejected",
    "seen_before": {},
-   "reject_reason": "Old image, predates the incident, likely reused or planted. Dated 2016-02-01, the incident is 2026-12-10.",
+   "checks": [
+    "metadata"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2016-02-01",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:Fire_near_an_arch_in_Jeevanbheemanagar,_Bengaluru.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2016-02-01",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:Fire_near_an_arch_in_Jeevanbheemanagar,_Bengaluru.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 3264,
+   "height": 2448,
+   "image_type": "",
+   "clarity": null,
+   "crop_9x16_ok": null,
+   "phash": "",
+   "duplicate_of": "",
+   "reject_reason": "Caught: old image reused. Earliest evidence: 2016-02-01 (Commons DateTimeOriginal), the incident is 2026-12-10.",
    "permission": {}
   },
   {
    "id": "commons:132281821",
    "kind": "image",
-   "category": "incident",
+   "category": "context",
    "source": "commons",
    "platform": "Wikimedia Commons",
    "title": "Fire incident at SIDCO factory.jpg",
@@ -164,7 +178,7 @@
    "license_url": "",
    "taken_at": "2022-04-13T00:00:00+05:30",
    "posted_at": "2023-05-24T19:52:37+05:30",
-   "description": "Red fire tender with hoses and thick smoke rising beside a brick wall and factory.",
+   "description": "A fire tender deployed near a building with black smoke billowing behind a wall.",
    "script_line_idx": null,
    "relevance": 6.0,
    "flags": [
@@ -176,6 +190,32 @@
    "trust_score": 48,
    "trust_note": "relevance 6/10 · archival 2023 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2022-04-13",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:Fire_incident_at_SIDCO_factory.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2023-05-24",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:Fire_incident_at_SIDCO_factory.jpg"
+    }
+   ],
+   "vision_note": "Shows industrial SIDCO factory fire, unrelated to Bengaluru arch incident",
+   "width": 1024,
+   "height": 768,
+   "image_type": "photo",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "dadbc122176d3c16",
+   "duplicate_of": "",
    "reject_reason": "Unknown or missing license ('Indian Army').",
    "permission": {}
   },
@@ -186,7 +226,7 @@
    "source": "youtube",
    "platform": "YouTube",
    "title": "Luxury Villament Of Bangalore @ Just 3.75 Cr",
-   "preview_url": "https://i.ytimg.com/vi/b3QlcXSHgVA/hqdefault.jpg",
+   "preview_url": "https://i.ytimg.com/vi/b3QlcXSHgVA/maxresdefault.jpg",
    "landing_url": "https://www.youtube.com/watch?v=b3QlcXSHgVA",
    "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/b3QlcXSHgVA\" frameborder=\"0\" allowfullscreen></iframe>",
    "owner": "Homecircle Realty",
@@ -196,18 +236,144 @@
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
    "posted_at": "2026-12-10T14:06:11+05:30",
-   "description": "Residential house facade with vine-covered wall, paved driveway, and garden plants; no fire visible.",
+   "description": "Entrance of a modern luxury residential villa covered in flowering green vines.",
    "script_line_idx": null,
-   "relevance": 1.0,
+   "relevance": 0.0,
    "flags": [
     "low_relevance"
    ],
    "label": "rejected",
    "label_reason": "Not related to this story (relevance below 5/10).",
    "credit_line": "",
-   "trust_score": 48,
-   "trust_note": "relevance 1/10 · posted today · no authenticity flags · rejected",
+   "trust_score": 45,
+   "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=b3QlcXSHgVA"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "video_still",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "a92ac64ff9d86891",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "youtube:xH7CrB45-YQ",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "8DaysToGo✨ ONE REGISTRATION. TWO ICONIC EXHIBITIONS!",
+   "preview_url": "https://i.ytimg.com/vi/xH7CrB45-YQ/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=xH7CrB45-YQ",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/xH7CrB45-YQ\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": " JewelBuzz - Spread The Buzz",
+   "owner_url": "https://www.youtube.com/channel/UC3Zu-rFbbRjsv9ihaZvm-Bw",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T13:33:49+05:30",
+   "description": "Promotional poster for an upcoming silver exhibition in Bangalore.",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Infographic, not a scene.",
+   "credit_line": "",
+   "trust_score": 45,
+   "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=xH7CrB45-YQ"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "infographic",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "cc6699c998749937",
+   "duplicate_of": "",
+   "reject_reason": "Infographic, not a scene.",
+   "permission": {}
+  },
+  {
+   "id": "youtube:RF7wOMCADNQ",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "WHY DUBAI? | Don't Just Invest. Understand Where You're Investing. 🇦🇪",
+   "preview_url": "https://i.ytimg.com/vi/RF7wOMCADNQ/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=RF7wOMCADNQ",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/RF7wOMCADNQ\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Shahbaz Mohammed",
+   "owner_url": "https://www.youtube.com/channel/UCJRkkghuBuQVziTgDOd4tug",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T15:29:32+05:30",
+   "description": "Two men walking in suits in Dubai with English subtitles overlay.",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 45,
+   "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=RF7wOMCADNQ"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "video_still",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "cc66cc646575b199",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -218,7 +384,7 @@
    "source": "youtube",
    "platform": "YouTube",
    "title": "ಚಳಿಗೆ ನಡುಗಿದ ಸಿಲಿಕಾನ್ ಸಿಟಿ..! | Bengaluru Cold Weather | Winter Chill in Bengaluru | FREEDOM TV",
-   "preview_url": "https://i.ytimg.com/vi/_9o-ESYFpXk/hqdefault.jpg",
+   "preview_url": "https://i.ytimg.com/vi/_9o-ESYFpXk/maxresdefault.jpg",
    "landing_url": "https://www.youtube.com/watch?v=_9o-ESYFpXk",
    "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/_9o-ESYFpXk\" frameborder=\"0\" allowfullscreen></iframe>",
    "owner": "Freedom TV Entertainment ",
@@ -228,168 +394,7 @@
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
    "posted_at": "2026-12-10T13:23:50+05:30",
-   "description": "Riders and pedestrians on a hazy road, appearing bundled up in cold Bengaluru weather. (watermark: FREEDOM TV)",
-   "script_line_idx": null,
-   "relevance": 3.0,
-   "flags": [
-    "watermark",
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
-   "credit_line": "",
-   "trust_score": 46,
-   "trust_note": "relevance 3/10 · posted today · flags: watermark · rejected",
-   "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
-   "permission": {}
-  },
-  {
-   "id": "youtube:xH7CrB45-YQ",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "8DaysToGo✨ ONE REGISTRATION. TWO ICONIC EXHIBITIONS!",
-   "preview_url": "https://i.ytimg.com/vi/xH7CrB45-YQ/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=xH7CrB45-YQ",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/xH7CrB45-YQ\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": " JewelBuzz - Spread The Buzz",
-   "owner_url": "https://www.youtube.com/channel/UC3Zu-rFbbRjsv9ihaZvm-Bw",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T13:33:49+05:30",
-   "description": "Promotional poster for the SSI Silver Show of India, 18-21 December, BIEC Bengaluru.",
-   "script_line_idx": null,
-   "relevance": 0.0,
-   "flags": [
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 45,
-   "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
-   "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
-  {
-   "id": "youtube:RF7wOMCADNQ",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "WHY DUBAI? | Don't Just Invest. Understand Where You're Investing. 🇦🇪",
-   "preview_url": "https://i.ytimg.com/vi/RF7wOMCADNQ/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=RF7wOMCADNQ",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/RF7wOMCADNQ\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Shahbaz Mohammed",
-   "owner_url": "https://www.youtube.com/channel/UCJRkkghuBuQVziTgDOd4tug",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T15:29:32+05:30",
-   "description": "Two men in suits walk a garden pathway, with overlay text reading 'We'll walk you through'.",
-   "script_line_idx": null,
-   "relevance": 0.0,
-   "flags": [
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 45,
-   "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
-   "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
-  {
-   "id": "openverse:b5700cf6-a47a-4617-8bab-83f1d4abf9d4",
-   "kind": "image",
-   "category": "context",
-   "source": "openverse",
-   "platform": "flickr",
-   "title": "Final Resting Place of an old decaying red fire truck, old bus vehicle covered in overgrown vines abandoned ...",
-   "preview_url": "https://api.openverse.org/v1/images/b5700cf6-a47a-4617-8bab-83f1d4abf9d4/thumb/",
-   "landing_url": "https://www.flickr.com/photos/10101046@N06/3378234540",
-   "embed_html": null,
-   "owner": "Beverly & Pack",
-   "owner_url": "https://www.flickr.com/photos/10101046@N06",
-   "license_raw": "CC BY 2.0",
-   "license_code": "by",
-   "license_url": "https://creativecommons.org/licenses/by/2.0/",
-   "taken_at": null,
-   "posted_at": "2020-04-24T11:28:34.007279+05:30",
-   "description": "Abandoned, rusted red Bedford truck overgrown with vines and weeds in a yard.",
-   "script_line_idx": null,
-   "relevance": 3.0,
-   "flags": [
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 38,
-   "trust_note": "relevance 3/10 · archival 2020 · no authenticity flags · rejected",
-   "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
-  {
-   "id": "openverse:6ea67af5-8cf4-4f26-b70e-c440e9126f7f",
-   "kind": "image",
-   "category": "context",
-   "source": "openverse",
-   "platform": "flickr",
-   "title": "Fire",
-   "preview_url": "https://api.openverse.org/v1/images/6ea67af5-8cf4-4f26-b70e-c440e9126f7f/thumb/",
-   "landing_url": "https://www.flickr.com/photos/97235261@N00/1636003082",
-   "embed_html": null,
-   "owner": "Koshyk",
-   "owner_url": "https://www.flickr.com/photos/97235261@N00",
-   "license_raw": "CC BY 2.0",
-   "license_code": "by",
-   "license_url": "https://creativecommons.org/licenses/by/2.0/",
-   "taken_at": null,
-   "posted_at": "2020-05-03T21:12:27.319917+05:30",
-   "description": "Rusted vintage fire truck overgrown with plants, appearing abandoned, not at an active scene.",
-   "script_line_idx": null,
-   "relevance": 3.0,
-   "flags": [
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 38,
-   "trust_note": "relevance 3/10 · archival 2020 · no authenticity flags · rejected",
-   "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
-  {
-   "id": "youtube:B5LLLUbGbcE",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "Bike Taxi Drivers' Struggle..! | ದುಡಿಮೆ ನಿಂತರೆ ಮನೆ ನಡೆಸೋದು ಹೇಗೆ..? ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ ಸವಾರರ ಕಣ್ಣೀರ ಕಥೆ |",
-   "preview_url": "https://i.ytimg.com/vi/B5LLLUbGbcE/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=B5LLLUbGbcE",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/B5LLLUbGbcE\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Freedom TV Entertainment ",
-   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T14:08:29+05:30",
-   "description": "Thumbnail shows uniformed officials checking documents with men beside a roadside; no fire or arch. (watermark: TV news channel logo (top righ)",
+   "description": "News graphic collage showing people and commuters in foggy cold weather conditions. (watermark: ಫ್ರೀಡಂ TV NEWS)",
    "script_line_idx": null,
    "relevance": 1.0,
    "flags": [
@@ -397,44 +402,33 @@
     "low_relevance"
    ],
    "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
+   "label_reason": "Screenshot of another channel, app or website. Vision note: may show an older or different event (Pertains to Bengaluru winter cold weather, not a fire incident).",
    "credit_line": "",
    "trust_score": 38,
    "trust_note": "relevance 1/10 · posted today · flags: watermark · rejected",
    "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
-   "permission": {}
-  },
-  {
-   "id": "commons:198860000",
-   "kind": "image",
-   "category": "context",
-   "source": "commons",
-   "platform": "Wikimedia Commons",
-   "title": "Arches in Church street, Bengaluru (2026).jpg",
-   "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Arches_in_Church_street%2C_Bengaluru_%282026%29.jpg/960px-Arches_in_Church_street%2C_Bengaluru_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "landing_url": "https://commons.wikimedia.org/wiki/File:Arches_in_Church_street,_Bengaluru_(2026).jpg",
-   "embed_html": null,
-   "owner": "Gpkp",
-   "owner_url": "",
-   "license_raw": "CC BY-SA 4.0",
-   "license_code": "cc-by-sa-4.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "taken_at": "2026-09-03T11:44:47+05:30",
-   "posted_at": "2026-09-04T22:15:40+05:30",
-   "description": "Storefront decorated with a pink decorative arch in Church Street, Bengaluru.",
-   "script_line_idx": null,
-   "relevance": 1.0,
-   "flags": [
-    "low_relevance"
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
    ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 36,
-   "trust_note": "relevance 1/10 · from 2026-09 · no authenticity flags · rejected",
-   "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=_9o-ESYFpXk"
+    }
+   ],
+   "vision_note": "Pertains to Bengaluru winter cold weather, not a fire incident",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 6.0,
+   "crop_9x16_ok": false,
+   "phash": "c6f41b13786c838f",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website. Vision note: may show an older or different event (Pertains to Bengaluru winter cold weather, not a fire incident).",
    "permission": {}
   },
   {
@@ -454,7 +448,7 @@
    "license_url": "https://creativecommons.org/licenses/by/4.0",
    "taken_at": "2026-05-09T00:00:00+05:30",
    "posted_at": "2026-05-11T15:22:27+05:30",
-   "description": "Historical black and white photograph showing early electric street lights in Bengaluru.",
+   "description": "Vintage decorative street lamp post surrounded by dense green tree branches.",
    "script_line_idx": null,
    "relevance": 1.0,
    "flags": [
@@ -466,6 +460,32 @@
    "trust_score": 36,
    "trust_note": "relevance 1/10 · from 2026-05 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-05-09",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_01.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2026-05-11",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_01.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 960,
+   "height": 1280,
+   "image_type": "photo",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "8c3bc448354fda6d",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -486,7 +506,7 @@
    "license_url": "https://creativecommons.org/licenses/by/4.0",
    "taken_at": "2026-05-09T00:00:00+05:30",
    "posted_at": "2026-05-11T15:22:27+05:30",
-   "description": "Historic electric street lights and a statue surrounded by trees in Bengaluru.",
+   "description": "Statue surrounded by trees with historic ornamental electric street lamp posts in Bengaluru.",
    "script_line_idx": null,
    "relevance": 1.0,
    "flags": [
@@ -498,6 +518,32 @@
    "trust_score": 36,
    "trust_note": "relevance 1/10 · from 2026-05 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-05-09",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_02.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2026-05-11",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_02.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 960,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "c48b9c38df8ccc9c",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -508,7 +554,7 @@
    "source": "youtube",
    "platform": "YouTube",
    "title": "Bengaluru Bike Taxi Crackdown ಬಡವರು ಕೇಳ್ತಿರೋದು ಭಿಕ್ಷೆಯಲ್ಲ ದುಡಿಯುವ ಅವಕಾಶ. 250ಕ್ಕೂ ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ ಸೀಜ್",
-   "preview_url": "https://i.ytimg.com/vi/XnLgZ_F0Onw/hqdefault.jpg",
+   "preview_url": "https://i.ytimg.com/vi/XnLgZ_F0Onw/maxresdefault.jpg",
    "landing_url": "https://www.youtube.com/watch?v=XnLgZ_F0Onw",
    "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/XnLgZ_F0Onw\" frameborder=\"0\" allowfullscreen></iframe>",
    "owner": "Freedom TV Entertainment ",
@@ -518,7 +564,7 @@
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
    "posted_at": "2026-12-10T14:08:49+05:30",
-   "description": "Thumbnail of a Kannada news video about a bike taxi crackdown, showing police, an official, and seized bikes. (watermark: Public TV logo (Kannada channe)",
+   "description": "News graphic collage about a bike taxi crackdown in Bengaluru with police and press conference. (watermark: Freedom TV)",
    "script_line_idx": null,
    "relevance": 0.0,
    "flags": [
@@ -526,32 +572,53 @@
     "low_relevance"
    ],
    "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
+   "label_reason": "Screenshot of another channel, app or website. Vision note: may show an older or different event (Relates to bike taxi crackdown, not fire incident).",
    "credit_line": "",
    "trust_score": 35,
    "trust_note": "relevance 0/10 · posted today · flags: watermark · rejected",
    "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=XnLgZ_F0Onw"
+    }
+   ],
+   "vision_note": "Relates to bike taxi crackdown, not fire incident",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 7.0,
+   "crop_9x16_ok": false,
+   "phash": "cdcf6e0e8c9c52d0",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website. Vision note: may show an older or different event (Relates to bike taxi crackdown, not fire incident).",
    "permission": {}
   },
   {
-   "id": "youtube:sV1llbPXDpU",
+   "id": "youtube:B5LLLUbGbcE",
    "kind": "video",
    "category": "incident",
    "source": "youtube",
    "platform": "YouTube",
-   "title": "\"Bengaluru Malayali Girl പ്രതികളിലേക്കെത്താതെ പോലീസുകാർ \" | Malayalivartha",
-   "preview_url": "https://i.ytimg.com/vi/sV1llbPXDpU/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=sV1llbPXDpU",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/sV1llbPXDpU\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Malayali Vartha",
-   "owner_url": "https://www.youtube.com/channel/UCv0OryoEC1EUS0L5JpfAx5Q",
+   "title": "Bike Taxi Drivers' Struggle..! | ದುಡಿಮೆ ನಿಂತರೆ ಮನೆ ನಡೆಸೋದು ಹೇಗೆ..? ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ ಸವಾರರ ಕಣ್ಣೀರ ಕಥೆ |",
+   "preview_url": "https://i.ytimg.com/vi/B5LLLUbGbcE/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=B5LLLUbGbcE",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/B5LLLUbGbcE\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Freedom TV Entertainment ",
+   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
    "license_raw": "YouTube Creative Commons (CC BY 3.0)",
    "license_code": "cc-by-3.0",
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
-   "posted_at": "2026-12-10T10:43:55+05:30",
-   "description": "Malayalam news thumbnail with crime scene tape, handcuffs, and headlines about two dead girls. (watermark: Malayalivartha)",
+   "posted_at": "2026-12-10T14:08:29+05:30",
+   "description": "News graphic collage showing police officers interacting with bike taxi drivers and Kannada text overlay. (watermark: ಫ್ರೀಡಂ TV NEWS)",
    "script_line_idx": null,
    "relevance": 0.0,
    "flags": [
@@ -559,32 +626,163 @@
     "low_relevance"
    ],
    "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
+   "label_reason": "Screenshot of another channel, app or website.",
    "credit_line": "",
    "trust_score": 35,
    "trust_note": "relevance 0/10 · posted today · flags: watermark · rejected",
    "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=B5LLLUbGbcE"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 6.0,
+   "crop_9x16_ok": false,
+   "phash": "a0a2677d39892be5",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website.",
    "permission": {}
   },
   {
-   "id": "commons:20694983",
+   "id": "youtube:NWmQ6uyDbds",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "GBA Election Update | ಇಂದೇ ಫೈನಲ್ ಆಗುತ್ತಾ GBA ಚುನಾವಣೆ? |  FREEDOM TV",
+   "preview_url": "https://i.ytimg.com/vi/NWmQ6uyDbds/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=NWmQ6uyDbds",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/NWmQ6uyDbds\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Freedom TV Entertainment ",
+   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T13:21:29+05:30",
+   "description": "News graphic collage showing the Greater Bengaluru Authority building and the Supreme Court of India. (watermark: Freedom TV News)",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "watermark",
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Screenshot of another channel, app or website.",
+   "credit_line": "",
+   "trust_score": 35,
+   "trust_note": "relevance 0/10 · posted today · flags: watermark · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=NWmQ6uyDbds"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "ce8e9f910406be9e",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website.",
+   "permission": {}
+  },
+  {
+   "id": "commons:198860000",
    "kind": "image",
    "category": "context",
    "source": "commons",
    "platform": "Wikimedia Commons",
-   "title": "Mandir Girijaghar.jpg",
-   "preview_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Mandir_Girijaghar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "landing_url": "https://commons.wikimedia.org/wiki/File:Mandir_Girijaghar.jpg",
+   "title": "Arches in Church street, Bengaluru (2026).jpg",
+   "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Arches_in_Church_street%2C_Bengaluru_%282026%29.jpg/960px-Arches_in_Church_street%2C_Bengaluru_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "landing_url": "https://commons.wikimedia.org/wiki/File:Arches_in_Church_street,_Bengaluru_(2026).jpg",
    "embed_html": null,
-   "owner": "Dreamer of the Planet (Anantha Narayanan)",
+   "owner": "Gpkp",
    "owner_url": "",
-   "license_raw": "CC BY-SA 2.0",
-   "license_code": "cc-by-sa-2.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
-   "taken_at": "2010-04-05T00:00:00+05:30",
-   "posted_at": "2012-08-17T00:43:08+05:30",
-   "description": "Golden Hindu temple tower beside a white church with crosses, with pedestrians on the street.",
+   "license_raw": "CC BY-SA 4.0",
+   "license_code": "cc-by-sa-4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "taken_at": "2026-09-03T11:44:47+05:30",
+   "posted_at": "2026-09-04T22:15:40+05:30",
+   "description": "Storefront of a Korean lifestyle brand with a pink decorative arch in Bengaluru.",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 32,
+   "trust_note": "relevance 0/10 · from 2026-09 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-09-03",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:Arches_in_Church_street,_Bengaluru_(2026).jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2026-09-04",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:Arches_in_Church_street,_Bengaluru_(2026).jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 3072,
+   "height": 4080,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "e71898e57e05a49b",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "commons:48412203",
+   "kind": "image",
+   "category": "context",
+   "source": "commons",
+   "platform": "Wikimedia Commons",
+   "title": "Indian Navy fire tender fighting a fire at the Special Economic Zone, Duvvada, Visakhapatnam.jpg",
+   "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone%2C_Duvvada%2C_Visakhapatnam.jpg/960px-Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone%2C_Duvvada%2C_Visakhapatnam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "landing_url": "https://commons.wikimedia.org/wiki/File:Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone,_Duvvada,_Visakhapatnam.jpg",
+   "embed_html": null,
+   "owner": "Indian Navy",
+   "owner_url": "",
+   "license_raw": "GODL-India",
+   "license_code": "",
+   "license_url": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+   "taken_at": "2016-04-26T22:58:58+05:30",
+   "posted_at": "2016-04-28T08:22:33+05:30",
+   "description": "An Indian Navy fire tender vehicle responding to a fire at night.",
    "script_line_idx": null,
    "relevance": 1.0,
    "flags": [
@@ -594,8 +792,34 @@
    "label_reason": "Not related to this story (relevance below 5/10).",
    "credit_line": "",
    "trust_score": 31,
-   "trust_note": "relevance 1/10 · archival 2012 · no authenticity flags · rejected",
+   "trust_note": "relevance 1/10 · archival 2016 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2016-04-26",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone,_Duvvada,_Visakhapatnam.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2016-04-28",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:Indian_Navy_fire_tender_fighting_a_fire_at_the_Special_Economic_Zone,_Duvvada,_Visakhapatnam.jpg"
+    }
+   ],
+   "vision_note": "Shows Indian Navy fire truck at night, not Bengaluru afternoon fire.",
+   "width": 1000,
+   "height": 563,
+   "image_type": "photo",
+   "clarity": 5.0,
+   "crop_9x16_ok": true,
+   "phash": "ffff3c40d1872840",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -616,7 +840,7 @@
    "license_url": "https://creativecommons.org/licenses/by/2.0/",
    "taken_at": null,
    "posted_at": "2020-03-26T22:05:39.371225+05:30",
-   "description": "Wall with electrical meter boxes, palmist poster, and directional signage for an advocate's office.",
+   "description": "An outdoor wall in Bengaluru displaying electric meter boxes and directional street signs.",
    "script_line_idx": null,
    "relevance": 1.0,
    "flags": [
@@ -628,7 +852,189 @@
    "trust_score": 31,
    "trust_note": "relevance 1/10 · archival 2020 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2020-03-26",
+     "detail": "Openverse index date",
+     "link": "https://www.flickr.com/photos/11803716@N00/31349869450"
+    }
+   ],
+   "vision_note": "",
+   "width": 1024,
+   "height": 971,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "b42bee4ab34634c5",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "openverse:b5700cf6-a47a-4617-8bab-83f1d4abf9d4",
+   "kind": "image",
+   "category": "context",
+   "source": "openverse",
+   "platform": "flickr",
+   "title": "Final Resting Place of an old decaying red fire truck, old bus vehicle covered in overgrown vines abandoned ...",
+   "preview_url": "https://api.openverse.org/v1/images/b5700cf6-a47a-4617-8bab-83f1d4abf9d4/thumb/",
+   "landing_url": "https://www.flickr.com/photos/10101046@N06/3378234540",
+   "embed_html": null,
+   "owner": "Beverly & Pack",
+   "owner_url": "https://www.flickr.com/photos/10101046@N06",
+   "license_raw": "CC BY 2.0",
+   "license_code": "by",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "taken_at": null,
+   "posted_at": "2020-04-24T11:28:34.007279+05:30",
+   "description": "An abandoned, decaying red vintage Bedford truck overgrown with creeping vines in foliage.",
+   "script_line_idx": null,
+   "relevance": 1.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 31,
+   "trust_note": "relevance 1/10 · archival 2020 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2020-04-24",
+     "detail": "Openverse index date",
+     "link": "https://www.flickr.com/photos/10101046@N06/3378234540"
+    }
+   ],
+   "vision_note": "Shows an old abandoned vintage vehicle overgrown with plants",
+   "width": 1024,
+   "height": 768,
+   "image_type": "photo",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "d65a7929a538cba2",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "openverse:6ea67af5-8cf4-4f26-b70e-c440e9126f7f",
+   "kind": "image",
+   "category": "context",
+   "source": "openverse",
+   "platform": "flickr",
+   "title": "Fire",
+   "preview_url": "https://api.openverse.org/v1/images/6ea67af5-8cf4-4f26-b70e-c440e9126f7f/thumb/",
+   "landing_url": "https://www.flickr.com/photos/97235261@N00/1636003082",
+   "embed_html": null,
+   "owner": "Koshyk",
+   "owner_url": "https://www.flickr.com/photos/97235261@N00",
+   "license_raw": "CC BY 2.0",
+   "license_code": "by",
+   "license_url": "https://creativecommons.org/licenses/by/2.0/",
+   "taken_at": null,
+   "posted_at": "2020-05-03T21:12:27.319917+05:30",
+   "description": "An abandoned, rusty vintage fire truck overgrown with wild plants and bushes.",
+   "script_line_idx": null,
+   "relevance": 1.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Too small for video (500×482, under 640 px wide).",
+   "credit_line": "",
+   "trust_score": 31,
+   "trust_note": "relevance 1/10 · archival 2020 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2020-05-03",
+     "detail": "Openverse index date",
+     "link": "https://www.flickr.com/photos/97235261@N00/1636003082"
+    }
+   ],
+   "vision_note": "Shows a derelict vintage vehicle, not active fire tenders.",
+   "width": 500,
+   "height": 482,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "ccc62a3991f9686d",
+   "duplicate_of": "",
+   "reject_reason": "Too small for video (500×482, under 640 px wide).",
+   "permission": {}
+  },
+  {
+   "id": "commons:20694983",
+   "kind": "image",
+   "category": "context",
+   "source": "commons",
+   "platform": "Wikimedia Commons",
+   "title": "Mandir Girijaghar.jpg",
+   "preview_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Mandir_Girijaghar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "landing_url": "https://commons.wikimedia.org/wiki/File:Mandir_Girijaghar.jpg",
+   "embed_html": null,
+   "owner": "Dreamer of the Planet (Anantha Narayanan)",
+   "owner_url": "",
+   "license_raw": "CC BY-SA 2.0",
+   "license_code": "cc-by-sa-2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "taken_at": "2010-04-05T00:00:00+05:30",
+   "posted_at": "2012-08-17T00:43:08+05:30",
+   "description": "A Hindu temple tower and a Christian church chapel standing side by side.",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Too small for video (600×640, under 640 px wide).",
+   "credit_line": "",
+   "trust_score": 28,
+   "trust_note": "relevance 0/10 · archival 2012 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2010-04-05",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:Mandir_Girijaghar.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2012-08-17",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:Mandir_Girijaghar.jpg"
+    }
+   ],
+   "vision_note": "Old Telenor/Uninor signage visible on the left side.",
+   "width": 600,
+   "height": 640,
+   "image_type": "photo",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "a9d6d6684705b749",
+   "duplicate_of": "",
+   "reject_reason": "Too small for video (600×640, under 640 px wide).",
    "permission": {}
   },
   {
@@ -648,57 +1054,105 @@
    "license_url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
    "taken_at": null,
    "posted_at": "2020-03-25T17:13:37.846285+05:30",
-   "description": "A man riding a white horse on a street against a striped blue and white wall.",
+   "description": "A man rides a white horse along a road beside a blue and white wall.",
    "script_line_idx": null,
-   "relevance": 1.0,
+   "relevance": 0.0,
    "flags": [
     "low_relevance"
    ],
    "label": "rejected",
    "label_reason": "Not related to this story (relevance below 5/10).",
    "credit_line": "",
-   "trust_score": 31,
-   "trust_note": "relevance 1/10 · archival 2020 · no authenticity flags · rejected",
+   "trust_score": 28,
+   "trust_note": "relevance 0/10 · archival 2020 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2020-03-25",
+     "detail": "Openverse index date",
+     "link": "https://www.flickr.com/photos/24605848@N03/28784438516"
+    }
+   ],
+   "vision_note": "",
+   "width": 1024,
+   "height": 684,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "8141be45b75abd86",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
   {
-   "id": "youtube:NWmQ6uyDbds",
+   "id": "youtube:sV1llbPXDpU",
    "kind": "video",
    "category": "incident",
    "source": "youtube",
    "platform": "YouTube",
-   "title": "GBA Election Update | ಇಂದೇ ಫೈನಲ್ ಆಗುತ್ತಾ GBA ಚುನಾವಣೆ? |  FREEDOM TV",
-   "preview_url": "https://i.ytimg.com/vi/NWmQ6uyDbds/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=NWmQ6uyDbds",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/NWmQ6uyDbds\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Freedom TV Entertainment ",
-   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
+   "title": "\"Bengaluru Malayali Girl പ്രതികളിലേക്കെത്താതെ പോലീസുകാർ \" | Malayalivartha",
+   "preview_url": "https://i.ytimg.com/vi/sV1llbPXDpU/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=sV1llbPXDpU",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/sV1llbPXDpU\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Malayali Vartha",
+   "owner_url": "https://www.youtube.com/channel/UCv0OryoEC1EUS0L5JpfAx5Q",
    "license_raw": "YouTube Creative Commons (CC BY 3.0)",
    "license_code": "cc-by-3.0",
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
-   "posted_at": "2026-12-10T13:21:29+05:30",
-   "description": "Split image of Bengaluru GBA building and Supreme Court with Kannada election headline. (watermark: FREEDOM TV)",
+   "posted_at": "2026-12-10T10:43:55+05:30",
+   "description": "Graphic banner with Malayalam text and generic crime imagery including tape and handcuffs. (watermark: മലയാളി വാർത്ത)",
    "script_line_idx": null,
-   "relevance": 1.0,
+   "relevance": 0.0,
    "flags": [
     "watermark",
     "low_relevance",
     "seen_before"
    ],
    "label": "rejected",
-   "label_reason": "Seen before: appeared earlier at instagram.com (page dated 2026-07-17). Evidence: https://www.instagram.com/p/Da5LJZ5DTYT/",
+   "label_reason": "Caught: old image reused. Earliest evidence: 2019-11-12 (exact match at youtube.com), the incident is 2026-12-10. Evidence: https://www.youtube.com/watch?v=NnrSH7XH17o Vision agrees: may show an older or different event (Relates to an entirely different crime news report).",
    "credit_line": "",
-   "trust_score": 28,
-   "trust_note": "relevance 1/10 · posted today · flags: seen before, watermark · rejected",
+   "trust_score": 25,
+   "trust_note": "relevance 0/10 · posted today · flags: seen before, watermark · rejected",
    "seen_before": {
-    "domain": "instagram.com",
-    "link": "https://www.instagram.com/p/Da5LJZ5DTYT/",
-    "why": "page dated 2026-07-17"
+    "domain": "youtube.com",
+    "link": "https://www.youtube.com/watch?v=NnrSH7XH17o",
+    "why": "page dated 2019-11-12",
+    "date": "2019-11-12"
    },
-   "reject_reason": "Seen before: appeared earlier at instagram.com (page dated 2026-07-17). Evidence: https://www.instagram.com/p/Da5LJZ5DTYT/",
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=sV1llbPXDpU"
+    },
+    {
+     "check": "lens",
+     "date": "2019-11-12",
+     "detail": "exact match at youtube.com",
+     "link": "https://www.youtube.com/watch?v=NnrSH7XH17o"
+    }
+   ],
+   "vision_note": "Relates to an entirely different crime news report",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 7.0,
+   "crop_9x16_ok": false,
+   "phash": "9b3b06cee45c3187",
+   "duplicate_of": "",
+   "reject_reason": "Caught: old image reused. Earliest evidence: 2019-11-12 (exact match at youtube.com), the incident is 2026-12-10. Evidence: https://www.youtube.com/watch?v=NnrSH7XH17o Vision agrees: may show an older or different event (Relates to an entirely different crime news report).",
    "permission": {}
   },
   {
@@ -718,7 +1172,7 @@
    "license_url": "https://creativecommons.org/licenses/by-nc-nd/2.0/",
    "taken_at": null,
    "posted_at": "2020-03-26T17:06:32.836382+05:30",
-   "description": "People holding a large rainbow flag during an outdoor pride march in Bengaluru. (watermark: newindianexpress)",
+   "description": "People holding a large rainbow flag during an LGBT pride march outdoors. (watermark: newindianexpress)",
    "script_line_idx": null,
    "relevance": 0.0,
    "flags": [
@@ -731,6 +1185,26 @@
    "trust_score": 18,
    "trust_note": "relevance 0/10 · archival 2020 · flags: watermark · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2020-03-26",
+     "detail": "Openverse index date",
+     "link": "https://www.flickr.com/photos/24605848@N03/31174168455"
+    }
+   ],
+   "vision_note": "Shows Namma Pride 2016 march, completely unrelated to Jeevan Bhima Nagar fire",
+   "width": 1024,
+   "height": 655,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "c2e750749dc56c4b",
+   "duplicate_of": "",
    "reject_reason": "Watermark visible (agency, stock or channel logo).",
    "permission": {}
   }
@@ -738,16 +1212,16 @@
  "coverage": {
   "status": "Partial",
   "incident_safe": 0,
-  "incident_review": 1,
+  "incident_review": 0,
   "context": 1,
-  "rejected": 19,
+  "rejected": 20,
   "green": 0,
   "blue": 0,
-  "yellow": 2,
-  "missing": "No rights-safe incident photo yet. 2 borderline visual(s) need an editor check. Official releases usually appear within 1–3 hours. Re-check later.",
-  "tokens_in": 265,
-  "tokens_out": 167,
-  "lines_covered": 2,
+  "yellow": 1,
+  "missing": "No rights-safe incident photo yet. 1 borderline visual(s) need an editor check. Official releases usually appear within 1–3 hours. Re-check later.",
+  "tokens_in": 236,
+  "tokens_out": 136,
+  "lines_covered": 1,
   "lines_total": 4,
   "storyboard": [
    {
@@ -756,7 +1230,7 @@
    },
    {
     "line": 1,
-    "id": "commons:48412203"
+    "id": null
    },
    {
     "line": 2,
@@ -777,7 +1251,7 @@
   },
   {
    "step": "source: commons",
-   "ms": 6,
+   "ms": 16,
    "count": 31,
    "note": "4/6 queries returned results",
    "queries": 6,
@@ -785,7 +1259,7 @@
   },
   {
    "step": "source: openverse",
-   "ms": 6,
+   "ms": 22,
    "count": 34,
    "note": "4/6 queries returned results",
    "queries": 6,
@@ -793,7 +1267,7 @@
   },
   {
    "step": "source: youtube",
-   "ms": 23,
+   "ms": 24,
    "count": 8,
    "note": "1/3 queries returned results",
    "queries": 3,
@@ -801,7 +1275,7 @@
   },
   {
    "step": "source: exa_official",
-   "ms": 23,
+   "ms": 24,
    "count": 16,
    "note": "2/2 queries returned results",
    "queries": 2,
@@ -809,7 +1283,7 @@
   },
   {
    "step": "source: exa_social",
-   "ms": 21,
+   "ms": 24,
    "count": 0,
    "note": "0/2 queries returned results",
    "queries": 2,
@@ -817,29 +1291,29 @@
   },
   {
    "step": "source: instagram",
-   "ms": 27,
+   "ms": 24,
    "count": 0,
-   "note": "0/3 queries returned results; 0 new hashtag(s), quota 21/30",
+   "note": "0/3 queries returned results; 0 new hashtag(s), quota 22/30",
    "queries": 3,
    "hits": 0
   },
   {
    "step": "pre-filter",
-   "ms": 1,
+   "ms": 0,
    "count": 24,
    "note": "89 raw → 24 kept (dedupe + top 8/source by keyword overlap)"
   },
   {
-   "step": "inject (debug)",
+   "step": "trap fixture",
    "ms": 1,
    "count": 1,
-   "note": "1 planted image(s) added as incident candidates"
+   "note": "test image planted by trap fixture"
   },
   {
-   "step": "date check (rules)",
+   "step": "backdate check: metadata",
    "ms": 0,
    "count": 1,
-   "note": "1 incident visual(s) dated before 2026-12-10"
+   "note": "25 image(s) checked (Commons DateTimeOriginal + upload, YouTube publishedAt, page dates); 1 incident visual(s) dated before 2026-12-10"
   },
   {
    "step": "vision check (gemini-3.8-flash)",
@@ -848,26 +1322,32 @@
    "note": "20 done, 0 failed, 0 unchecked at deadline; 4 lower-ranked images skipped (cap 20)"
   },
   {
+   "step": "quality check (rules)",
+   "ms": 0,
+   "count": 2,
+   "note": "0 near-duplicate(s) marked, 2 image(s) under 640 px wide"
+  },
+  {
    "step": "seen-before check (SerpAPI Lens)",
-   "ms": 3,
+   "ms": 4,
    "count": 5,
    "note": "Seen-before check: 5 images checked, 1 seen before"
   },
   {
    "step": "rights labels (rules, not LLM)",
    "ms": 0,
-   "count": 2,
-   "note": "🟢 0 · 🔵 0 · 🟡 2 · ❌ 19"
+   "count": 1,
+   "note": "🟢 0 · 🔵 0 · 🟡 1 · ❌ 20"
   },
   {
    "step": "script-line match (gemini-3.8-flash)",
-   "ms": 3315,
-   "count": 2,
-   "note": "2/4 script lines have a visual"
+   "ms": 3492,
+   "count": 1,
+   "note": "1/4 script lines have a visual"
   },
   {
    "step": "story check (Exa news, links only)",
-   "ms": 3360,
+   "ms": 3555,
    "count": 0,
    "note": "Not yet confirmed by news outlets. Verify before publishing."
   },
@@ -879,13 +1359,13 @@
   },
   {
    "step": "total",
-   "ms": 3400,
-   "count": 2,
-   "note": "under 45 s budget; LLM tokens 265 in / 167 out"
+   "ms": 3600,
+   "count": 1,
+   "note": "under 45 s budget; LLM tokens 236 in / 136 out"
   }
  ],
- "started_at": "2026-12-10T16:58:09.963076+05:30",
- "duration_s": 3.4,
+ "started_at": "2026-12-10T18:01:39.422707+05:30",
+ "duration_s": 3.6,
  "story_check": {
   "confirmed": false,
   "count": 0,

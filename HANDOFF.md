@@ -1,5 +1,5 @@
 # HANDOFF: MagicRoll Internet Assets Agent
-Last updated: 2026-12-10 IST  ·  Branch ui-v2 (worktree ../magicroll-ui-v2, port 8503). NOT merged, NOT pushed
+Last updated: 2026-12-10 IST  ·  master = merge of ui-v2 (tag finals). Local only: NOT pushed yet
 
 ## Current status
 Mentor checkpoint, 2026-12-10 19:40 IST. Demo-ready: themed UI (ui_theme.py + .streamlit/config.toml), cache warm for kr_market_fire, today_1, regional_kannada, trap (each ~3 s warm). App runs with `streamlit run app.py` (http://localhost:8501). Gemini fallback active (Anthropic key 401).
@@ -55,6 +55,12 @@ pip install -r requirements.txt · python smoke_test.py · streamlit run app.py 
 Keys present: ANTHROPIC ✅ YOUTUBE ✅ EXA ✅ SERPAPI ✅ META ✅ (long-lived token) GEMINI ✅ (no values here)
 Meta: App ID 1157495643724838 · IG user 17841479687722903 · Graph v27.0 · token type long-lived · expires ~2027-02-08
 Instagram hashtag quota used this week: see sidebar / `python -c "from pipeline import cache; print(cache.hashtag_quota_used())"`. Started at 1/30 (bengaluru); KR Market + Surat runs searched up to 6 new tags (≤3 per run).
+
+## Finals status (2026-12-10)
+- master now includes ui-v2 steps 1-4: automatic backdate/reuse checks (no inject field), image quality/type filters, voice input, newsroom desk UI. Tag: finals. App runs on :8502 with INSTAGRAM_CACHED_ONLY=1.
+- Verified on master: pytest 141 pass; 4 fixtures run; eval 6/6 must-pass (0 false greens, 100% reasons, trap caught, edge cases OK, same place in 5 languages, p95 25 s); secret scan clean (files, history, demo_cache).
+- KNOWN LIMITS TODAY: YouTube Data API daily search quota is exhausted (HTTP 429 rateLimitExceeded; resets midnight Pacific = 13:30 IST). Live runs work without YouTube (Commons, Openverse, Exa, cached Instagram). Instagram is at the 22/30 weekly guard: cached hashtags only.
+- demo_cache/ re-exported from the latest full runs WITH YouTube (made on ui-v2 with the same pipeline code before the quota ran out): kr_market_fire 2 final/18 rejected (1 caught via Lens), today_1 4/13, regional_kannada 2/18, trap 1/20 (2016 photo caught by metadata + 1 via Lens). The same four runs are the local DEMO_SAFE runs in .cache/runs.
 
 ## Key decisions and deviations from BUILD_SPEC
 - ui-v2 STEP 4 (UI v2 "live newsroom desk"): ui_desk.py on top of ui_theme.py (verdict colours, esc()/safe_url() kept; every web value escaped server-side, JS only animates). Fonts: Newsreader (headlines), Inter (UI), JetBrains Mono (timestamps, IDs, credit lines). Layout: top bar (brand, live IST clock, pulsing LIVE dot, model badge, Instagram quota) → Desk column (language, mic, auto-run, script, Find visuals, fixture chips) + Wire column (results). Animated parts are st.components.v1.html iframes with GSAP 3.12.5 from cdnjs: top bar, empty-state headline + sample-story ticker, 5-stage stepper (Understand → Search n/6 → Verify → Rights → Ready, updated from the trace), count-up tiles + coverage strip + story ticker, card galleries (stagger; red CAUGHT stamp). Animations run once per new result (session flag), are skipped under prefers-reduced-motion, and if GSAP cannot load everything is simply shown. Iframes auto-grow only (an iframe in a hidden tab measures 0). All actions remain Streamlit widgets (Needs review / permission / storyboard / exports). Sidebar (collapsed) keeps sources, newsroom, editor name, DEMO_SAFE. Model badge reads "Claude · Gemini fallback ready" until the first LLM call decides. Pre-redesign app.py is in the scratchpad (app_before_desk.py) and in git history (bc5c885/54d8eb6).

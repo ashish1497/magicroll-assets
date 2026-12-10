@@ -64,48 +64,42 @@
    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "taken_at": "2016-10-08T00:00:00+05:30",
    "posted_at": "2016-10-15T18:08:30+05:30",
-   "description": "Congested street with motorcycles and auto-rickshaws in front of the red colonial market building.",
+   "description": "Busy street and entrance of Krishna Rajendra Market building in Bengaluru with traffic.",
    "script_line_idx": 3,
    "relevance": 7.0,
    "flags": [],
    "label": "blue",
    "label_reason": "CC BY-SA 4.0: free to use with credit to the creator.",
    "credit_line": "Photo: Fi11222, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons",
-   "trust_score": 69,
-   "trust_note": "relevance 7/10 · archival 2016 · no authenticity flags · credit required",
+   "trust_score": 72,
+   "trust_note": "relevance 7/10 · archival 2016 · no authenticity flags · credit required · +3 fits 9:16",
    "seen_before": {},
-   "reject_reason": "",
-   "permission": {}
-  },
-  {
-   "id": "commons:191779068",
-   "kind": "image",
-   "category": "context",
-   "source": "commons",
-   "platform": "Wikimedia Commons",
-   "title": "First Electric Street Lights Bengaluru 03.jpg",
-   "preview_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/First_Electric_Street_Lights_Bengaluru_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "landing_url": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_03.jpg",
-   "embed_html": null,
-   "owner": "PdGowtham",
-   "owner_url": "",
-   "license_raw": "CC BY 4.0",
-   "license_code": "cc-by-4.0",
-   "license_url": "https://creativecommons.org/licenses/by/4.0",
-   "taken_at": "2026-05-09T00:00:00+05:30",
-   "posted_at": "2026-05-11T15:22:27+05:30",
-   "description": "Historic electric streetlight pillar near the KR Market entrance in Bengaluru at night.",
-   "script_line_idx": 1,
-   "relevance": 6.0,
-   "flags": [
-    "borderline_relevance"
+   "checks": [
+    "metadata",
+    "vision"
    ],
-   "label": "yellow",
-   "label_reason": "Borderline relevance (6/10), editor check. License: CC BY 4.0: free to use with credit to the creator.",
-   "credit_line": "Photo: PdGowtham, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0), via Wikimedia Commons",
-   "trust_score": 62,
-   "trust_note": "relevance 6/10 · from 2026-05 · no authenticity flags · needs review",
-   "seen_before": {},
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2016-10-08",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:KR_Market_Entrance.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2016-10-15",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:KR_Market_Entrance.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 4000,
+   "height": 2248,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "dad6993c710d4699",
+   "duplicate_of": "",
    "reject_reason": "",
    "permission": {}
   },
@@ -126,55 +120,47 @@
    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "taken_at": "2016-10-08T00:00:00+05:30",
    "posted_at": "2016-10-15T18:32:27+05:30",
-   "description": "Busy open-air market with stalls, umbrellas, parked motorbikes, and shoppers; no fire visible.",
+   "description": "Elevated view of a crowded outdoor marketplace area at KR Market in Bengaluru.",
    "script_line_idx": 0,
-   "relevance": 6.0,
-   "flags": [
-    "borderline_relevance"
-   ],
-   "label": "yellow",
-   "label_reason": "Borderline relevance (6/10), editor check. License: CC BY-SA 4.0: free to use with credit to the creator.",
+   "relevance": 7.0,
+   "flags": [],
+   "label": "blue",
+   "label_reason": "CC BY-SA 4.0: free to use with credit to the creator.",
    "credit_line": "Photo: Fi11222, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons",
-   "trust_score": 57,
-   "trust_note": "relevance 6/10 · archival 2016 · no authenticity flags · needs review",
+   "trust_score": 72,
+   "trust_note": "relevance 7/10 · archival 2016 · no authenticity flags · credit required · +3 fits 9:16",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2016-10-08",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:KR_Market_back.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2016-10-15",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:KR_Market_back.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 4000,
+   "height": 2248,
+   "image_type": "photo",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "81e493cca6516eaf",
+   "duplicate_of": "",
    "reject_reason": "",
    "permission": {}
   }
  ],
  "rejected": [
-  {
-   "id": "youtube:b3QlcXSHgVA",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "Luxury Villament Of Bangalore @ Just 3.75 Cr",
-   "preview_url": "https://i.ytimg.com/vi/b3QlcXSHgVA/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=b3QlcXSHgVA",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/b3QlcXSHgVA\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Homecircle Realty",
-   "owner_url": "https://www.youtube.com/channel/UCap6_1tywMR5XxtBA1TzDtw",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T14:06:11+05:30",
-   "description": "Modern house facade with climbing vines, purple flowers, tiled driveway, and garden plants; no fire or smoke.",
-   "script_line_idx": null,
-   "relevance": 1.0,
-   "flags": [
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 48,
-   "trust_note": "relevance 1/10 · posted today · no authenticity flags · rejected",
-   "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
   {
    "id": "youtube:xH7CrB45-YQ",
    "kind": "video",
@@ -182,7 +168,7 @@
    "source": "youtube",
    "platform": "YouTube",
    "title": "8DaysToGo✨ ONE REGISTRATION. TWO ICONIC EXHIBITIONS!",
-   "preview_url": "https://i.ytimg.com/vi/xH7CrB45-YQ/hqdefault.jpg",
+   "preview_url": "https://i.ytimg.com/vi/xH7CrB45-YQ/maxresdefault.jpg",
    "landing_url": "https://www.youtube.com/watch?v=xH7CrB45-YQ",
    "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/xH7CrB45-YQ\" frameborder=\"0\" allowfullscreen></iframe>",
    "owner": " JewelBuzz - Spread The Buzz",
@@ -192,19 +178,40 @@
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
    "posted_at": "2026-12-10T13:33:49+05:30",
-   "description": "Promotional poster for SSI Silver Show of India, Bengaluru, 18–21 December 2026.",
+   "description": "Promotional poster for the Silver Show of India exhibition in Bangalore.",
    "script_line_idx": null,
    "relevance": 0.0,
    "flags": [
     "low_relevance"
    ],
    "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
+   "label_reason": "Infographic, not a scene.",
    "credit_line": "",
    "trust_score": 45,
    "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
    "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=xH7CrB45-YQ"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "infographic",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "cc6699c998749937",
+   "duplicate_of": "",
+   "reject_reason": "Infographic, not a scene.",
    "permission": {}
   },
   {
@@ -214,7 +221,7 @@
    "source": "youtube",
    "platform": "YouTube",
    "title": "WHY DUBAI? | Don't Just Invest. Understand Where You're Investing. 🇦🇪",
-   "preview_url": "https://i.ytimg.com/vi/RF7wOMCADNQ/hqdefault.jpg",
+   "preview_url": "https://i.ytimg.com/vi/RF7wOMCADNQ/maxresdefault.jpg",
    "landing_url": "https://www.youtube.com/watch?v=RF7wOMCADNQ",
    "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/RF7wOMCADNQ\" frameborder=\"0\" allowfullscreen></iframe>",
    "owner": "Shahbaz Mohammed",
@@ -224,7 +231,7 @@
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
    "posted_at": "2026-12-10T15:29:32+05:30",
-   "description": "Two men walking a garden path with a text overlay, unrelated to any fire.",
+   "description": "Two men walking in suits in Dubai outdoors, unrelated to Bengaluru fire.",
    "script_line_idx": null,
    "relevance": 0.0,
    "flags": [
@@ -236,18 +243,91 @@
    "trust_score": 45,
    "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=RF7wOMCADNQ"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "video_still",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "cc66cc646575b199",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
   {
-   "id": "commons:191779067",
+   "id": "youtube:b3QlcXSHgVA",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "Luxury Villament Of Bangalore @ Just 3.75 Cr",
+   "preview_url": "https://i.ytimg.com/vi/b3QlcXSHgVA/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=b3QlcXSHgVA",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/b3QlcXSHgVA\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Homecircle Realty",
+   "owner_url": "https://www.youtube.com/channel/UCap6_1tywMR5XxtBA1TzDtw",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T14:06:11+05:30",
+   "description": "Entrance to a luxury residential villa with lush greenery and climbing flowering vines.",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 45,
+   "trust_note": "relevance 0/10 · posted today · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=b3QlcXSHgVA"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "photo",
+   "clarity": 7.0,
+   "crop_9x16_ok": true,
+   "phash": "a92ac64ff9d86891",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "commons:191779068",
    "kind": "image",
    "category": "context",
    "source": "commons",
    "platform": "Wikimedia Commons",
-   "title": "First Electric Street Lights Bengaluru 01.jpg",
-   "preview_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/First_Electric_Street_Lights_Bengaluru_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-   "landing_url": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_01.jpg",
+   "title": "First Electric Street Lights Bengaluru 03.jpg",
+   "preview_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/First_Electric_Street_Lights_Bengaluru_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "landing_url": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_03.jpg",
    "embed_html": null,
    "owner": "PdGowtham",
    "owner_url": "",
@@ -256,7 +336,7 @@
    "license_url": "https://creativecommons.org/licenses/by/4.0",
    "taken_at": "2026-05-09T00:00:00+05:30",
    "posted_at": "2026-05-11T15:22:27+05:30",
-   "description": "Archival black-and-white photograph showing a historic street scene in Bengaluru.",
+   "description": "Historic archival black and white photograph of an empty street with early electric lampposts.",
    "script_line_idx": null,
    "relevance": 3.0,
    "flags": [
@@ -268,71 +348,32 @@
    "trust_score": 43,
    "trust_note": "relevance 3/10 · from 2026-05 · no authenticity flags · rejected",
    "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
-  {
-   "id": "youtube:_9o-ESYFpXk",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "ಚಳಿಗೆ ನಡುಗಿದ ಸಿಲಿಕಾನ್ ಸಿಟಿ..! | Bengaluru Cold Weather | Winter Chill in Bengaluru | FREEDOM TV",
-   "preview_url": "https://i.ytimg.com/vi/_9o-ESYFpXk/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=_9o-ESYFpXk",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/_9o-ESYFpXk\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Freedom TV Entertainment ",
-   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T13:23:50+05:30",
-   "description": "Motorbike riders and pedestrians in thick morning haze on a city road, showing winter cold. (watermark: FREEDOM TV)",
-   "script_line_idx": null,
-   "relevance": 2.0,
-   "flags": [
-    "watermark",
-    "low_relevance"
+   "checks": [
+    "metadata",
+    "vision"
    ],
-   "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
-   "credit_line": "",
-   "trust_score": 42,
-   "trust_note": "relevance 2/10 · posted today · flags: watermark · rejected",
-   "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
-   "permission": {}
-  },
-  {
-   "id": "commons:191779066",
-   "kind": "image",
-   "category": "context",
-   "source": "commons",
-   "platform": "Wikimedia Commons",
-   "title": "First Electric Street Lights Bengaluru 02.jpg",
-   "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/First_Electric_Street_Lights_Bengaluru_02.jpg/960px-First_Electric_Street_Lights_Bengaluru_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "landing_url": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_02.jpg",
-   "embed_html": null,
-   "owner": "PdGowtham",
-   "owner_url": "",
-   "license_raw": "CC BY 4.0",
-   "license_code": "cc-by-4.0",
-   "license_url": "https://creativecommons.org/licenses/by/4.0",
-   "taken_at": "2026-05-09T00:00:00+05:30",
-   "posted_at": "2026-05-11T15:22:27+05:30",
-   "description": "Historic electric street light monument and statue surrounded by trees in Bengaluru.",
-   "script_line_idx": null,
-   "relevance": 2.0,
-   "flags": [
-    "low_relevance"
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-05-09",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_03.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2026-05-11",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_03.jpg"
+    }
    ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 40,
-   "trust_note": "relevance 2/10 · from 2026-05 · no authenticity flags · rejected",
-   "seen_before": {},
+   "vision_note": "Archival vintage black-and-white photograph from early 20th century",
+   "width": 960,
+   "height": 1280,
+   "image_type": "photo",
+   "clarity": 5.0,
+   "crop_9x16_ok": true,
+   "phash": "",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -353,181 +394,38 @@
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "taken_at": null,
    "posted_at": "2024-08-04T06:36:56.499490+05:30",
-   "description": "Hanging flower garlands of roses, marigolds, and leaves, apparently at a flower market stall.",
+   "description": "Rows of colourful flower garlands hanging on display at KR Market in Bengaluru.",
    "script_line_idx": null,
-   "relevance": 3.0,
+   "relevance": 4.0,
    "flags": [
     "low_relevance"
    ],
    "label": "rejected",
    "label_reason": "Not related to this story (relevance below 5/10).",
    "credit_line": "",
-   "trust_score": 38,
-   "trust_note": "relevance 3/10 · archival 2024 · no authenticity flags · rejected",
+   "trust_score": 42,
+   "trust_note": "relevance 4/10 · archival 2024 · no authenticity flags · rejected",
    "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
-  {
-   "id": "openverse:7dc13234-1642-4dbd-b522-76ff3ce2b528",
-   "kind": "image",
-   "category": "context",
-   "source": "openverse",
-   "platform": "wordpress",
-   "title": "Jasmine, rose and marygold garlands for sale. An early morning view from KR Market, Bengaluru, Karnataka.",
-   "preview_url": "https://api.openverse.org/v1/images/7dc13234-1642-4dbd-b522-76ff3ce2b528/thumb/",
-   "landing_url": "https://wordpress.org/photos/photo/24566a3af2/",
-   "embed_html": null,
-   "owner": "Bigul Malayi",
-   "owner_url": "https://wordpress.org/photos/author/mbigul/",
-   "license_raw": "CC0",
-   "license_code": "cc0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "taken_at": null,
-   "posted_at": "2024-08-04T06:36:56.499490+05:30",
-   "description": "Hanging jasmine, rose and marigold garlands displayed for sale in a market.",
-   "script_line_idx": null,
-   "relevance": 3.0,
-   "flags": [
-    "low_relevance"
+   "checks": [
+    "metadata",
+    "vision"
    ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 38,
-   "trust_note": "relevance 3/10 · archival 2024 · no authenticity flags · rejected",
-   "seen_before": {},
-   "reject_reason": "Not related to this story (relevance below 5/10).",
-   "permission": {}
-  },
-  {
-   "id": "youtube:XnLgZ_F0Onw",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "Bengaluru Bike Taxi Crackdown ಬಡವರು ಕೇಳ್ತಿರೋದು ಭಿಕ್ಷೆಯಲ್ಲ ದುಡಿಯುವ ಅವಕಾಶ. 250ಕ್ಕೂ ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ ಸೀಜ್",
-   "preview_url": "https://i.ytimg.com/vi/XnLgZ_F0Onw/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=XnLgZ_F0Onw",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/XnLgZ_F0Onw\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Freedom TV Entertainment ",
-   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T14:08:49+05:30",
-   "description": "TV thumbnail: police checking a rider, officials at a briefing, and a seized bike taxi. (watermark: Praja TV logo (top right); fai)",
-   "script_line_idx": null,
-   "relevance": 1.0,
-   "flags": [
-    "watermark",
-    "low_relevance"
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2024-08-04",
+     "detail": "Openverse index date",
+     "link": "https://wordpress.org/photos/photo/47566a3ae1/"
+    }
    ],
-   "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
-   "credit_line": "",
-   "trust_score": 38,
-   "trust_note": "relevance 1/10 · posted today · flags: watermark · rejected",
-   "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
-   "permission": {}
-  },
-  {
-   "id": "youtube:B5LLLUbGbcE",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "Bike Taxi Drivers' Struggle..! | ದುಡಿಮೆ ನಿಂತರೆ ಮನೆ ನಡೆಸೋದು ಹೇಗೆ..? ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ ಸವಾರರ ಕಣ್ಣೀರ ಕಥೆ |",
-   "preview_url": "https://i.ytimg.com/vi/B5LLLUbGbcE/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=B5LLLUbGbcE",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/B5LLLUbGbcE\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Freedom TV Entertainment ",
-   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T14:08:29+05:30",
-   "description": "Kannada TV thumbnail showing police officers and a bike taxi rider; no fire visible. (watermark: Kannada TV channel logo (top r)",
-   "script_line_idx": null,
-   "relevance": 1.0,
-   "flags": [
-    "watermark",
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
-   "credit_line": "",
-   "trust_score": 38,
-   "trust_note": "relevance 1/10 · posted today · flags: watermark · rejected",
-   "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
-   "permission": {}
-  },
-  {
-   "id": "youtube:NWmQ6uyDbds",
-   "kind": "video",
-   "category": "incident",
-   "source": "youtube",
-   "platform": "YouTube",
-   "title": "GBA Election Update | ಇಂದೇ ಫೈನಲ್ ಆಗುತ್ತಾ GBA ಚುನಾವಣೆ? |  FREEDOM TV",
-   "preview_url": "https://i.ytimg.com/vi/NWmQ6uyDbds/hqdefault.jpg",
-   "landing_url": "https://www.youtube.com/watch?v=NWmQ6uyDbds",
-   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/NWmQ6uyDbds\" frameborder=\"0\" allowfullscreen></iframe>",
-   "owner": "Freedom TV Entertainment ",
-   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
-   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
-   "license_code": "cc-by-3.0",
-   "license_url": "https://creativecommons.org/licenses/by/3.0/",
-   "taken_at": null,
-   "posted_at": "2026-12-10T13:21:29+05:30",
-   "description": "Thumbnail on Bengaluru GBA election with Supreme Court building; no fire or KR Market shown. (watermark: Freedom TV)",
-   "script_line_idx": null,
-   "relevance": 1.0,
-   "flags": [
-    "watermark",
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Watermark visible (agency, stock or channel logo).",
-   "credit_line": "",
-   "trust_score": 38,
-   "trust_note": "relevance 1/10 · posted today · flags: watermark · rejected",
-   "seen_before": {},
-   "reject_reason": "Watermark visible (agency, stock or channel logo).",
-   "permission": {}
-  },
-  {
-   "id": "openverse:af0fb680-7b75-4f72-b930-d06605b17b89",
-   "kind": "image",
-   "category": "context",
-   "source": "openverse",
-   "platform": "wordpress",
-   "title": "Close up of sweet red plum fruits. A morning click from KR Market, Bengaluru, Karnataka.",
-   "preview_url": "https://api.openverse.org/v1/images/af0fb680-7b75-4f72-b930-d06605b17b89/thumb/",
-   "landing_url": "https://wordpress.org/photos/photo/36366bd113/",
-   "embed_html": null,
-   "owner": "Bigul Malayi",
-   "owner_url": "https://wordpress.org/photos/author/mbigul/",
-   "license_raw": "CC0",
-   "license_code": "cc0",
-   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "taken_at": null,
-   "posted_at": "2024-08-25T06:27:28.108334+05:30",
-   "description": "Close-up of red plums stacked together, showing no fire, building, or market scene.",
-   "script_line_idx": null,
-   "relevance": 2.0,
-   "flags": [
-    "low_relevance"
-   ],
-   "label": "rejected",
-   "label_reason": "Not related to this story (relevance below 5/10).",
-   "credit_line": "",
-   "trust_score": 34,
-   "trust_note": "relevance 2/10 · archival 2024 · no authenticity flags · rejected",
-   "seen_before": {},
+   "vision_note": "",
+   "width": 1536,
+   "height": 2048,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "8a5fd18d588adec2",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -548,7 +446,389 @@
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "taken_at": null,
    "posted_at": "2024-08-18T06:28:21.203205+05:30",
-   "description": "Stacked paper-wrapped boxes of roses in pink, yellow and white at a market stall.",
+   "description": "Bundles of packaged roses arranged in paper wrappings at KR Market in Bengaluru.",
+   "script_line_idx": null,
+   "relevance": 4.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 42,
+   "trust_note": "relevance 4/10 · archival 2024 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2024-08-18",
+     "detail": "Openverse index date",
+     "link": "https://wordpress.org/photos/photo/42866b5193/"
+    }
+   ],
+   "vision_note": "",
+   "width": 1536,
+   "height": 2048,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "84554b3e3e3c7561",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "commons:191779067",
+   "kind": "image",
+   "category": "context",
+   "source": "commons",
+   "platform": "Wikimedia Commons",
+   "title": "First Electric Street Lights Bengaluru 01.jpg",
+   "preview_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/First_Electric_Street_Lights_Bengaluru_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "landing_url": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_01.jpg",
+   "embed_html": null,
+   "owner": "PdGowtham",
+   "owner_url": "",
+   "license_raw": "CC BY 4.0",
+   "license_code": "cc-by-4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "taken_at": "2026-05-09T00:00:00+05:30",
+   "posted_at": "2026-05-11T15:22:27+05:30",
+   "description": "A vintage ornate street lamp surrounded by lush green tree canopies.",
+   "script_line_idx": null,
+   "relevance": 1.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 36,
+   "trust_note": "relevance 1/10 · from 2026-05 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-05-09",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_01.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2026-05-11",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_01.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 960,
+   "height": 1280,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "8c3bc448354fda6d",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "commons:191779066",
+   "kind": "image",
+   "category": "context",
+   "source": "commons",
+   "platform": "Wikimedia Commons",
+   "title": "First Electric Street Lights Bengaluru 02.jpg",
+   "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/First_Electric_Street_Lights_Bengaluru_02.jpg/960px-First_Electric_Street_Lights_Bengaluru_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "landing_url": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_02.jpg",
+   "embed_html": null,
+   "owner": "PdGowtham",
+   "owner_url": "",
+   "license_raw": "CC BY 4.0",
+   "license_code": "cc-by-4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0",
+   "taken_at": "2026-05-09T00:00:00+05:30",
+   "posted_at": "2026-05-11T15:22:27+05:30",
+   "description": "Historical electric street light monument and statue surrounded by trees in Bengaluru.",
+   "script_line_idx": null,
+   "relevance": 1.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 36,
+   "trust_note": "relevance 1/10 · from 2026-05 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-05-09",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_02.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2026-05-11",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Electric_Street_Lights_Bengaluru_02.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 960,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "c48b9c38df8ccc9c",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "youtube:XnLgZ_F0Onw",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "Bengaluru Bike Taxi Crackdown ಬಡವರು ಕೇಳ್ತಿರೋದು ಭಿಕ್ಷೆಯಲ್ಲ ದುಡಿಯುವ ಅವಕಾಶ. 250ಕ್ಕೂ ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ ಸೀಜ್",
+   "preview_url": "https://i.ytimg.com/vi/XnLgZ_F0Onw/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=XnLgZ_F0Onw",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/XnLgZ_F0Onw\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Freedom TV Entertainment ",
+   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T14:08:49+05:30",
+   "description": "News graphic collage showing police officers, an official speaking, and seized bike taxis in Bengaluru. (watermark: Freedom TV)",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "watermark",
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Screenshot of another channel, app or website.",
+   "credit_line": "",
+   "trust_score": 35,
+   "trust_note": "relevance 0/10 · posted today · flags: watermark · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=XnLgZ_F0Onw"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 7.0,
+   "crop_9x16_ok": false,
+   "phash": "cdcf6e0e8c9c52d0",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website.",
+   "permission": {}
+  },
+  {
+   "id": "youtube:_9o-ESYFpXk",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "ಚಳಿಗೆ ನಡುಗಿದ ಸಿಲಿಕಾನ್ ಸಿಟಿ..! | Bengaluru Cold Weather | Winter Chill in Bengaluru | FREEDOM TV",
+   "preview_url": "https://i.ytimg.com/vi/_9o-ESYFpXk/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=_9o-ESYFpXk",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/_9o-ESYFpXk\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Freedom TV Entertainment ",
+   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T13:23:50+05:30",
+   "description": "News graphic showing commuters traveling through heavy morning fog or smog on a road. (watermark: ಫ್ರೀಡಂ TV NEWS)",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "watermark",
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Screenshot of another channel, app or website.",
+   "credit_line": "",
+   "trust_score": 35,
+   "trust_note": "relevance 0/10 · posted today · flags: watermark · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=_9o-ESYFpXk"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 6.0,
+   "crop_9x16_ok": false,
+   "phash": "c6f41b13786c838f",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website.",
+   "permission": {}
+  },
+  {
+   "id": "youtube:B5LLLUbGbcE",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "Bike Taxi Drivers' Struggle..! | ದುಡಿಮೆ ನಿಂತರೆ ಮನೆ ನಡೆಸೋದು ಹೇಗೆ..? ಬೈಕ್ ಟ್ಯಾಕ್ಸಿ ಸವಾರರ ಕಣ್ಣೀರ ಕಥೆ |",
+   "preview_url": "https://i.ytimg.com/vi/B5LLLUbGbcE/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=B5LLLUbGbcE",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/B5LLLUbGbcE\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Freedom TV Entertainment ",
+   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T14:08:29+05:30",
+   "description": "News thumbnail showing police officers interacting with bike taxi drivers or delivery riders. (watermark: ಫ್ರೀಡಂ TV NEWS)",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "watermark",
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Screenshot of another channel, app or website. Vision note: may show an older or different event (Relates to RTO action on bike taxis, entirely unrelated to KR Market fire).",
+   "credit_line": "",
+   "trust_score": 35,
+   "trust_note": "relevance 0/10 · posted today · flags: watermark · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=B5LLLUbGbcE"
+    }
+   ],
+   "vision_note": "Relates to RTO action on bike taxis, entirely unrelated to KR Market fire",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 6.0,
+   "crop_9x16_ok": false,
+   "phash": "a0a2677d39892be5",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website. Vision note: may show an older or different event (Relates to RTO action on bike taxis, entirely unrelated to KR Market fire).",
+   "permission": {}
+  },
+  {
+   "id": "youtube:NWmQ6uyDbds",
+   "kind": "video",
+   "category": "incident",
+   "source": "youtube",
+   "platform": "YouTube",
+   "title": "GBA Election Update | ಇಂದೇ ಫೈನಲ್ ಆಗುತ್ತಾ GBA ಚುನಾವಣೆ? |  FREEDOM TV",
+   "preview_url": "https://i.ytimg.com/vi/NWmQ6uyDbds/maxresdefault.jpg",
+   "landing_url": "https://www.youtube.com/watch?v=NWmQ6uyDbds",
+   "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/NWmQ6uyDbds\" frameborder=\"0\" allowfullscreen></iframe>",
+   "owner": "Freedom TV Entertainment ",
+   "owner_url": "https://www.youtube.com/channel/UCVCPPmZkNVLmBtuFrEC1bUQ",
+   "license_raw": "YouTube Creative Commons (CC BY 3.0)",
+   "license_code": "cc-by-3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "taken_at": null,
+   "posted_at": "2026-12-10T13:21:29+05:30",
+   "description": "News graphic showing government buildings and Supreme Court with Kannada text about elections. (watermark: ಫ್ರೀಡಂ TV NEWS)",
+   "script_line_idx": null,
+   "relevance": 0.0,
+   "flags": [
+    "watermark",
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Screenshot of another channel, app or website.",
+   "credit_line": "",
+   "trust_score": 35,
+   "trust_note": "relevance 0/10 · posted today · flags: watermark · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=NWmQ6uyDbds"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 7.0,
+   "crop_9x16_ok": false,
+   "phash": "ce8e9f910406be9e",
+   "duplicate_of": "",
+   "reject_reason": "Screenshot of another channel, app or website.",
+   "permission": {}
+  },
+  {
+   "id": "openverse:7dc13234-1642-4dbd-b522-76ff3ce2b528",
+   "kind": "image",
+   "category": "context",
+   "source": "openverse",
+   "platform": "wordpress",
+   "title": "Jasmine, rose and marygold garlands for sale. An early morning view from KR Market, Bengaluru, Karnataka.",
+   "preview_url": "https://api.openverse.org/v1/images/7dc13234-1642-4dbd-b522-76ff3ce2b528/thumb/",
+   "landing_url": "https://wordpress.org/photos/photo/24566a3af2/",
+   "embed_html": null,
+   "owner": "Bigul Malayi",
+   "owner_url": "https://wordpress.org/photos/author/mbigul/",
+   "license_raw": "CC0",
+   "license_code": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "taken_at": null,
+   "posted_at": "2024-08-04T06:36:56.499490+05:30",
+   "description": "Dense rows of fresh flower garlands hanging for sale in a market.",
    "script_line_idx": null,
    "relevance": 2.0,
    "flags": [
@@ -560,6 +840,26 @@
    "trust_score": 34,
    "trust_note": "relevance 2/10 · archival 2024 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2024-08-04",
+     "detail": "Openverse index date",
+     "link": "https://wordpress.org/photos/photo/24566a3af2/"
+    }
+   ],
+   "vision_note": "",
+   "width": 1536,
+   "height": 2048,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "ca8a874387c99775",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -580,7 +880,7 @@
    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
    "taken_at": "2020-02-23T16:19:41+05:30",
    "posted_at": "2020-03-19T23:22:01+05:30",
-   "description": "Green dome and minaret of a dargah in Bengaluru against a blue sky.",
+   "description": "Green dome and minaret structure of a Dargah in Bengaluru against a blue sky.",
    "script_line_idx": null,
    "relevance": 1.0,
    "flags": [
@@ -592,6 +892,84 @@
    "trust_score": 31,
    "trust_note": "relevance 1/10 · archival 2020 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2020-02-23",
+     "detail": "Commons DateTimeOriginal",
+     "link": "https://commons.wikimedia.org/wiki/File:Dargah_Peer_Hazrat_Jamal_Shah_Quadri,_Russel_Market,_Shivaji_Nagar,_Bengaluru.jpg"
+    },
+    {
+     "check": "metadata",
+     "date": "2020-03-19",
+     "detail": "Commons upload timestamp",
+     "link": "https://commons.wikimedia.org/wiki/File:Dargah_Peer_Hazrat_Jamal_Shah_Quadri,_Russel_Market,_Shivaji_Nagar,_Bengaluru.jpg"
+    }
+   ],
+   "vision_note": "",
+   "width": 3069,
+   "height": 2745,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "b6421999776c8667",
+   "duplicate_of": "",
+   "reject_reason": "Not related to this story (relevance below 5/10).",
+   "permission": {}
+  },
+  {
+   "id": "openverse:af0fb680-7b75-4f72-b930-d06605b17b89",
+   "kind": "image",
+   "category": "context",
+   "source": "openverse",
+   "platform": "wordpress",
+   "title": "Close up of sweet red plum fruits. A morning click from KR Market, Bengaluru, Karnataka.",
+   "preview_url": "https://api.openverse.org/v1/images/af0fb680-7b75-4f72-b930-d06605b17b89/thumb/",
+   "landing_url": "https://wordpress.org/photos/photo/36366bd113/",
+   "embed_html": null,
+   "owner": "Bigul Malayi",
+   "owner_url": "https://wordpress.org/photos/author/mbigul/",
+   "license_raw": "CC0",
+   "license_code": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "taken_at": null,
+   "posted_at": "2024-08-25T06:27:28.108334+05:30",
+   "description": "Close-up shot of fresh red plums stacked together.",
+   "script_line_idx": null,
+   "relevance": 1.0,
+   "flags": [
+    "low_relevance"
+   ],
+   "label": "rejected",
+   "label_reason": "Not related to this story (relevance below 5/10).",
+   "credit_line": "",
+   "trust_score": 31,
+   "trust_note": "relevance 1/10 · archival 2024 · no authenticity flags · rejected",
+   "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2024-08-25",
+     "detail": "Openverse index date",
+     "link": "https://wordpress.org/photos/photo/36366bd113/"
+    }
+   ],
+   "vision_note": "",
+   "width": 1536,
+   "height": 2048,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "990f33e03ff2620b",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -612,7 +990,7 @@
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "taken_at": null,
    "posted_at": "2024-08-25T06:27:28.108334+05:30",
-   "description": "A bouquet of peach-colored roses displayed for sale at an outdoor market stall.",
+   "description": "A close-up view of a bouquet of peach-colored roses.",
    "script_line_idx": null,
    "relevance": 1.0,
    "flags": [
@@ -624,6 +1002,26 @@
    "trust_score": 31,
    "trust_note": "relevance 1/10 · archival 2024 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2024-08-25",
+     "detail": "Openverse index date",
+     "link": "https://wordpress.org/photos/photo/10666bd0b9/"
+    }
+   ],
+   "vision_note": "",
+   "width": 1536,
+   "height": 2048,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "fbd68039278c3f09",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -644,7 +1042,7 @@
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "taken_at": null,
    "posted_at": "2024-08-04T06:36:56.499490+05:30",
-   "description": "A large pile of dark purple jamun fruits displayed for sale at an outdoor stall.",
+   "description": "Close-up of a large pile of fresh black plum or jamun fruits for sale.",
    "script_line_idx": null,
    "relevance": 0.0,
    "flags": [
@@ -656,6 +1054,26 @@
    "trust_score": 28,
    "trust_note": "relevance 0/10 · archival 2024 · no authenticity flags · rejected",
    "seen_before": {},
+   "checks": [
+    "metadata",
+    "vision"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2024-08-04",
+     "detail": "Openverse index date",
+     "link": "https://wordpress.org/photos/photo/27166a3aac/"
+    }
+   ],
+   "vision_note": "",
+   "width": 2048,
+   "height": 1536,
+   "image_type": "photo",
+   "clarity": 8.0,
+   "crop_9x16_ok": true,
+   "phash": "eab9eff4a0c23045",
+   "duplicate_of": "",
    "reject_reason": "Not related to this story (relevance below 5/10).",
    "permission": {}
   },
@@ -666,7 +1084,7 @@
    "source": "youtube",
    "platform": "YouTube",
    "title": "\"Bengaluru Malayali Girl പ്രതികളിലേക്കെത്താതെ പോലീസുകാർ \" | Malayalivartha",
-   "preview_url": "https://i.ytimg.com/vi/sV1llbPXDpU/hqdefault.jpg",
+   "preview_url": "https://i.ytimg.com/vi/sV1llbPXDpU/maxresdefault.jpg",
    "landing_url": "https://www.youtube.com/watch?v=sV1llbPXDpU",
    "embed_html": "<iframe width=\"100%\" height=\"200\" src=\"https://www.youtube.com/embed/sV1llbPXDpU\" frameborder=\"0\" allowfullscreen></iframe>",
    "owner": "Malayali Vartha",
@@ -676,25 +1094,53 @@
    "license_url": "https://creativecommons.org/licenses/by/3.0/",
    "taken_at": null,
    "posted_at": "2026-12-10T10:43:55+05:30",
-   "description": "Thumbnail with crime scene tape, handcuffs, and Malayalam headlines about unrelated crime reports. (watermark: Malayalivartha)",
+   "description": "Crime scene tape and handcuffs with Malayalam news headline overlay (watermark: മലയാളി വാർത്ത)",
    "script_line_idx": null,
-   "relevance": 1.0,
+   "relevance": 0.0,
    "flags": [
     "watermark",
     "low_relevance",
     "seen_before"
    ],
    "label": "rejected",
-   "label_reason": "Seen before: appeared earlier at youtube.com (page dated 2025-02-02). Evidence: https://www.youtube.com/watch?v=XXip6rJ2gNs",
+   "label_reason": "Caught: old image reused. Earliest evidence: 2019-11-12 (exact match at youtube.com), the incident is 2026-12-10. Evidence: https://www.youtube.com/watch?v=NnrSH7XH17o",
    "credit_line": "",
-   "trust_score": 28,
-   "trust_note": "relevance 1/10 · posted today · flags: seen before, watermark · rejected",
+   "trust_score": 25,
+   "trust_note": "relevance 0/10 · posted today · flags: seen before, watermark · rejected",
    "seen_before": {
     "domain": "youtube.com",
-    "link": "https://www.youtube.com/watch?v=XXip6rJ2gNs",
-    "why": "page dated 2025-02-02"
+    "link": "https://www.youtube.com/watch?v=NnrSH7XH17o",
+    "why": "page dated 2019-11-12",
+    "date": "2019-11-12"
    },
-   "reject_reason": "Seen before: appeared earlier at youtube.com (page dated 2025-02-02). Evidence: https://www.youtube.com/watch?v=XXip6rJ2gNs",
+   "checks": [
+    "metadata",
+    "vision",
+    "lens"
+   ],
+   "evidence": [
+    {
+     "check": "metadata",
+     "date": "2026-12-10",
+     "detail": "YouTube publishedAt",
+     "link": "https://www.youtube.com/watch?v=sV1llbPXDpU"
+    },
+    {
+     "check": "lens",
+     "date": "2019-11-12",
+     "detail": "exact match at youtube.com",
+     "link": "https://www.youtube.com/watch?v=NnrSH7XH17o"
+    }
+   ],
+   "vision_note": "",
+   "width": 1280,
+   "height": 720,
+   "image_type": "screenshot",
+   "clarity": 7.0,
+   "crop_9x16_ok": false,
+   "phash": "9b3b06cee45c3187",
+   "duplicate_of": "",
+   "reject_reason": "Caught: old image reused. Earliest evidence: 2019-11-12 (exact match at youtube.com), the incident is 2026-12-10. Evidence: https://www.youtube.com/watch?v=NnrSH7XH17o",
    "permission": {}
   }
  ],
@@ -702,15 +1148,15 @@
   "status": "Partial",
   "incident_safe": 0,
   "incident_review": 0,
-  "context": 3,
-  "rejected": 17,
+  "context": 2,
+  "rejected": 18,
   "green": 0,
-  "blue": 1,
-  "yellow": 2,
-  "missing": "No rights-safe incident photo yet. 2 borderline visual(s) need an editor check. Official releases usually appear within 1–3 hours. Re-check later.",
-  "tokens_in": 323,
-  "tokens_out": 147,
-  "lines_covered": 3,
+  "blue": 2,
+  "yellow": 0,
+  "missing": "No rights-safe incident photo yet. Official releases usually appear within 1–3 hours. Re-check later.",
+  "tokens_in": 282,
+  "tokens_out": 114,
+  "lines_covered": 2,
   "lines_total": 4,
   "storyboard": [
    {
@@ -719,7 +1165,7 @@
    },
    {
     "line": 1,
-    "id": "commons:191779068"
+    "id": null
    },
    {
     "line": 2,
@@ -748,7 +1194,7 @@
   },
   {
    "step": "source: openverse",
-   "ms": 38,
+   "ms": 32,
    "count": 40,
    "note": "4/6 queries returned results",
    "queries": 6,
@@ -756,7 +1202,7 @@
   },
   {
    "step": "source: youtube",
-   "ms": 34,
+   "ms": 31,
    "count": 8,
    "note": "1/3 queries returned results",
    "queries": 3,
@@ -764,7 +1210,7 @@
   },
   {
    "step": "source: exa_official",
-   "ms": 40,
+   "ms": 43,
    "count": 16,
    "note": "2/2 queries returned results",
    "queries": 2,
@@ -772,7 +1218,7 @@
   },
   {
    "step": "source: exa_social",
-   "ms": 31,
+   "ms": 36,
    "count": 0,
    "note": "0/2 queries returned results",
    "queries": 2,
@@ -780,9 +1226,9 @@
   },
   {
    "step": "source: instagram",
-   "ms": 51,
+   "ms": 60,
    "count": 0,
-   "note": "0/3 queries returned results; 0 new hashtag(s), quota 21/30",
+   "note": "0/3 queries returned results; 0 new hashtag(s), quota 22/30",
    "queries": 3,
    "hits": 0
   },
@@ -793,38 +1239,44 @@
    "note": "105 raw → 24 kept (dedupe + top 8/source by keyword overlap)"
   },
   {
-   "step": "date check (rules)",
+   "step": "backdate check: metadata",
    "ms": 0,
    "count": 0,
-   "note": "no incident visual predates the incident"
+   "note": "24 image(s) checked (Commons DateTimeOriginal + upload, YouTube publishedAt, page dates); no incident visual predates the incident"
   },
   {
    "step": "vision check (gemini-3.8-flash)",
-   "ms": 11,
+   "ms": 21,
    "count": 20,
    "note": "20 done, 0 failed, 0 unchecked at deadline; 4 lower-ranked images skipped (cap 20)"
   },
   {
+   "step": "quality check (rules)",
+   "ms": 0,
+   "count": 0,
+   "note": "0 near-duplicate(s) marked, 0 image(s) under 640 px wide"
+  },
+  {
    "step": "seen-before check (SerpAPI Lens)",
-   "ms": 4,
+   "ms": 6,
    "count": 5,
    "note": "Seen-before check: 5 images checked, 1 seen before"
   },
   {
    "step": "rights labels (rules, not LLM)",
    "ms": 0,
-   "count": 3,
-   "note": "🟢 0 · 🔵 1 · 🟡 2 · ❌ 17"
+   "count": 2,
+   "note": "🟢 0 · 🔵 2 · 🟡 0 · ❌ 18"
   },
   {
    "step": "script-line match (gemini-3.8-flash)",
-   "ms": 2680,
-   "count": 3,
-   "note": "3/4 script lines have a visual"
+   "ms": 3551,
+   "count": 2,
+   "note": "2/4 script lines have a visual"
   },
   {
    "step": "story check (Exa news, links only)",
-   "ms": 2753,
+   "ms": 3649,
    "count": 0,
    "note": "Not yet confirmed by news outlets. Verify before publishing."
   },
@@ -836,13 +1288,13 @@
   },
   {
    "step": "total",
-   "ms": 2800,
-   "count": 3,
-   "note": "under 45 s budget; LLM tokens 323 in / 147 out"
+   "ms": 3700,
+   "count": 2,
+   "note": "under 45 s budget; LLM tokens 282 in / 114 out"
   }
  ],
- "started_at": "2026-12-10T16:58:03.559065+05:30",
- "duration_s": 2.8,
+ "started_at": "2026-12-10T17:48:40.534195+05:30",
+ "duration_s": 3.7,
  "story_check": {
   "confirmed": false,
   "count": 0,
