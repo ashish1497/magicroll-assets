@@ -83,3 +83,4 @@ class RunResult:
     trace: list = field(default_factory=list)  # {step, ms, count, note}
     started_at: str = ""
     duration_s: float = 0.0
+    story_check: dict = field(default_factory=dict)  # news confirmation, links only

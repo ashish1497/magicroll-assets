@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FutTimeout
 from typing import Callable, Optional
 
-from . import permissions, reverse, rights
+from . import permissions, reverse, rights, story_check
 from .config import MAX_WORKERS, now_ist
 from .extract import extract
 from .match import match
@@ -160,6 +160,11 @@ def run(script: str, sources: Optional[list] = None,
     if force and gate_blocks(inc):
         emit({"step": "news gate", "ms": 0, "count": 1, "note": "overridden by editor (Run anyway)"})
 
+    # story verification runs alongside everything else (links only, never visuals)
+    t_sc = time.time()
+    sc_ex = ThreadPoolExecutor(max_workers=1)
+    sc_fut = sc_ex.submit(story_check.check, inc)
+
     # 2. sources in parallel
     instagram.start_run()
     jobs = _jobs(inc, sources)
@@ -304,6 +309,15 @@ def run(script: str, sources: Optional[list] = None,
     emit({"step": f"script-line match ({resolve_model(MODEL_SMART)})", "ms": mres["ms"], "count": matched,
           "note": mres["error"] or f"{covered}/{len(inc.script_lines)} script lines have a visual"})
 
+    try:
+        sc = sc_fut.result(timeout=max(1.0, 15 - (time.time() - t_sc)))
+    except Exception as e:
+        sc = {"confirmed": False, "count": 0, "headline": story_check.UNCONFIRMED, "links": [],
+              "error": f"timeout or error: {type(e).__name__}"}
+    sc_ex.shutdown(wait=False, cancel_futures=True)
+    emit({"step": "story check (Exa news, links only)", "ms": int((time.time() - t_sc) * 1000), "count": sc["count"],
+          "note": sc["error"] or sc["headline"]})
+
     dur = round(time.time() - t0, 1)
     tok_in = USAGE["input_tokens"] - usage0["input_tokens"]
     tok_out = USAGE["output_tokens"] - usage0["output_tokens"]
@@ -333,7 +347,7 @@ def run(script: str, sources: Optional[list] = None,
            "context": len(ctx), "rejected": len(rejected), **counts, "missing": " ".join(missing),
            "tokens_in": tok_in, "tokens_out": tok_out,
            "lines_covered": covered, "lines_total": len(inc.script_lines), "storyboard": mres["storyboard"]}
-    return RunResult(incident=inc, final=final, rejected=rejected, coverage=cov, trace=trace,
+    return RunResult(incident=inc, final=final, rejected=rejected, coverage=cov, trace=trace, story_check=sc,
                      started_at=started, duration_s=dur)
 
 

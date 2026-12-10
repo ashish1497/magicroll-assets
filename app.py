@@ -189,6 +189,18 @@ with st.container(border=True):
         color = "orange" if status_txt == "Partial" else ("red" if status_txt == "None" else "gray")
         st.markdown(f":{color}[Missing: {cov['missing']}]")
 
+sc = getattr(res, "story_check", None) or {}
+if sc:  # story verification: links only, never used as visuals
+    with st.container(border=True):
+        if sc.get("confirmed"):
+            st.markdown(f":green[**✓ {html.escape(sc['headline'])}**]")
+            for l in sc.get("links", []):
+                when = time_tag(l.get("published_at")) if l.get("published_at") else "time not given"
+                st.markdown(f"- [{l['title']}]({l['url']}) · {l['outlet']} · {when}")
+            st.caption("Links for checking the story only. They are never used as visuals.")
+        else:
+            st.markdown(f":orange[**{html.escape(sc.get('headline') or 'Not yet confirmed by news outlets. Verify before publishing.')}**]")
+
 
 # ---------------------------------------------------------------- cards
 def link_card(c):
